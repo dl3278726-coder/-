@@ -10,3 +10,16 @@ npm run dev
 ```
 
 Управление в бою: стрелки или WASD. Подтверждение диалогов — Enter/пробел или клик по панели.
+
+## Android
+
+Проект Capacitor находится в каталоге `android`. Для локальной сборки после установки Android SDK:
+
+```bash
+npm ci
+npm run build
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+
+Готовый APK появится в `android/app/build/outputs/apk/debug/app-debug.apk`.

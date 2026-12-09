@@ -6,7 +6,7 @@ const G = {
   item: true, focused: 0, dialogueQueue: [], afterDialogue: null,
   dodgeStart: 0, dodgeDuration: 7200, lastSpawn: 0, bullets: [], rings: [],
   soul: { x: 50, y: 50 }, keys: new Set(), touchKeys: new Set(), raf: 0, lastTime: 0,
-  attackStart: 0, attacked: false, standUsed: false, enemyIndex: 0,
+  attackStart: 0, attacked: false, standUsed: false, enemyIndex: 0, patternCounter: 0,
   player: { x: 60, y: 300 }, goal: { x: 700, y: 200 }, moveTarget: null
 };
 
@@ -207,6 +207,7 @@ function renderGame() {
       <section class="game-shell">
         <div class="enemy-stage">
           <div class="enemy-name">${enemy.name}</div>
+          <div class="stand-presence stand-${enemy.id}" style="--stand-color:${enemy.body}"><div class="stand-head"></div><div class="stand-body"></div><div class="stand-arms"></div><span>${enemy.stand}</span></div>
           <div class="enemy enemy-${enemy.id}" id="enemy" style="--enemy-hair:${enemy.hair};--enemy-body:${enemy.body};--enemy-face:${enemy.face}"><div class="hair"></div><div class="face"></div><div class="body"></div></div>
           <div class="enemy-hp" id="enemyHp">${G.enemyHp} / ${enemy.hp}</div>
         </div>
@@ -316,7 +317,7 @@ function resolveAttack(){
 }
 
 function beginDodge(){
-  G.phase='dodge'; disableActions(true); G.bullets=[];G.rings=[];G.soul={x:50,y:55};
+  G.phase='dodge'; disableActions(true); G.bullets=[];G.rings=[];G.soul={x:50,y:55};G.patternCounter=0;
   G.dodgeDuration=Math.max(4200,5600-G.round*350); G.dodgeStart=performance.now();G.lastSpawn=0;G.lastTime=G.dodgeStart;
   G.touchKeys.clear();
   document.querySelector('#panel').innerHTML=`<div class="battle-box" id="battle">
@@ -390,16 +391,45 @@ function bindTouchMovement() {
 
 function spawnPattern(now, w, h){
   const foe=currentEnemy();
-  const interval=Math.max(240,foe.interval-G.round*45);
-  if(now-G.lastSpawn<interval)return; G.lastSpawn=now;
-  const edge=Math.floor(Math.random()*4); let x,y,vx,vy;
-  const speed=foe.speed+G.round*12;
-  if(edge===0){x=Math.random()*w;y=-30;vx=(Math.random()-.5)*45;vy=speed}
-  if(edge===1){x=w+20;y=Math.random()*h;vx=-speed;vy=(Math.random()-.5)*45}
-  if(edge===2){x=Math.random()*w;y=h+30;vx=(Math.random()-.5)*45;vy=-speed}
-  if(edge===3){x=-20;y=Math.random()*h;vx=speed;vy=(Math.random()-.5)*45}
-  G.bullets.push({x,y,vx,vy,el:null,hit:false});
-  if(Math.random()<foe.rings) G.rings.push({x:Math.random()*(w-60),y:Math.random()*(h-60),born:now,el:null,hit:false});
+  const interval=Math.max(230,foe.interval-G.round*35);
+  if(now-G.lastSpawn<interval)return;
+  G.lastSpawn=now; G.patternCounter++;
+  const shot=(x,y,vx,vy,kind,extra={})=>G.bullets.push({x,y,vx,vy,kind,born:now,el:null,hit:false,radius:extra.radius??16,...extra});
+  const aimed=(x,y,speed,kind,extra={})=>{const a=Math.atan2(G.soul.y-y,G.soul.x-x);shot(x,y,Math.cos(a)*speed,Math.sin(a)*speed,kind,extra)};
+  const ring=(x,y,kind='time')=>G.rings.push({x:Math.max(0,Math.min(w-60,x)),y:Math.max(0,Math.min(h-60,y)),born:now,kind,el:null,hit:false});
+  const c=G.patternCounter;
+  switch(foe.id){
+    case 'kakyoin': for(let i=-1;i<=1;i++)shot(w+20,h*.5,-125,i*52,'emerald',{radius:13}); break;
+    case 'gray-fly': shot(-20,20+Math.random()*(h-40),175,0,'fly',{wave:85,waveRate:9,radius:12}); break;
+    case 'tennille': for(let i=0;i<2;i++)shot(Math.random()*w,h+25,0,-75-Math.random()*35,'bubble',{wave:38,waveRate:5,radius:18}); break;
+    case 'forever': for(let i=0;i<2;i++)shot(Math.random()*w,-25,(Math.random()-.5)*35,105,'debris',{gravity:42,radius:19}); break;
+    case 'devo': aimed(c%2?w+20:-20,c%2?15:h-15,145,'knife',{turn:(c%2?-.35:.35),radius:14}); break;
+    case 'rubber-soul': shot(-25,Math.random()*h,75,0,'blob',{homing:.85,radius:22}); break;
+    case 'j-geil': shot(c%2?-20:w+20,G.soul.y,c%2?190:-190,0,'mirror',{radius:11}); ring(G.soul.x-26,G.soul.y-26,'mirror'); break;
+    case 'hol-horse': aimed(c%2?-20:w+20,Math.random()*h,145,'emperor',{turn:c%2?.7:-.7,radius:13}); break;
+    case 'nena': {const a=c*1.7;shot(G.soul.x+Math.cos(a)*100,G.soul.y+Math.sin(a)*75,-Math.cos(a)*70,-Math.sin(a)*70,'parasite',{homing:.45,radius:18});break}
+    case 'zz': for(let i=0;i<2;i++)shot(-35,(i?0.32:.72)*h,155+i*20,0,'wheel',{radius:22}); break;
+    case 'enya': ring(Math.random()*(w-60),Math.random()*(h-60),'fog'); shot(Math.random()*w,-20,0,58,'fog',{wave:28,waveRate:3,radius:23}); break;
+    case 'steely-dan': for(let i=0;i<4;i++)aimed(w+10,25+i*(h-50)/3,115+i*7,'lovers',{radius:8}); break;
+    case 'arabia-fats': for(let i=0;i<3;i++)shot(Math.random()*w,-20,(Math.random()-.5)*30,125,'fire',{gravity:28,radius:15}); break;
+    case 'mannish-boy': {for(let i=0;i<3;i++){const a=c*.8+i*2.094;shot(w/2,h/2,Math.cos(a)*105,Math.sin(a)*105,'scythe',{turn:.5,radius:16})}break}
+    case 'cameo': aimed(-20,h*.25,120,'clay',{radius:20});aimed(w+20,h*.75,120,'clay',{radius:20});break;
+    case 'midler': shot(Math.random()*w,-25,0,135,'tooth',{radius:17});shot(Math.random()*w,h+25,0,-115,'tooth',{radius:17});break;
+    case 'ndoul': ring(G.soul.x-26+Math.random()*50-25,G.soul.y-26,'water');aimed(Math.random()*w,h+20,95,'water',{homing:.25,radius:17});break;
+    case 'oingo': shot(Math.random()*w,-25,(Math.random()-.5)*45,45,'bomb',{gravity:95,radius:20});break;
+    case 'boingo': ring(G.soul.x-26+(c%2?45:-45),G.soul.y-26,'forecast');break;
+    case 'anubis': for(let i=0;i<2;i++)shot(i?w+20:-20,i?0:h,i?-165:165,i?115:-115,'slash',{radius:18});break;
+    case 'mariah': shot(-20,h*.35,125,0,'magnet',{homing:.38,radius:17});shot(w+20,h*.65,-125,0,'magnet',{homing:.38,radius:17});break;
+    case 'alessi': shot(Math.random()*w,h+20,0,-85,'shadow',{homing:.55,radius:21});break;
+    case 'darby': for(let i=0;i<2;i++)aimed(i?w+15:-15,30+Math.random()*(h-60),135,'card',{turn:i?-.2:.2,radius:14});break;
+    case 'pet-shop': for(let i=0;i<3;i++)shot(Math.random()*w,-25,(Math.random()-.5)*35,150+i*10,'ice',{radius:15});break;
+    case 'telence-darby': for(let i=0;i<3;i++)shot(-20,28+((c+i)%5)*(h-56)/4,115+i*15,0,'pixel',{radius:15});break;
+    case 'kenny-g': ring(w/2-26,h/2-26,'sound');ring(G.soul.x-26,G.soul.y-26,'sound');break;
+    case 'vanilla-ice': ring(Math.random()*(w-60),Math.random()*(h-60),'void');shot(c%2?-30:w+30,Math.random()*h,c%2?65:-65,0,'void',{homing:.5,radius:26});break;
+    case 'nukesaku': shot(-20,Math.random()*h,105,0,'bat',{wave:95,waveRate:7,radius:17});break;
+    case 'dio': for(let i=0;i<4;i++)aimed(w+20,20+i*(h-40)/3,150+i*8,'dio-knife',{radius:13});if(c%3===0)ring(G.soul.x-26,G.soul.y-26,'time');break;
+    default: aimed(w+20,Math.random()*h,foe.speed,'stand');
+  }
 }
 
 function dodgeLoop(now){
@@ -413,14 +443,18 @@ function dodgeLoop(now){
   const soul=document.querySelector('#soul');if(soul){soul.style.left=`${G.soul.x}px`;soul.style.top=`${G.soul.y}px`}
   spawnPattern(now,w,h);
   G.bullets.forEach(b=>{
-    b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(!b.el){b.el=document.createElement('div');b.el.className='bullet';battle.appendChild(b.el)}
+    const age=(now-b.born)/1000;
+    if(b.homing){const s=Math.max(55,Math.hypot(b.vx,b.vy)),a=Math.atan2(G.soul.y-b.y,G.soul.x-b.x);b.vx+=(Math.cos(a)*s-b.vx)*b.homing*dt;b.vy+=(Math.sin(a)*s-b.vy)*b.homing*dt}
+    if(b.turn){const a=b.turn*dt,cos=Math.cos(a),sin=Math.sin(a),vx=b.vx;b.vx=vx*cos-b.vy*sin;b.vy=vx*sin+b.vy*cos}
+    if(b.gravity)b.vy+=b.gravity*dt;
+    b.x+=b.vx*dt;b.y+=b.vy*dt+(b.wave?Math.sin(age*b.waveRate)*b.wave*dt:0);
+    if(!b.el){b.el=document.createElement('div');b.el.className=`bullet bullet-${b.kind||'stand'}`;battle.appendChild(b.el)}
     b.el.style.transform=`translate(${b.x}px,${b.y}px) rotate(${Math.atan2(b.vy,b.vx)*180/Math.PI+90}deg)`;
-    if(!b.hit&&Math.hypot(b.x-G.soul.x,b.y-G.soul.y)<18){b.hit=true;takeDamage(currentEnemy().damage);b.el.style.background='#ff365b'}
+    if(!b.hit&&Math.hypot(b.x-G.soul.x,b.y-G.soul.y)<b.radius){b.hit=true;takeDamage(currentEnemy().damage);b.el.classList.add('bullet-hit')}
   });
   G.bullets=G.bullets.filter(b=>{const keep=b.x>-60&&b.x<w+60&&b.y>-60&&b.y<h+60;if(!keep)b.el?.remove();return keep});
   G.rings.forEach(r=>{
-    if(!r.el){r.el=document.createElement('div');r.el.className='time-ring';battle.appendChild(r.el)}
+    if(!r.el){r.el=document.createElement('div');r.el.className=`time-ring ring-${r.kind||'time'}`;battle.appendChild(r.el)}
     const age=now-r.born,scale=Math.max(.12,1-age/1600);r.el.style.left=r.x+'px';r.el.style.top=r.y+'px';r.el.style.transform=`scale(${scale})`;r.el.style.opacity=`${Math.min(1,scale*2)}`;
     if(!r.hit&&age>1250&&age<1600&&Math.hypot(r.x+26-G.soul.x,r.y+26-G.soul.y)<30){r.hit=true;takeDamage(currentEnemy().damage+1)}
   });

@@ -54,7 +54,11 @@ h1 span { display:block; margin-left:19%; color:transparent; -webkit-text-stroke
 .action:disabled { opacity:.25; transform:none; box-shadow:none; cursor:not-allowed; }
 
 .battle-box { position:absolute; inset:0; overflow:hidden; background:#020204; touch-action:none; user-select:none; -webkit-user-select:none; }
-.dodge-hint { position:absolute; left:14px; top:12px; pointer-events:none; opacity:.75; }
+.dodge-hint { position:absolute; left:14px; top:12px; pointer-events:none; opacity:.75; max-width:260px; }
+.touch-dpad { position:absolute; right:12px; bottom:8px; z-index:8; width:126px; height:84px; display:grid; grid-template-columns:repeat(3,38px); grid-template-rows:repeat(2,38px); gap:5px; }
+.dpad { padding:0; border:2px solid #f5f1e8; border-radius:7px; color:#f5f1e8; background:#241832d9; font:18px/1 monospace; touch-action:none; box-shadow:0 3px 0 #000; }
+.dpad.up { grid-column:2; grid-row:1; }.dpad.left { grid-column:1; grid-row:2; }.dpad.down { grid-column:2; grid-row:2; }.dpad.right { grid-column:3; grid-row:2; }
+.dpad.pressed,.dpad:active { color:#08070c; background:var(--gold); border-color:var(--gold); transform:translateY(2px); box-shadow:0 1px 0 #000; }
 .soul { position:absolute; width:16px; height:16px; background:var(--red); transform:rotate(45deg); box-shadow:0 0 10px #ff365b; z-index:3; pointer-events:none; }
 .soul::before,.soul::after { content:''; position:absolute; width:16px; height:16px; background:var(--red); border-radius:50%; }
 .soul::before { left:-8px; }.soul::after { top:-8px; }

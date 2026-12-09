@@ -5,7 +5,7 @@ const G = {
   hp: 40, maxHp: 40, enemyHp: 100, round: 0, phase: 'title',
   item: true, focused: 0, dialogueQueue: [], afterDialogue: null,
   dodgeStart: 0, dodgeDuration: 7200, lastSpawn: 0, bullets: [], rings: [],
-  soul: { x: 50, y: 50 }, keys: new Set(), raf: 0, lastTime: 0,
+  soul: { x: 50, y: 50 }, keys: new Set(), touchKeys: new Set(), raf: 0, lastTime: 0,
   attackStart: 0, attacked: false, standUsed: false
 };
 
@@ -165,7 +165,17 @@ function resolveAttack(){
 function beginDodge(){
   G.phase='dodge'; disableActions(true); G.bullets=[];G.rings=[];G.soul={x:50,y:55};
   G.dodgeDuration=Math.max(4600,7200-G.round*650); G.dodgeStart=performance.now();G.lastSpawn=0;G.lastTime=G.dodgeStart;
-  document.querySelector('#panel').innerHTML='<div class="battle-box" id="battle"><div class="soul" id="soul"></div><div class="small-note dodge-hint">WASD / СТРЕЛКИ · ИЛИ ВЕДИ ПАЛЬЦЕМ</div></div>';
+  G.touchKeys.clear();
+  document.querySelector('#panel').innerHTML=`<div class="battle-box" id="battle">
+    <div class="soul" id="soul"></div>
+    <div class="small-note dodge-hint">ДВИГАЙ ДУШУ ПАЛЬЦЕМ ИЛИ КНОПКАМИ</div>
+    <div class="touch-dpad" aria-label="Управление душой">
+      <button class="dpad up" data-key="arrowup" aria-label="Вверх">▲</button>
+      <button class="dpad left" data-key="arrowleft" aria-label="Влево">◀</button>
+      <button class="dpad down" data-key="arrowdown" aria-label="Вниз">▼</button>
+      <button class="dpad right" data-key="arrowright" aria-label="Вправо">▶</button>
+    </div>
+  </div>`;
   bindTouchMovement();
   G.raf=requestAnimationFrame(dodgeLoop);
 }
@@ -203,6 +213,26 @@ function bindTouchMovement() {
   };
   battle.addEventListener('pointerup', release);
   battle.addEventListener('pointercancel', release);
+
+  battle.querySelectorAll('.dpad').forEach((button) => {
+    const key = button.dataset.key;
+    const press = (event) => {
+      event.stopPropagation();
+      event.preventDefault();
+      G.touchKeys.add(key);
+      button.classList.add('pressed');
+      button.setPointerCapture?.(event.pointerId);
+    };
+    const lift = (event) => {
+      event.stopPropagation();
+      G.touchKeys.delete(key);
+      button.classList.remove('pressed');
+    };
+    button.addEventListener('pointerdown', press);
+    button.addEventListener('pointerup', lift);
+    button.addEventListener('pointercancel', lift);
+    button.addEventListener('lostpointercapture', lift);
+  });
 }
 
 function spawnPattern(now, w, h){
@@ -223,8 +253,8 @@ function dodgeLoop(now){
   const battle=document.querySelector('#battle'); if(!battle)return;
   const w=battle.clientWidth,h=battle.clientHeight,dt=Math.min(.035,(now-G.lastTime)/1000);G.lastTime=now;
   const speed=135; let dx=0,dy=0;
-  if(G.keys.has('arrowleft')||G.keys.has('a'))dx--; if(G.keys.has('arrowright')||G.keys.has('d'))dx++;
-  if(G.keys.has('arrowup')||G.keys.has('w'))dy--; if(G.keys.has('arrowdown')||G.keys.has('s'))dy++;
+  if(G.keys.has('arrowleft')||G.keys.has('a')||G.touchKeys.has('arrowleft'))dx--; if(G.keys.has('arrowright')||G.keys.has('d')||G.touchKeys.has('arrowright'))dx++;
+  if(G.keys.has('arrowup')||G.keys.has('w')||G.touchKeys.has('arrowup'))dy--; if(G.keys.has('arrowdown')||G.keys.has('s')||G.touchKeys.has('arrowdown'))dy++;
   if(dx&&dy){dx*=.707;dy*=.707} G.soul.x=Math.max(14,Math.min(w-18,G.soul.x+dx*speed*dt));G.soul.y=Math.max(14,Math.min(h-18,G.soul.y+dy*speed*dt));
   const soul=document.querySelector('#soul');if(soul){soul.style.left=`${G.soul.x}px`;soul.style.top=`${G.soul.y}px`}
   spawnPattern(now,w,h);

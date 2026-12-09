@@ -9,7 +9,8 @@ const G = {
   attackStart: 0, attacked: false, standUsed: false, enemyIndex: 0, patternCounter: 0,
   player: { x: 120, y: 850 }, goal: { x: 700, y: 200 }, moveTarget: null,
   worldWidth: 1800, worldHeight: 1100, camera: { x:0, y:0 }, areaZone: 0, zoneGoals: [],
-  upgradePoints: 0, upgrades: { vitality:0, power:0, speed:0, defense:0 }
+  upgradePoints: 0, upgrades: { vitality:0, power:0, speed:0, defense:0 }, character:'jotaro',
+  mobs:[], worldAttackReady:true, lastWorldHit:0
 };
 
 const makeEnemy = (id,name,stand,place,chapter,hp,colors,quote,stats={}) => ({
@@ -21,8 +22,8 @@ const makeEnemy = (id,name,stand,place,chapter,hp,colors,quote,stats={}) => ({
   damage:stats.damage ?? (hp>72?5:4),
   intro:[`${place}. На пути появляется ${name}.`,`СТЕНД: ${stand}. ${quote}`],
   prompts:[`${name} готовит способность ${stand}.`,`Воздух вокруг вражеского стенда дрожит.`,`Противник понимает, что Джотаро не отступит.`],
-  rounds:[`${stand} начинает новую атаку!`,`${name} пытается перехватить инициативу.`,`STAR PLATINUM видит брешь в защите.`],
-  hurt:`STAR PLATINUM пробивает защиту стенда ${stand}.`,
+  rounds:[`${stand} начинает новую атаку!`,`${name} пытается перехватить инициативу.`,`Твой стенд видит брешь в защите.`],
+  hurt:`Твой стенд пробивает защиту ${stand}.`,
   mercy:[`${name}: Пощады не будет, пока действует воля ДИО!`],
   defeat:[`${name} больше не может продолжать бой.`,`Крестоносцы продолжают путь к Египту. Восстановлено 10 ОЗ.`]
 });
@@ -106,6 +107,24 @@ const sceneProfiles = [
   ['bridge','МОСТ КАИРА']
 ].map(([type,label])=>({type,label}));
 
+const characters = [
+  {id:'jotaro',name:'ДЖОТАРО',full:'Джотаро Куджо',stand:'STAR PLATINUM',color:'#ff365b',coat:'#342451',hp:0,power:.10,speed:0,defense:0,skill:'Сильные и точные удары'},
+  {id:'joseph',name:'ДЖОЗЕФ',full:'Джозеф Джостар',stand:'HERMIT PURPLE',color:'#b66cff',coat:'#5a315f',hp:18,power:0,speed:0,defense:0,skill:'Дополнительные 18 ОЗ'},
+  {id:'avdol',name:'АВДОЛ',full:'Мохаммед Авдол',stand:'MAGICIAN’S RED',color:'#ff7a28',coat:'#8b342b',hp:6,power:.05,speed:0,defense:1,skill:'Защита от одного урона'},
+  {id:'iggy',name:'ИГГИ',full:'Игги',stand:'THE FOOL',color:'#e8c690',coat:'#7b5d43',hp:-4,power:0,speed:.22,defense:0,skill:'Высокая скорость движения'},
+  {id:'polnareff',name:'ПОЛЬНАРЕФФ',full:'Жан-Пьер Польнарефф',stand:'SILVER CHARIOT',color:'#b9e8ff',coat:'#476a82',hp:0,power:.18,speed:.06,defense:0,skill:'Максимальный урон в атаке'},
+  {id:'kakyoin-hero',name:'КАКЁИН',full:'Нориаки Какёин',stand:'HIEROPHANT GREEN',color:'#44df9a',coat:'#315b55',hp:4,power:.06,speed:.10,defense:0,skill:'Баланс силы и скорости'}
+];
+const currentCharacter=()=>characters.find(character=>character.id===G.character)||characters[0];
+const miniEnemyTypes=[
+  {id:'zombie',name:'ЗОМБИ JUSTICE',color:'#76916c',hp:3},
+  {id:'fleshbud',name:'ПЛОТСКАЯ ПОЧКА',color:'#d74b76',hp:2},
+  {id:'lovers',name:'ПАРАЗИТ LOVERS',color:'#ac62dd',hp:2},
+  {id:'vampire',name:'СЛУГА-ВАМПИР',color:'#633047',hp:4},
+  {id:'clay',name:'ГЛИНЯНЫЙ ДВОЙНИК',color:'#a87653',hp:3},
+  {id:'fog',name:'КУКЛА ТУМАНА',color:'#b9b5c6',hp:3}
+];
+
 const specialMoves = {
   'kakyoin':[['Изумрудная сеть','emerald','wall'],['Нити HIEROPHANT','emerald','chase']],
   'gray-fly':[['Башенная игла','fly','fan'],['Сверхзвуковой рой','fly','spiral']],
@@ -145,7 +164,7 @@ const scripts = {
 
 const currentEnemy = () => enemies[G.enemyIndex];
 const loadProgress = () => { try { return JSON.parse(localStorage.getItem('stardust-save')); } catch { return null; } };
-const saveProgress = () => { try { localStorage.setItem('stardust-save',JSON.stringify({enemyIndex:G.enemyIndex,hp:G.hp,upgradePoints:G.upgradePoints,upgrades:G.upgrades})); } catch {} };
+const saveProgress = () => { try { localStorage.setItem('stardust-save',JSON.stringify({enemyIndex:G.enemyIndex,hp:G.hp,upgradePoints:G.upgradePoints,upgrades:G.upgrades,character:G.character})); } catch {} };
 const clearProgress = () => { try { localStorage.removeItem('stardust-save'); } catch {} };
 
 function titleScreen() {
@@ -162,26 +181,37 @@ function titleScreen() {
       </section>
       <div class="grain"></div>
     </main>`;
-  document.querySelector('#start').addEventListener('click',()=>startGame(false));
-  document.querySelector('#newGame')?.addEventListener('click',()=>startGame(true));
+  document.querySelector('#start').addEventListener('click',()=>saved?startGame(false):showCharacterSelect());
+  document.querySelector('#newGame')?.addEventListener('click',showCharacterSelect);
 }
 
-function startGame(forceNew=false) {
+function showCharacterSelect(){
+  cancelAnimationFrame(G.raf);
+  app.innerHTML=`<main class="character-select"><div class="select-header"><small>КРЕСТОНОСЦЫ ЗВЁЗДНОЙ ПЫЛИ</small><h2>ВЫБЕРИ ГЕРОЯ</h2><p>Выбранного персонажа нельзя сменить до начала новой игры.</p></div><div class="character-grid">${characters.map(character=>`<button class="character-card char-${character.id}" data-character="${character.id}" style="--char-color:${character.color};--char-coat:${character.coat}"><div class="card-portrait"><i></i><b></b></div><strong>${character.full}</strong><span>${character.stand}</span><small>${character.skill}</small></button>`).join('')}</div><button class="select-back" id="selectBack">← Назад</button><div class="grain"></div></main>`;
+  document.querySelectorAll('[data-character]').forEach(card=>card.addEventListener('click',()=>startGame(true,card.dataset.character)));
+  document.querySelector('#selectBack').addEventListener('click',titleScreen);
+}
+
+function startGame(forceNew=false,characterId=null) {
   const saved=forceNew?null:loadProgress();
   if(forceNew)clearProgress();
   const savedIndex=Number.isInteger(saved?.enemyIndex)?Math.min(saved.enemyIndex,enemies.length-1):0;
   const upgrades={vitality:0,power:0,speed:0,defense:0,...(saved?.upgrades||{})};
   Object.keys(upgrades).forEach(key=>upgrades[key]=Math.max(0,Math.floor(Number(upgrades[key])||0)));
-  G.maxHp=40+upgrades.vitality*6;
+  const selectedId=characters.some(hero=>hero.id===(characterId||saved?.character))?(characterId||saved.character):'jotaro';
+  const selectedHero=characters.find(hero=>hero.id===selectedId);
+  G.maxHp=40+upgrades.vitality*6+selectedHero.hp;
   const savedHp=Number.isFinite(saved?.hp)?Math.max(1,Math.min(G.maxHp,saved.hp)):G.maxHp;
-  Object.assign(G, { hp:savedHp, enemyIndex:savedIndex, upgradePoints:Math.max(0,Math.floor(saved?.upgradePoints||0)), upgrades, round:0, phase:'explore', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
+  Object.assign(G, { hp:savedHp, character:selectedId, enemyIndex:savedIndex, upgradePoints:Math.max(0,Math.floor(saved?.upgradePoints||0)), upgrades, round:0, phase:'explore', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
   G.enemyHp = currentEnemy().hp;
   if(G.upgradePoints>0){renderGame();showUpgradeScreen()}else startExploration();
 }
 
 function startExploration() {
   cancelAnimationFrame(G.raf); G.phase='explore'; G.touchKeys.clear(); G.moveTarget=null; G.areaZone=0;
-  const enemy=currentEnemy(),scene=sceneProfiles[G.enemyIndex];
+  const enemy=currentEnemy(),scene=sceneProfiles[G.enemyIndex],hero=currentCharacter();
+  const mobPositions=[[300,350],[780,700],[1150,700],[1380,300],[1500,740]];
+  G.mobs=mobPositions.map(([x,y],index)=>{const type=miniEnemyTypes[(G.enemyIndex+index)%miniEnemyTypes.length];return{id:`mob-${index}`,x,y,hp:type.hp,maxHp:type.hp,type,cooldown:0}});
   app.innerHTML=`<main class="explore-screen chapter-${enemy.chapter} area-${enemy.id} scene-${scene.type}">
     <div class="world-shell" id="world">
       <div class="world-map" id="worldMap">
@@ -190,18 +220,19 @@ function startExploration() {
         <div class="location-landmark"><i></i><b>${scene.label}</b></div>
         <div class="zone-sign sign-1">ЗОНА I</div><div class="zone-sign sign-2">ЗОНА II</div><div class="zone-sign sign-3">АРЕНА</div>
         <div class="enemy-marker" id="goal"><span>◆</span><div class="map-enemy-avatar" style="--avatar-hair:${enemy.hair};--avatar-body:${enemy.body}"><i></i></div><b id="goalName">ПЕРЕХОД</b></div>
-        <div class="player-sprite" id="player"><div class="player-head"></div><div class="player-coat"></div><span>ДЖОТАРО</span></div>
+        ${G.mobs.map(mob=>`<div class="mini-enemy mini-${mob.type.id}" id="${mob.id}" style="--mob-color:${mob.type.color};transform:translate(${mob.x}px,${mob.y}px)"><i></i><b>${mob.hp}</b><span>${mob.type.name}</span></div>`).join('')}
+        <div class="player-sprite hero-${hero.id}" id="player" style="--hero-coat:${hero.coat};--hero-color:${hero.color}"><div class="player-head"></div><div class="player-coat"></div><span>${hero.name}</span></div>
       </div>
-      <div class="world-top"><span>${enemy.place.toUpperCase()}</span><span>${G.enemyIndex+1} / ${enemies.length} · УЛУЧШЕНИЯ ${G.upgradePoints}</span></div>
+      <div class="world-top"><span>${enemy.place.toUpperCase()}</span><span id="worldStatus">${hero.name} · ОЗ ${G.hp}/${G.maxHp} · МИНИ-ВРАГИ ${G.mobs.length}</span></div>
       <div class="journey-progress"><i style="width:${G.enemyIndex/(enemies.length-1)*100}%"></i></div>
       <div class="quest">ЦЕЛЬ: <strong>${enemy.name}</strong> · ${enemy.stand}<small class="story-beat">${storyBeats[G.enemyIndex]}</small><small id="zoneLabel">ЗОНА 1 / 3 · Доберись до перехода</small></div>
       <div class="minimap"><i id="mapDot"></i><b id="mapGoal"></b></div>
-      <div class="world-dpad" aria-label="Управление Джотаро">
+      <div class="world-dpad" aria-label="Управление героем">
         <button class="world-key up" data-key="arrowup">▲</button>
         <button class="world-key left" data-key="arrowleft">◀</button>
         <button class="world-key down" data-key="arrowdown">▼</button>
         <button class="world-key right" data-key="arrowright">▶</button>
-      </div>
+      </div><button class="world-attack" id="worldAttack"><b>✦</b> АТАКА<small>${hero.stand}</small></button>
     </div><div class="grain"></div>
   </main>`;
   const world=document.querySelector('#world');
@@ -230,11 +261,31 @@ function bindWorldControls(world) {
     const lift=event=>{event.preventDefault();event.stopPropagation();G.touchKeys.delete(key);button.classList.remove('pressed')};
     button.addEventListener('pointerdown',press);button.addEventListener('pointerup',lift);button.addEventListener('pointercancel',lift);button.addEventListener('lostpointercapture',lift);
   });
+  document.querySelector('#worldAttack')?.addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();playerWorldAttack()});
   world.addEventListener('pointerdown',event=>{
     if(event.target.closest('.world-dpad'))return;
     const rect=world.getBoundingClientRect(),scaleX=world.clientWidth/rect.width,scaleY=world.clientHeight/rect.height;
     G.moveTarget={x:G.camera.x+(event.clientX-rect.left)*scaleX,y:G.camera.y+(event.clientY-rect.top)*scaleY};
   });
+}
+
+function playerWorldAttack(){
+  if(G.phase!=='explore'||!G.worldAttackReady)return;
+  G.worldAttackReady=false;const hero=currentCharacter(),player=document.querySelector('#player');
+  const radius=hero.id==='kakyoin-hero'?175:hero.id==='avdol'?150:115;
+  const damage=['jotaro','polnareff'].includes(hero.id)?2:1;
+  player?.classList.add('attacking');document.querySelector('#worldAttack')?.classList.add('active');
+  G.mobs.forEach(mob=>{
+    if(mob.hp>0&&Math.hypot(mob.x-G.player.x,mob.y-G.player.y)<radius){
+      mob.hp-=damage;const element=document.querySelector(`#${mob.id}`);element?.classList.add('mob-hit');
+      const hp=element?.querySelector('b');if(hp)hp.textContent=Math.max(0,mob.hp);
+      setTimeout(()=>element?.classList.remove('mob-hit'),260);
+      if(mob.hp<=0){element?.classList.add('defeated');G.hp=Math.min(G.maxHp,G.hp+2)}
+    }
+  });
+  const alive=G.mobs.filter(mob=>mob.hp>0).length,status=document.querySelector('#worldStatus');
+  if(status)status.textContent=`${hero.name} · ОЗ ${G.hp}/${G.maxHp} · МИНИ-ВРАГИ ${alive}`;
+  setTimeout(()=>{G.worldAttackReady=true;player?.classList.remove('attacking');document.querySelector('#worldAttack')?.classList.remove('active')},520);
 }
 
 function exploreLoop(now) {
@@ -248,7 +299,7 @@ function exploreLoop(now) {
   if(G.keys.has('arrowdown')||G.keys.has('s')||G.touchKeys.has('arrowdown'))dy++;
   if(!dx&&!dy&&G.moveTarget){const tx=G.moveTarget.x-G.player.x,ty=G.moveTarget.y-G.player.y,dist=Math.hypot(tx,ty);if(dist>8){dx=tx/dist;dy=ty/dist}else G.moveTarget=null}
   if(dx&&dy&&!G.moveTarget){dx*=.707;dy*=.707}
-  const moving=dx||dy,speed=190*(1+G.upgrades.speed*.05);
+  const moving=dx||dy,speed=190*(1+G.upgrades.speed*.05+currentCharacter().speed);
   const obstacles=[[0,0,360,220],[650,0,350,180],[1350,0,450,230],[0,850,360,250],[720,850,350,250],[1450,820,350,280],[430,420,240,180],[1030,360,260,190],[1450,430,250,170]];
   const blocked=(x,y)=>obstacles.some(([ox,oy,ow,oh])=>x>ox-24&&x<ox+ow+24&&y>oy-54&&y<oy+oh+28);
   const nx=Math.max(24,Math.min(G.worldWidth-28,G.player.x+dx*speed*dt));
@@ -258,6 +309,12 @@ function exploreLoop(now) {
   const player=document.querySelector('#player'),goal=document.querySelector('#goal');
   if(player){player.style.transform=`translate(${G.player.x}px,${G.player.y}px)`;player.classList.toggle('walking',!!moving);player.classList.toggle('facing-left',dx<0)}
   if(goal)goal.style.transform=`translate(${G.goal.x}px,${G.goal.y}px)`;
+  G.mobs.forEach(mob=>{
+    if(mob.hp<=0)return;const distance=Math.hypot(G.player.x-mob.x,G.player.y-mob.y);
+    if(distance<260&&distance>30){mob.x+=(G.player.x-mob.x)/distance*34*dt;mob.y+=(G.player.y-mob.y)/distance*34*dt}
+    const element=document.querySelector(`#${mob.id}`);if(element)element.style.transform=`translate(${mob.x}px,${mob.y}px)`;
+    if(distance<34&&now>mob.cooldown){mob.cooldown=now+1200;G.hp=Math.max(1,G.hp-Math.max(1,2-G.upgrades.defense));element?.classList.add('attacking');setTimeout(()=>element?.classList.remove('attacking'),350);const status=document.querySelector('#worldStatus');if(status)status.textContent=`${currentCharacter().name} · ОЗ ${G.hp}/${G.maxHp} · МИНИ-ВРАГИ ${G.mobs.filter(item=>item.hp>0).length}`}
+  });
   G.camera.x=Math.max(0,Math.min(G.worldWidth-world.clientWidth,G.player.x-world.clientWidth*.5));
   G.camera.y=Math.max(0,Math.min(G.worldHeight-world.clientHeight,G.player.y-world.clientHeight*.5));
   map.style.transform=`translate(${-G.camera.x}px,${-G.camera.y}px)`;
@@ -277,9 +334,9 @@ function startEncounter(){
 }
 
 function renderGame() {
-  const enemy = currentEnemy();
+  const enemy = currentEnemy(), hero=currentCharacter();
   app.innerHTML = `
-    <main class="game">
+    <main class="game" style="--red:${hero.color}">
       <div class="topbar"><span>БИТВА ${String(G.enemyIndex+1).padStart(2,'0')} / ${enemies.length} · ${enemy.place.toUpperCase()}</span><span>${enemy.name}</span></div>
       <section class="game-shell">
         <div class="enemy-stage">
@@ -289,7 +346,7 @@ function renderGame() {
           <div class="enemy-hp" id="enemyHp">${G.enemyHp} / ${enemy.hp}</div>
         </div>
         <div class="hud">
-          <div><div class="player-label">ДЖОТАРО</div><div class="lv">LV 17</div></div>
+          <div><div class="player-label">${hero.name}</div><div class="lv">${hero.stand}</div></div>
           <div class="hp-wrap"><div class="hp-meta"><span>ОЗ</span><span id="hpText">${G.hp} / ${G.maxHp}</span></div><div class="hp-bar"><div class="hp-fill" id="hpFill" style="width:${G.hp/G.maxHp*100}%"></div></div></div>
         </div>
         <div class="panel" id="panel"><div class="dialogue" id="dialogue">...</div></div>
@@ -322,7 +379,8 @@ function showNextLine() {
   if (!G.dialogueQueue.length) {
     const cb = G.afterDialogue; G.afterDialogue = null; cb?.(); return;
   }
-  box.innerHTML = `${G.dialogueQueue.shift()}<span class="continue">▼</span>`;
+  const line=String(G.dialogueQueue.shift()).replaceAll('ДЖОТАРО',currentCharacter().name).replaceAll('Джотаро',currentCharacter().full);
+  box.innerHTML = `${line}<span class="continue">▼</span>`;
 }
 
 function advanceDialogue() { if (G.phase === 'dialogue') showNextLine(); }
@@ -353,8 +411,8 @@ function selectAction(action) {
   if (G.phase !== 'actions') return;
   if(action==='fight') return beginAttack();
   if(action==='stand') {
-    if(G.standUsed) return queueDialogue(['STAR PLATINUM уже изучил способности этого противника.'], beginDodge);
-    G.standUsed=true; G.hp=Math.min(G.maxHp,G.hp+7); updateHUD(); return queueDialogue([`STAR PLATINUM анализирует движения: ${currentEnemy().name}.`,'Ты замечаешь ритм следующей атаки. Восстановлено 7 ОЗ.'], beginDodge);
+    if(G.standUsed) return queueDialogue([`${currentCharacter().stand} уже изучил способности этого противника.`], beginDodge);
+    G.standUsed=true; G.hp=Math.min(G.maxHp,G.hp+7); updateHUD(); return queueDialogue([`${currentCharacter().stand} анализирует движения: ${currentEnemy().name}.`,'Ты замечаешь ритм следующей атаки. Восстановлено 7 ОЗ.'], beginDodge);
   }
   if(action==='item') {
     if(!G.item) return queueDialogue(['Карман пуст. Осталась только смятая этикетка.'], beginDodge);
@@ -382,12 +440,12 @@ function attackLoop(now){
 function resolveAttack(){
   if(G.phase!=='attack'||G.attacked)return; G.attacked=true; cancelAnimationFrame(G.raf);
   const accuracy=1-Math.abs((G.attackPosition??0)-.5)*2;
-  const damage=Math.round((45+accuracy*55)*(1+G.upgrades.power*.08)); G.enemyHp=Math.max(0,G.enemyHp-damage);
+  const damage=Math.round((45+accuracy*55)*(1+G.upgrades.power*.08+currentCharacter().power)); G.enemyHp=Math.max(0,G.enemyHp-damage);
   const enemy=document.querySelector('#enemy'); enemy?.classList.add('hit');
   setTimeout(()=>enemy?.classList.remove('hit'),400);
   const enemyHp=document.querySelector('#enemyHp'); if(enemyHp) enemyHp.textContent=`${G.enemyHp} / ${currentEnemy().hp}`;
   const panel=document.querySelector('#panel');
-  panel.innerHTML=`<div class="dialogue">STAR PLATINUM наносит ${damage} урона!${accuracy>.82?' Критический удар!':''}</div>`;
+  panel.innerHTML=`<div class="dialogue">${currentCharacter().stand} наносит ${damage} урона!${accuracy>.82?' Критический удар!':''}</div>`;
   setTimeout(()=>{
     if(G.enemyHp<=0) victory();
     else queueDialogue([currentEnemy().hurt], beginDodge);
@@ -540,7 +598,7 @@ function dodgeLoop(now){
   if(G.phase!=='dodge')return;
   const battle=document.querySelector('#battle'); if(!battle)return;
   const w=battle.clientWidth,h=battle.clientHeight,dt=Math.min(.035,(now-G.lastTime)/1000);G.lastTime=now;
-  const speed=135*(1+G.upgrades.speed*.07); let dx=0,dy=0;
+  const speed=135*(1+G.upgrades.speed*.07+currentCharacter().speed); let dx=0,dy=0;
   if(G.keys.has('arrowleft')||G.keys.has('a')||G.touchKeys.has('arrowleft'))dx--; if(G.keys.has('arrowright')||G.keys.has('d')||G.touchKeys.has('arrowright'))dx++;
   if(G.keys.has('arrowup')||G.keys.has('w')||G.touchKeys.has('arrowup'))dy--; if(G.keys.has('arrowdown')||G.keys.has('s')||G.touchKeys.has('arrowdown'))dy++;
   if(dx&&dy){dx*=.707;dy*=.707} G.soul.x=Math.max(14,Math.min(w-18,G.soul.x+dx*speed*dt));G.soul.y=Math.max(14,Math.min(h-18,G.soul.y+dy*speed*dt));
@@ -568,7 +626,7 @@ function dodgeLoop(now){
   G.raf=requestAnimationFrame(dodgeLoop);
 }
 
-function takeDamage(n){const damage=Math.max(1,n-G.upgrades.defense);G.hp=Math.max(0,G.hp-damage);updateHUD();const s=document.querySelector('#soul');if(s){s.animate([{opacity:0},{opacity:1},{opacity:0},{opacity:1}],{duration:380});}}
+function takeDamage(n){const damage=Math.max(1,n-G.upgrades.defense-currentCharacter().defense);G.hp=Math.max(0,G.hp-damage);updateHUD();const s=document.querySelector('#soul');if(s){s.animate([{opacity:0},{opacity:1},{opacity:0},{opacity:1}],{duration:380});}}
 function endDodge(){
   cancelAnimationFrame(G.raf); G.round++;
   const lines=currentEnemy().rounds;
@@ -616,7 +674,8 @@ function gameOver(){
 window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();G.keys.add(k);
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','enter'].includes(k))e.preventDefault();
-  if(G.phase==='dialogue'&&(k==='enter'||k===' '))advanceDialogue();
+  if(G.phase==='explore'&&(k==='f'||k===' '))playerWorldAttack();
+  else if(G.phase==='dialogue'&&(k==='enter'||k===' '))advanceDialogue();
   else if(G.phase==='attack'&&(k==='enter'||k===' '))resolveAttack();
   else if(G.phase==='gameover'&&(k==='enter'||k===' '))retryCurrentEnemy();
   else if(G.phase==='victory'&&(k==='enter'||k===' '))startGame(true);

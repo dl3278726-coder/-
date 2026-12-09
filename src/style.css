@@ -18,6 +18,38 @@ h1 span { display:block; margin-left:19%; color:transparent; -webkit-text-stroke
 .start-btn:hover { transform:translate(3px,3px); box-shadow:4px 4px 0 var(--violet); background:#ffe277; }
 .help { margin-left:22px; color:#9a8da7; font-size:8px; }
 
+/* Исследование Каира */
+.explore-screen { min-height:100vh; min-height:100dvh; display:grid; place-items:center; overflow:hidden; background:#110b18; }
+.world-shell { position:relative; width:min(1000px,100vw); height:min(720px,100vh); height:min(720px,100dvh); overflow:hidden; touch-action:none; user-select:none; background:linear-gradient(165deg,#493346 0 34%,#281d32 34% 67%,#17121f 67%); box-shadow:inset 0 0 100px #0009; }
+.area-ndoul .world-shell { background:linear-gradient(165deg,#9a6036 0 34%,#684127 34% 67%,#3b2b2e 67%); }
+.area-darby .world-shell { background:linear-gradient(165deg,#273f38 0 34%,#172a27 34% 67%,#100f18 67%); }
+.area-vanilla-ice .world-shell { background:linear-gradient(165deg,#37244a 0 34%,#21172f 34% 67%,#0b0911 67%); }
+.area-dio .world-shell { background:linear-gradient(165deg,#49213b 0 34%,#261630 34% 67%,#100a17 67%); }
+.world-shell::after { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(90deg,transparent 0 89px,#ffffff08 90px 92px),repeating-linear-gradient(0deg,transparent 0 89px,#ffffff08 90px 92px); }
+.world-road { position:absolute; z-index:1; background:#b38b68; border:5px solid #d5aa7c; box-shadow:0 0 0 5px #15101b; opacity:.8; }
+.road-a { width:120%; height:115px; left:-10%; top:48%; transform:rotate(-8deg); }
+.road-b { width:105px; height:120%; left:48%; top:-10%; transform:rotate(12deg); }
+.building { position:absolute; z-index:2; background:#17101f; border:4px solid #684d69; box-shadow:10px 10px 0 #08060c; }
+.building::before { content:''; position:absolute; inset:14px; background:repeating-linear-gradient(90deg,#f7c53b55 0 10px,transparent 10px 28px),repeating-linear-gradient(0deg,#f7c53b44 0 8px,transparent 8px 25px); }
+.b1{left:-3%;top:-4%;width:30%;height:30%}.b2{right:-3%;top:8%;width:28%;height:25%}.b3{left:4%;bottom:-5%;width:31%;height:25%}.b4{right:6%;bottom:-7%;width:27%;height:29%}
+.world-top { position:absolute; z-index:10; left:18px; right:18px; top:16px; display:flex; justify-content:space-between; color:#d8cbe1; font-size:8px; letter-spacing:.18em; pointer-events:none; }
+.quest { position:absolute; z-index:10; left:18px; top:42px; padding:12px 14px; color:#ded3e6; background:#09070dcc; border-left:4px solid var(--gold); font-size:9px; line-height:1.5; pointer-events:none; }
+.quest strong { color:var(--gold); }.quest small { display:block; margin-top:5px; color:#85788e; font-size:6px; }
+.player-sprite { position:absolute; z-index:12; left:-22px; top:-45px; width:44px; height:64px; filter:drop-shadow(7px 7px 0 #08050b88); will-change:transform; }
+.player-head { position:absolute; width:24px; height:25px; left:10px; top:0; background:#c69277; border-radius:5px 5px 8px 8px; box-shadow:inset 0 8px 0 #15111d; }
+.player-coat { position:absolute; width:42px; height:44px; left:1px; bottom:0; background:#342451; clip-path:polygon(20% 0,78% 0,100% 42%,78% 100%,55% 68%,35% 100%,0 45%); border-top:5px solid #f7c53b; }
+.player-sprite span { position:absolute; left:50%; top:68px; transform:translateX(-50%); color:#f5f1e8; font-size:6px; white-space:nowrap; text-shadow:2px 2px #000; }
+.player-sprite.walking .player-head,.player-sprite.walking .player-coat { animation:walkBob .25s steps(2) infinite; }
+@keyframes walkBob {50%{margin-top:3px}}
+.enemy-marker { position:absolute; z-index:11; left:-30px; top:-38px; width:60px; height:76px; text-align:center; pointer-events:none; }
+.enemy-marker span { display:grid; place-items:center; width:48px; height:48px; margin:auto; border-radius:50%; color:#09070d; background:var(--gold); border:4px solid #fff0bc; font:24px monospace; box-shadow:0 0 0 8px #f7c53b22,0 0 24px #f7c53b99; animation:markerPulse 1s ease-in-out infinite; }
+.enemy-marker b { display:block; margin-top:9px; color:#fff; font-size:6px; white-space:nowrap; text-shadow:2px 2px #000; }
+@keyframes markerPulse {50%{transform:translateY(-7px);box-shadow:0 0 0 15px #f7c53b09,0 0 28px #f7c53bcc}}
+.world-dpad { position:absolute; z-index:20; left:22px; bottom:20px; width:174px; height:116px; display:grid; grid-template-columns:repeat(3,54px); grid-template-rows:repeat(2,54px); gap:6px; }
+.world-key { padding:0; border:3px solid #f5f1e8; border-radius:12px; color:#fff; background:#241832e8; font:24px/1 monospace; box-shadow:0 5px 0 #08050b; touch-action:none; }
+.world-key.up{grid-column:2;grid-row:1}.world-key.left{grid-column:1;grid-row:2}.world-key.down{grid-column:2;grid-row:2}.world-key.right{grid-column:3;grid-row:2}
+.world-key.pressed,.world-key:active { color:#08070c; background:var(--gold); border-color:#fff0bc; transform:translateY(3px); box-shadow:0 2px 0 #08050b; }
+
 .game { min-height:100vh; display:grid; place-items:center; position:relative; background:radial-gradient(ellipse at top,#261432,#09070d 62%); }
 .game-shell { width:min(1000px,96vw); height:min(720px,96vh); display:grid; grid-template-rows:1fr auto auto; gap:15px; padding:20px; position:relative; }
 .topbar { position:absolute; inset:12px 20px auto; display:flex; justify-content:space-between; align-items:start; z-index:5; font-size:8px; color:#84778f; letter-spacing:.18em; }

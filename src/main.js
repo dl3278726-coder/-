@@ -6,7 +6,8 @@ const G = {
   item: true, focused: 0, dialogueQueue: [], afterDialogue: null,
   dodgeStart: 0, dodgeDuration: 7200, lastSpawn: 0, bullets: [], rings: [],
   soul: { x: 50, y: 50 }, keys: new Set(), touchKeys: new Set(), raf: 0, lastTime: 0,
-  attackStart: 0, attacked: false, standUsed: false, enemyIndex: 0
+  attackStart: 0, attacked: false, standUsed: false, enemyIndex: 0,
+  player: { x: 60, y: 300 }, goal: { x: 700, y: 200 }, moveTarget: null
 };
 
 const enemies = [
@@ -76,10 +77,76 @@ function titleScreen() {
 }
 
 function startGame() {
-  Object.assign(G, { hp:40, enemyIndex:0, round:0, phase:'dialogue', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
+  Object.assign(G, { hp:40, enemyIndex:0, round:0, phase:'explore', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
   G.enemyHp = currentEnemy().hp;
-  renderGame();
-  queueDialogue(currentEnemy().intro, showActions);
+  startExploration();
+}
+
+function startExploration() {
+  cancelAnimationFrame(G.raf); G.phase='explore'; G.touchKeys.clear(); G.moveTarget=null;
+  const enemy=currentEnemy();
+  const places=['ОКРАИНА КАИРА','ПУСТЫНЯ','КАЗИНО Д’АРБИ','ОСОБНЯК ДИО','КРЫШИ КАИРА'];
+  app.innerHTML=`<main class="explore-screen area-${enemy.id}">
+    <div class="world-shell" id="world">
+      <div class="world-road road-a"></div><div class="world-road road-b"></div>
+      <div class="building b1"></div><div class="building b2"></div><div class="building b3"></div><div class="building b4"></div>
+      <div class="world-top"><span>${places[G.enemyIndex]}</span><span>${G.enemyIndex+1} / ${enemies.length}</span></div>
+      <div class="quest">НАЙДИ: <strong>${enemy.name}</strong><small>Коснись дороги или используй стрелки</small></div>
+      <div class="enemy-marker" id="goal"><span>!</span><b>${enemy.name}</b></div>
+      <div class="player-sprite" id="player"><div class="player-head"></div><div class="player-coat"></div><span>ДЖОТАРО</span></div>
+      <div class="world-dpad" aria-label="Управление Джотаро">
+        <button class="world-key up" data-key="arrowup">▲</button>
+        <button class="world-key left" data-key="arrowleft">◀</button>
+        <button class="world-key down" data-key="arrowdown">▼</button>
+        <button class="world-key right" data-key="arrowright">▶</button>
+      </div>
+    </div><div class="grain"></div>
+  </main>`;
+  const world=document.querySelector('#world');
+  G.player={x:Math.max(45,world.clientWidth*.1),y:Math.max(100,world.clientHeight*.68)};
+  const goalPositions=[[.82,.24],[.82,.68],[.78,.32],[.84,.58],[.80,.22]];
+  G.goal={x:world.clientWidth*goalPositions[G.enemyIndex][0],y:world.clientHeight*goalPositions[G.enemyIndex][1]};
+  bindWorldControls(world); G.lastTime=performance.now(); G.raf=requestAnimationFrame(exploreLoop);
+}
+
+function bindWorldControls(world) {
+  world.querySelectorAll('.world-key').forEach(button=>{
+    const key=button.dataset.key;
+    const press=event=>{event.preventDefault();event.stopPropagation();G.moveTarget=null;G.touchKeys.add(key);button.classList.add('pressed');button.setPointerCapture?.(event.pointerId)};
+    const lift=event=>{event.preventDefault();event.stopPropagation();G.touchKeys.delete(key);button.classList.remove('pressed')};
+    button.addEventListener('pointerdown',press);button.addEventListener('pointerup',lift);button.addEventListener('pointercancel',lift);button.addEventListener('lostpointercapture',lift);
+  });
+  world.addEventListener('pointerdown',event=>{
+    if(event.target.closest('.world-dpad'))return;
+    const rect=world.getBoundingClientRect();
+    G.moveTarget={x:(event.clientX-rect.left)*world.clientWidth/rect.width,y:(event.clientY-rect.top)*world.clientHeight/rect.height};
+  });
+}
+
+function exploreLoop(now) {
+  if(G.phase!=='explore')return;
+  const world=document.querySelector('#world'); if(!world)return;
+  const dt=Math.min(.04,(now-G.lastTime)/1000);G.lastTime=now;
+  let dx=0,dy=0;
+  if(G.keys.has('arrowleft')||G.keys.has('a')||G.touchKeys.has('arrowleft'))dx--;
+  if(G.keys.has('arrowright')||G.keys.has('d')||G.touchKeys.has('arrowright'))dx++;
+  if(G.keys.has('arrowup')||G.keys.has('w')||G.touchKeys.has('arrowup'))dy--;
+  if(G.keys.has('arrowdown')||G.keys.has('s')||G.touchKeys.has('arrowdown'))dy++;
+  if(!dx&&!dy&&G.moveTarget){const tx=G.moveTarget.x-G.player.x,ty=G.moveTarget.y-G.player.y,dist=Math.hypot(tx,ty);if(dist>7){dx=tx/dist;dy=ty/dist}else G.moveTarget=null}
+  if(dx&&dy&&!G.moveTarget){dx*=.707;dy*=.707}
+  const moving=dx||dy,speed=165;
+  G.player.x=Math.max(24,Math.min(world.clientWidth-28,G.player.x+dx*speed*dt));
+  G.player.y=Math.max(72,Math.min(world.clientHeight-35,G.player.y+dy*speed*dt));
+  const player=document.querySelector('#player'),goal=document.querySelector('#goal');
+  if(player){player.style.transform=`translate(${G.player.x}px,${G.player.y}px)`;player.classList.toggle('walking',!!moving);player.classList.toggle('facing-left',dx<0)}
+  if(goal)goal.style.transform=`translate(${G.goal.x}px,${G.goal.y}px)`;
+  if(Math.hypot(G.player.x-G.goal.x,G.player.y-G.goal.y)<55)return startEncounter();
+  G.raf=requestAnimationFrame(exploreLoop);
+}
+
+function startEncounter(){
+  cancelAnimationFrame(G.raf);G.touchKeys.clear();G.round=0;G.standUsed=false;G.item=true;G.enemyHp=currentEnemy().hp;
+  renderGame();queueDialogue(currentEnemy().intro,showActions);
 }
 
 function renderGame() {
@@ -327,7 +394,7 @@ function victory(){
 function advanceToNextEnemy(){
   G.enemyIndex++; G.round=0; G.enemyHp=currentEnemy().hp; G.standUsed=false; G.item=true;
   G.hp=Math.min(G.maxHp,G.hp+10); G.focused=0;
-  renderGame(); queueDialogue(currentEnemy().intro,showActions);
+  startExploration();
 }
 function showEnding(){
   G.phase='victory';

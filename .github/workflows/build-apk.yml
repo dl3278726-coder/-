@@ -7,10 +7,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -51,3 +52,13 @@ jobs:
           name: STARDUST-Android
           path: STARDUST.apk
           if-no-files-found: error
+
+      - name: Save APK to branch
+        run: |
+          mkdir -p release
+          cp STARDUST.apk release/STARDUST.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f release/STARDUST.apk
+          git commit -m "Add compiled Android APK [skip ci]"
+          git push

@@ -53,8 +53,9 @@ h1 span { display:block; margin-left:19%; color:transparent; -webkit-text-stroke
 .action:hover,.action:focus,.action.active { border-color:var(--gold); color:var(--gold); outline:0; transform:translateY(-3px); box-shadow:0 5px 0 #6e4612; }
 .action:disabled { opacity:.25; transform:none; box-shadow:none; cursor:not-allowed; }
 
-.battle-box { position:absolute; inset:0; overflow:hidden; background:#020204; }
-.soul { position:absolute; width:16px; height:16px; background:var(--red); transform:rotate(45deg); box-shadow:0 0 10px #ff365b; z-index:3; }
+.battle-box { position:absolute; inset:0; overflow:hidden; background:#020204; touch-action:none; user-select:none; -webkit-user-select:none; }
+.dodge-hint { position:absolute; left:14px; top:12px; pointer-events:none; opacity:.75; }
+.soul { position:absolute; width:16px; height:16px; background:var(--red); transform:rotate(45deg); box-shadow:0 0 10px #ff365b; z-index:3; pointer-events:none; }
 .soul::before,.soul::after { content:''; position:absolute; width:16px; height:16px; background:var(--red); border-radius:50%; }
 .soul::before { left:-8px; }.soul::after { top:-8px; }
 .bullet { position:absolute; width:10px; height:25px; background:#f5f1e8; border-radius:8px; box-shadow:0 0 8px #fff; }
@@ -64,5 +65,5 @@ h1 span { display:block; margin-left:19%; color:transparent; -webkit-text-stroke
 .small-note { color:#84778f; font-size:8px; line-height:1.8; }
 
 @media(max-width:600px){
- .game-shell{padding:14px;height:100vh}.enemy-stage{min-height:210px}.enemy{transform:scale(.82);margin-bottom:-22px}.actions{gap:5px}.action{height:52px}.action span{display:none}.panel{min-height:165px}.dialogue{padding:20px 18px}.topbar{display:none}.help{display:block;margin:18px 0 0}.hud{gap:10px}
+ .game-shell{padding:14px;height:100vh}.enemy-stage{min-height:210px}.enemy{transform:scale(.82);margin-bottom:-22px}.actions{gap:5px}.action{height:52px}.action span{display:none}.panel{min-height:165px}.dialogue{padding:20px 18px}.topbar{display:none}.help{display:block;margin:18px 0 0}.hud{gap:10px}.dodge-hint{font-size:6px;max-width:150px}
 }

@@ -165,8 +165,44 @@ function resolveAttack(){
 function beginDodge(){
   G.phase='dodge'; disableActions(true); G.bullets=[];G.rings=[];G.soul={x:50,y:55};
   G.dodgeDuration=Math.max(4600,7200-G.round*650); G.dodgeStart=performance.now();G.lastSpawn=0;G.lastTime=G.dodgeStart;
-  document.querySelector('#panel').innerHTML='<div class="battle-box" id="battle"><div class="soul" id="soul"></div><div class="small-note" style="position:absolute;left:14px;top:12px">WASD / СТРЕЛКИ — уклоняйся</div></div>';
+  document.querySelector('#panel').innerHTML='<div class="battle-box" id="battle"><div class="soul" id="soul"></div><div class="small-note dodge-hint">WASD / СТРЕЛКИ · ИЛИ ВЕДИ ПАЛЬЦЕМ</div></div>';
+  bindTouchMovement();
   G.raf=requestAnimationFrame(dodgeLoop);
+}
+
+function bindTouchMovement() {
+  const battle = document.querySelector('#battle');
+  if (!battle) return;
+  let pointerId = null;
+  let lastX = 0;
+  let lastY = 0;
+
+  battle.addEventListener('pointerdown', (event) => {
+    if (G.phase !== 'dodge') return;
+    pointerId = event.pointerId;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    battle.setPointerCapture?.(pointerId);
+    event.preventDefault();
+  });
+
+  battle.addEventListener('pointermove', (event) => {
+    if (G.phase !== 'dodge' || event.pointerId !== pointerId) return;
+    const rect = battle.getBoundingClientRect();
+    const scaleX = battle.clientWidth / rect.width;
+    const scaleY = battle.clientHeight / rect.height;
+    G.soul.x = Math.max(14, Math.min(battle.clientWidth - 18, G.soul.x + (event.clientX - lastX) * scaleX));
+    G.soul.y = Math.max(14, Math.min(battle.clientHeight - 18, G.soul.y + (event.clientY - lastY) * scaleY));
+    lastX = event.clientX;
+    lastY = event.clientY;
+    event.preventDefault();
+  });
+
+  const release = (event) => {
+    if (event.pointerId === pointerId) pointerId = null;
+  };
+  battle.addEventListener('pointerup', release);
+  battle.addEventListener('pointercancel', release);
 }
 
 function spawnPattern(now, w, h){

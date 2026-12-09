@@ -39,6 +39,16 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Prepare stable APK signing
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ -f android/debug.keystore ]; then
+            cp android/debug.keystore "$HOME/.android/debug.keystore"
+          else
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=STARDUST,O=Arena,C=RU"
+          fi
+          sed -i "s/versionCode 1/versionCode $((100 + GITHUB_RUN_NUMBER))/" android/app/build.gradle
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
@@ -57,8 +67,9 @@ jobs:
         run: |
           mkdir -p release
           cp STARDUST.apk release/STARDUST.apk
+          cp "$HOME/.android/debug.keystore" android/debug.keystore
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f release/STARDUST.apk
+          git add -f release/STARDUST.apk android/debug.keystore
           git commit -m "Add compiled Android APK [skip ci]"
           git push

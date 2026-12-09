@@ -16,15 +16,19 @@ h1 span { display:block; margin-left:19%; color:transparent; -webkit-text-stroke
 .tagline { margin:25px 0 36px; max-width:640px; font-size:clamp(9px,1.2vw,13px); line-height:2; color:#d9cee5; }
 .start-btn { color:#08070c; border:0; background:var(--gold); padding:18px 25px; cursor:pointer; box-shadow:7px 7px 0 var(--violet); transition:.15s; text-transform:uppercase; }
 .start-btn:hover { transform:translate(3px,3px); box-shadow:4px 4px 0 var(--violet); background:#ffe277; }
+.new-game-btn { margin-left:18px; padding:16px 18px; color:#b9a9c5; background:#0b0810cc; border:2px solid #594663; cursor:pointer; font-size:8px; }
+.new-game-btn:hover { color:#fff; border-color:var(--violet); }
 .help { margin-left:22px; color:#9a8da7; font-size:8px; }
 
 /* Исследование Каира */
 .explore-screen { min-height:100vh; min-height:100dvh; display:grid; place-items:center; overflow:hidden; background:#110b18; }
 .world-shell { position:relative; width:min(1000px,100vw); height:min(720px,100vh); height:min(720px,100dvh); overflow:hidden; touch-action:none; user-select:none; background:linear-gradient(165deg,#493346 0 34%,#281d32 34% 67%,#17121f 67%); box-shadow:inset 0 0 100px #0009; }
-.area-ndoul .world-shell { background:linear-gradient(165deg,#9a6036 0 34%,#684127 34% 67%,#3b2b2e 67%); }
-.area-darby .world-shell { background:linear-gradient(165deg,#273f38 0 34%,#172a27 34% 67%,#100f18 67%); }
-.area-vanilla-ice .world-shell { background:linear-gradient(165deg,#37244a 0 34%,#21172f 34% 67%,#0b0911 67%); }
-.area-dio .world-shell { background:linear-gradient(165deg,#49213b 0 34%,#261630 34% 67%,#100a17 67%); }
+.chapter-japan .world-shell { background:linear-gradient(165deg,#4a405f 0 34%,#29364e 34% 67%,#171b2b 67%); }
+.chapter-sea .world-shell { background:linear-gradient(165deg,#2c6472 0 34%,#25485d 34% 67%,#162838 67%); }
+.chapter-asia .world-shell { background:linear-gradient(165deg,#65454d 0 34%,#493344 34% 67%,#271e30 67%); }
+.chapter-desert .world-shell { background:linear-gradient(165deg,#9a6036 0 34%,#684127 34% 67%,#3b2b2e 67%); }
+.chapter-egypt .world-shell { background:linear-gradient(165deg,#8a703f 0 34%,#594e32 34% 67%,#2c2930 67%); }
+.chapter-cairo .world-shell { background:linear-gradient(165deg,#49213b 0 34%,#261630 34% 67%,#100a17 67%); }
 .world-shell::after { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(90deg,transparent 0 89px,#ffffff08 90px 92px),repeating-linear-gradient(0deg,transparent 0 89px,#ffffff08 90px 92px); }
 .world-road { position:absolute; z-index:1; background:#b38b68; border:5px solid #d5aa7c; box-shadow:0 0 0 5px #15101b; opacity:.8; }
 .road-a { width:120%; height:115px; left:-10%; top:48%; transform:rotate(-8deg); }
@@ -32,9 +36,11 @@ h1 span { display:block; margin-left:19%; color:transparent; -webkit-text-stroke
 .building { position:absolute; z-index:2; background:#17101f; border:4px solid #684d69; box-shadow:10px 10px 0 #08060c; }
 .building::before { content:''; position:absolute; inset:14px; background:repeating-linear-gradient(90deg,#f7c53b55 0 10px,transparent 10px 28px),repeating-linear-gradient(0deg,#f7c53b44 0 8px,transparent 8px 25px); }
 .b1{left:-3%;top:-4%;width:30%;height:30%}.b2{right:-3%;top:8%;width:28%;height:25%}.b3{left:4%;bottom:-5%;width:31%;height:25%}.b4{right:6%;bottom:-7%;width:27%;height:29%}
-.world-top { position:absolute; z-index:10; left:18px; right:18px; top:16px; display:flex; justify-content:space-between; color:#d8cbe1; font-size:8px; letter-spacing:.18em; pointer-events:none; }
-.quest { position:absolute; z-index:10; left:18px; top:42px; padding:12px 14px; color:#ded3e6; background:#09070dcc; border-left:4px solid var(--gold); font-size:9px; line-height:1.5; pointer-events:none; }
-.quest strong { color:var(--gold); }.quest small { display:block; margin-top:5px; color:#85788e; font-size:6px; }
+.world-top { position:absolute; z-index:10; left:18px; right:18px; top:16px; display:flex; justify-content:space-between; color:#d8cbe1; font-size:8px; letter-spacing:.12em; pointer-events:none; }
+.journey-progress { position:absolute; z-index:10; left:18px; right:18px; top:34px; height:4px; background:#0a070d99; pointer-events:none; }
+.journey-progress i { display:block; height:100%; background:linear-gradient(90deg,var(--violet),var(--gold)); box-shadow:0 0 10px #f7c53b88; }
+.quest { position:absolute; z-index:10; left:18px; top:49px; max-width:min(520px,calc(100% - 36px)); padding:12px 14px; color:#ded3e6; background:#09070dcc; border-left:4px solid var(--gold); font-size:9px; line-height:1.5; pointer-events:none; }
+.quest strong { color:var(--gold); }.quest small { display:block; margin-top:5px; color:#85788e; font-size:6px; }.quest .story-beat { max-width:470px; color:#c8b9d1; line-height:1.65; }
 .player-sprite { position:absolute; z-index:12; left:-22px; top:-45px; width:44px; height:64px; filter:drop-shadow(7px 7px 0 #08050b88); will-change:transform; }
 .player-head { position:absolute; width:24px; height:25px; left:10px; top:0; background:#c69277; border-radius:5px 5px 8px 8px; box-shadow:inset 0 8px 0 #15111d; }
 .player-coat { position:absolute; width:42px; height:44px; left:1px; bottom:0; background:#342451; clip-path:polygon(20% 0,78% 0,100% 42%,78% 100%,55% 68%,35% 100%,0 45%); border-top:5px solid #f7c53b; }
@@ -108,5 +114,5 @@ h1 span { display:block; margin-left:19%; color:transparent; -webkit-text-stroke
 .panel-btn:active { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--violet); }
 
 @media(max-width:600px){
- .game-shell{padding:14px;height:100vh}.enemy-stage{min-height:210px}.enemy{transform:scale(.82);margin-bottom:-22px}.actions{gap:5px}.action{height:52px}.action span{display:none}.panel{min-height:165px}.dialogue{padding:20px 18px}.topbar{display:none}.help{display:block;margin:18px 0 0}.hud{gap:10px}.dodge-hint{font-size:6px;max-width:150px}
+ .game-shell{padding:14px;height:100vh}.enemy-stage{min-height:210px}.enemy{transform:scale(.82);margin-bottom:-22px}.actions{gap:5px}.action{height:52px}.action span{display:none}.panel{min-height:165px}.dialogue{padding:20px 18px}.topbar{display:none}.help{display:block;margin:18px 0 0}.new-game-btn{margin:18px 0 0 12px}.hud{gap:10px}.dodge-hint{font-size:6px;max-width:150px}.quest{font-size:7px;max-width:calc(100% - 36px)}
 }

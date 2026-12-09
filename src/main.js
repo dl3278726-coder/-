@@ -10,47 +10,87 @@ const G = {
   player: { x: 60, y: 300 }, goal: { x: 700, y: 200 }, moveTarget: null
 };
 
+const makeEnemy = (id,name,stand,place,chapter,hp,colors,quote,stats={}) => ({
+  id,name,stand,place,chapter,hp,
+  hair:colors[0],body:colors[1],face:colors[2],
+  interval:stats.interval ?? Math.max(390,620-hp*2),
+  speed:stats.speed ?? 88+hp*.42,
+  rings:stats.rings ?? .12,
+  damage:stats.damage ?? (hp>72?5:4),
+  intro:[`${place}. На пути появляется ${name}.`,`СТЕНД: ${stand}. ${quote}`],
+  prompts:[`${name} готовит способность ${stand}.`,`Воздух вокруг вражеского стенда дрожит.`,`Противник понимает, что Джотаро не отступит.`],
+  rounds:[`${stand} начинает новую атаку!`,`${name} пытается перехватить инициативу.`,`STAR PLATINUM видит брешь в защите.`],
+  hurt:`STAR PLATINUM пробивает защиту стенда ${stand}.`,
+  mercy:[`${name}: Пощады не будет, пока действует воля ДИО!`],
+  defeat:[`${name} больше не может продолжать бой.`,`Крестоносцы продолжают путь к Египту. Восстановлено 10 ОЗ.`]
+});
+
 const enemies = [
-  {
-    id:'hol-horse', name:'ХОЛ ХОРС', hp:55, hair:'#e8e1c2', body:'#b77a2e', face:'#d7a47f', interval:580, speed:92, rings:.03, damage:3,
-    intro:['Окраина Каира. Из переулка доносится щелчок револьвера.','ХОЛ ХОРС: Мой EMPEROR уже выбрал траекторию. От пули не убежишь!'],
-    prompts:['Хол Хорс крутит револьвер на пальце.','Пуля EMPEROR меняет направление в воздухе.','Улыбка Хол Хорса становится натянутой.'],
-    rounds:['ХОЛ ХОРС: Пуля — часть моего стенда!','EMPEROR снова берёт тебя на прицел.','Хол Хорс пятится к выходу из переулка.'],
-    hurt:'STAR PLATINUM отбивает пулю и приближается к Хол Хорсу.', mercy:['ХОЛ ХОРС: Пощада? Сначала убери кулаки своего стенда!'],
-    defeat:['ХОЛ ХОРС: Так нечестно... Я же всегда работаю в паре!','Путь в центр Каира открыт. Восстановлено 10 ОЗ.']
-  },
-  {
-    id:'ndoul', name:'Н’ДУЛ', hp:65, hair:'#5c3926', body:'#c96b35', face:'#a96f51', interval:640, speed:82, rings:.46, damage:4,
-    intro:['Пустыня затихает. Под песком что-то стремительно приближается.','Н’ДУЛ: GEB слышит каждый твой шаг. Тебе негде спрятаться.'],
-    prompts:['Н’Дул слушает дрожь песка.','Водяной клинок GEB кружит под землёй.','Н’Дул поворачивает голову на звук твоего дыхания.'],
-    rounds:['GEB вырывается из песка водяным копьём.','Н’ДУЛ: Я слышу биение твоего сердца.','Песок вокруг становится мокрым и тяжёлым.'],
-    hurt:'Удар достигает Н’Дула раньше, чем GEB успевает вернуться.', mercy:['Н’ДУЛ: Моя верность господину ДИО сильнее страха.'],
-    defeat:['Н’ДУЛ: Значит, твоя решимость звучит громче...','Ты продолжаешь путь. Восстановлено 10 ОЗ.']
-  },
-  {
-    id:'darby', name:'Д’АРБИ', hp:70, hair:'#4b254f', body:'#46715a', face:'#c59372', interval:490, speed:108, rings:.12, damage:4,
-    intro:['В прохладном казино тебя ждёт человек с колодой карт.','Д’АРБИ: Поставишь душу на один бой, Джотаро? GOOD!'],
-    prompts:['Д’Арби прячет дрожащую руку под столом.','Фишки стучат, словно отсчитывают секунды.','Д’Арби пытается прочитать твоё лицо.'],
-    rounds:['Д’АРБИ: Ты блефуешь... я это знаю!','Карты разлетаются острыми лезвиями.','Холодный пот выступает на лбу Д’Арби.'],
-    hurt:'Д’Арби теряет фишки — и остатки самообладания.', mercy:['Д’АРБИ: Я принимаю только ставки, а не милосердие!'],
-    defeat:['Д’АРБИ: Я... не могу сказать «принимаю»...','Души игроков освобождены. Восстановлено 10 ОЗ.']
-  },
-  {
-    id:'vanilla-ice', name:'ВАНИЛЛА АЙС', hp:82, hair:'#cad4df', body:'#542c73', face:'#b88493', interval:430, speed:122, rings:.30, damage:5,
-    intro:['Особняк ДИО. Коридор впереди исчезает в идеально чёрной сфере.','ВАНИЛЛА АЙС: CREAM сотрёт тебя из этого мира!'],
-    prompts:['Ванилла Айс растворяется внутри CREAM.','Пустота пожирает стены и пол.','Из темноты доносится яростное дыхание.'],
-    rounds:['Чёрная сфера несётся по непредсказуемой дуге.','ВАНИЛЛА АЙС: За господина ДИО!','Первый луч рассвета проникает в особняк.'],
-    hurt:'STAR PLATINUM находит короткий миг, когда Ванилла Айс уязвим.', mercy:['ВАНИЛЛА АЙС: Я отдал господину ДИО даже свою жизнь!'],
-    defeat:['ВАНИЛЛА АЙС: Моё бессмертие... почему оно исчезает?','Лестница на крышу свободна. Восстановлено 10 ОЗ.']
-  },
-  {
-    id:'dio', name:'ДИО', hp:100, hair:'#f7c53b', body:'#d7aa2e', face:'#e4bc9a', interval:370, speed:135, rings:.34, damage:5,
-    intro:['Каир. Полночь. До рассвета осталось совсем немного.','ДИО преградил тебе путь. Воздух стал тяжёлым — будто само время замерло.','ДИО: Ты правда решил подойти ближе, Джотаро?','ДЖОТАРО: Хватит болтать. Пора заканчивать.'],
-    prompts:['ДИО неподвижен. Но его тень движется сама по себе.','Вокруг ДИО дрожит золотой воздух.','Часы на башне перестали тикать.','ДИО тяжело дышит. Рассвет уже близко.'],
-    rounds:['ДИО: Хорошо. Попробуй пережить следующую секунду.','Мир вокруг вспыхивает золотом. Время снова движется.','Тишина лопается, как стекло. Ты всё ещё стоишь.'],
-    hurt:'Удар достиг цели. Улыбка ДИО стала чуть менее уверенной.', mercy:['ДИО смотрит на протянутую руку и смеётся.','ДИО: Милосердие? Ты выбрал не того противника.'],
-    defeat:['ДИО: Невозможно... Ты двигался в остановленном времени?','ДЖОТАРО: Ты проиграл по одной причине.','Ты разозлил меня.']
-  }
+  makeEnemy('kakyoin','НОРИАКИ КАКЁИН','HIEROPHANT GREEN','Япония · школа Джотаро','japan',42,['#922d54','#315b55','#c68f76'],'Изумрудный всплеск перекрывает коридор!',{rings:.18}),
+  makeEnemy('gray-fly','ГРЭЙ ФЛАЙ','TOWER OF GRAY','Рейс в Гонконг','sea',40,['#6f665b','#5a493d','#ad7d67'],'Никто не уйдёт с этого самолёта живым!',{interval:520,speed:132,rings:.03}),
+  makeEnemy('tennille','КАПИТАН ТЕННИЛЬ','DARK BLUE MOON','Южно-Китайское море','sea',45,['#172c45','#315d79','#b78368'],'Под водой мой стенд не имеет равных!',{rings:.28}),
+  makeEnemy('forever','ФОРЕВЕР','STRENGTH','Дрейфующий грузовой корабль','sea',46,['#4b2d20','#84623a','#8d6047'],'Весь корабль и есть мой стенд!',{interval:530}),
+  makeEnemy('devo','ДЕВО ПРОКЛЯТЫЙ','EBONY DEVIL','Сингапур · отель','asia',48,['#2a182f','#803f54','#a56d5d'],'Чем сильнее ненависть, тем опаснее кукла!',{rings:.2}),
+  makeEnemy('rubber-soul','РАББЕР СОУЛ','YELLOW TEMPERANCE','Сингапур · канатная дорога','asia',50,['#d1a326','#aa6d22','#bd876a'],'Мой стенд поглотит любую атаку!',{damage:4}),
+  makeEnemy('j-geil','ДЖЕЙ ГЕЙЛ','HANGED MAN','Калькутта · переулки','asia',52,['#ded7c5','#6b4251','#a66b58'],'Я перемещаюсь между отражениями!',{speed:128,rings:.22}),
+  makeEnemy('hol-horse','ХОЛ ХОРС','EMPEROR','Калькутта · площадь','asia',55,['#e8e1c2','#b77a2e','#d7a47f'],'Моя пуля сама выбирает траекторию!',{interval:500,speed:138,rings:.03,damage:3}),
+  makeEnemy('nena','НЕНА','EMPRESS','Варанаси · больница','asia',49,['#681f31','#973c45','#c78470'],'Паразит уже стал частью твоего тела!',{rings:.25}),
+  makeEnemy('zz','ЗИ-ЗИ','WHEEL OF FORTUNE','Дорога в Пакистан','asia',52,['#433221','#7b381f','#bd8163'],'Вы не уйдёте от моей машины!',{speed:145,rings:.02}),
+  makeEnemy('enya','ЭНЬЯ','JUSTICE','Город-призрак','asia',58,['#d5d0c3','#4b495a','#a37768'],'Мой туман управляет каждой раной!',{rings:.36}),
+  makeEnemy('steely-dan','СТИЛИ ДЭН','LOVERS','Карачи · рынок','asia',54,['#56354e','#31526a','#bd8167'],'Самый маленький стенд причиняет самую большую боль!',{interval:450}),
+  makeEnemy('arabia-fats','АРАБИЯ ФЭТС','THE SUN','Аравийская пустыня','desert',50,['#33281e','#b16d2e','#a87358'],'Попробуйте пережить жар искусственного солнца!',{rings:.4,damage:5}),
+  makeEnemy('mannish-boy','МЭННИШ БОЙ','DEATH THIRTEEN','Лагерь в пустыне · мир снов','desert',55,['#271b31','#51436c','#c18b76'],'В мире сна ваши стенды не помогут!',{rings:.32}),
+  makeEnemy('cameo','КАМЕО','JUDGEMENT','Остров в Красном море','sea',57,['#856921','#4c3b61','#b48268'],'Я исполню три желания — против вас!',{damage:5}),
+  makeEnemy('midler','МИДЛЕР','HIGH PRIESTESS','Дно Красного моря','sea',60,['#b24a66','#244d64','#c28872'],'Любой минерал станет моими зубами!',{speed:130,rings:.26}),
+  makeEnemy('ndoul','Н’ДУЛ','GEB','Египетская пустыня','egypt',62,['#5c3926','#c96b35','#a96f51'],'GEB слышит каждый твой шаг!',{interval:610,speed:90,rings:.48}),
+  makeEnemy('oingo','ОИНГО','KHNUM','Асуан · кафе','egypt',48,['#46383a','#7b5341','#b47d65'],'Я могу стать кем угодно!',{rings:.08}),
+  makeEnemy('boingo','БОИНГО','TOHTH','Асуан · вокзал','egypt',48,['#382c46','#a56b32','#bd866d'],'Комикс уже предсказал твоё поражение!',{rings:.18}),
+  makeEnemy('anubis','ЧАКА И АНУБИС','ANUBIS','Ком-Омбо · берег Нила','egypt',64,['#352c28','#6d5032','#a9765f'],'Меч запоминает каждое движение!',{interval:430,speed:145,rings:.08,damage:5}),
+  makeEnemy('mariah','МАРАЯ','BASTET','Луксор · улицы','egypt',61,['#5f243b','#7f3d68','#c28a70'],'Магнитное поле становится всё сильнее!',{rings:.38}),
+  makeEnemy('alessi','АЛЕССИ','SETHAN','Луксор · переулок','egypt',59,['#302336','#586143','#b17a62'],'Моя тень вернёт тебя в детство!',{speed:125,rings:.3}),
+  makeEnemy('darby','ДАНИЭЛЬ ДЖЕЙ Д’АРБИ','OSIRIS','Каир · казино','cairo',68,['#4b254f','#46715a','#c59372'],'Поставишь душу на эту игру?',{interval:440,speed:118,rings:.12}),
+  makeEnemy('pet-shop','ПЕТ ШОП','HORUS','Каир · ворота особняка','cairo',70,['#dfe7eb','#47718d','#af856f'],'Лёд перекрывает вход в особняк!',{interval:410,speed:145,rings:.34,damage:5}),
+  makeEnemy('telence-darby','ТЕЛЕНС ТИ Д’АРБИ','ATUM','Особняк ДИО · игровой зал','cairo',72,['#374a6b','#6b3f76','#bd856d'],'Я прочитаю ответ прямо в твоей душе!',{interval:410,rings:.2}),
+  makeEnemy('kenny-g','КЕННИ ДЖИ','TENORE SAX','Лабиринт особняка ДИО','cairo',52,['#282634','#4d4168','#a97562'],'Иллюзия не позволит найти настоящий коридор!',{rings:.4}),
+  makeEnemy('vanilla-ice','ВАНИЛЛА АЙС','CREAM','Особняк ДИО · главный зал','cairo',82,['#cad4df','#542c73','#b88493'],'CREAM сотрёт тебя из этого мира!',{interval:390,speed:138,rings:.34,damage:5}),
+  makeEnemy('nukesaku','НУКЕСАКУ','ВАМПИР','Особняк ДИО · лестница','cairo',38,['#48311f','#6c2430','#9f6755'],'Я самый хитрый слуга господина ДИО!',{interval:560,speed:92,rings:.02,damage:3}),
+  {...makeEnemy('dio','ДИО','THE WORLD','Каир · мост на рассвете','cairo',100,['#f7c53b','#d7aa2e','#e4bc9a'],'Мир принадлежит мне!',{interval:340,speed:150,rings:.38,damage:6}),
+    intro:['Каир. До рассвета осталось совсем немного.','ДИО преградил путь. Воздух стал тяжёлым — время остановилось.','ДИО: Ты правда решил подойти ближе, Джотаро?','ДЖОТАРО: Хватит болтать. Пора заканчивать.'],
+    prompts:['ДИО неподвижен. Но его тень движется сама по себе.','Вокруг THE WORLD дрожит золотой воздух.','Часы перестали тикать.','ДИО тяжело дышит. Рассвет уже близко.'],
+    rounds:['ДИО: ZA WARUDO! Время остановилось!','Мир вспыхивает золотом. Время снова движется.','Тишина лопается, как стекло. Ты всё ещё стоишь.'],
+    defeat:['ДИО: Невозможно... Ты двигался в остановленном времени?','ДЖОТАРО: Ты проиграл по одной причине.','Ты разозлил меня.']}
+];
+
+const storyBeats = [
+  'ДИО пробудил стенды семьи Джостаров. Холли тяжело больна; Джотаро должен отправиться в Египет за 50 дней.',
+  'Какёин освобождён от контроля ДИО и присоединяется к Джотаро, Джозефу и Авдолу. Путь начинается в небе.',
+  'После катастрофы самолёта крестоносцы идут морем, но даже капитан корабля оказался самозванцем.',
+  'Пустой грузовой корабль превращается в огромный стенд. Команда должна найти его настоящего хозяина.',
+  'В Сингапуре Польнарефф сталкивается с убийцей, который превращает ненависть в силу проклятой куклы.',
+  'Враг принимает облик Какёина. Джотаро должен разоблачить подделку и спасти настоящего союзника.',
+  'Польнарефф находит убийцу своей сестры — стенд, живущий в отражениях.',
+  'Напарник Джей Гейла атакует управляемыми пулями. Крестоносцы получают шанс отомстить.',
+  'На руке Джозефа растёт паразитический стенд. Победить его придётся хитростью.',
+  'Обычная машина на горной дороге оказывается стендом, способным менять форму.',
+  'Туман скрывает город мертвецов. Эния хочет отомстить за своего сына Джей Гейла.',
+  'LOVERS проникает в мозг Джозефа, заставляя Джотаро терпеть унижения ради спасения деда.',
+  'Посреди пустыни появляется второе солнце. Жара становится смертельной.',
+  'Во сне никто не может вызвать стенд. Только Какёин помнит, что произошло прошлой ночью.',
+  'Польнарефф просит вернуть погибших друзей, но глиняные копии исполняют желания против него.',
+  'Подводный путь в Египет преграждает стенд, способный стать любым минералом.',
+  'В Египте Иги присоединяется к группе. Незримый водяной стенд охотится по звуку.',
+  'Братья Оинго и Боинго пытаются изменить судьбу с помощью перевоплощения и пророческого комикса.',
+  'Предсказания TOHTH всегда сбываются, но их смысл может оказаться совсем не таким, как кажется.',
+  'Древний меч овладевает каждым, кто берёт его в руки, и обучается после каждого удара.',
+  'Прикосновение к розетке превращает героев в живые магниты на улицах Луксора.',
+  'Тень ALESSI делает противника моложе. Польнареффу приходится сражаться, став ребёнком.',
+  'В казино Д’Арби забирает души проигравших. Джотаро ставит всё на одну партию в покер.',
+  'Иги находит особняк ДИО, но его ворота охраняет беспощадный ледяной сокол.',
+  'Младший Д’Арби читает души игроков. Победа в видеоигре откроет путь дальше.',
+  'TENORE SAX превращает коридоры особняка в бесконечный иллюзорный лабиринт.',
+  'CREAM стирает материю из мира. Авдол и Игги жертвуют собой, защищая Польнареффа.',
+  'Последний слуга пытается заманить героев в ловушку, но сам выдаёт расположение гроба ДИО.',
+  'Финальная погоня проходит по ночному Каиру. До рассвета остаются минуты, а THE WORLD останавливает время.'
 ];
 
 const scripts = {
@@ -59,25 +99,34 @@ const scripts = {
 };
 
 const currentEnemy = () => enemies[G.enemyIndex];
+const loadProgress = () => { try { return JSON.parse(localStorage.getItem('stardust-save')); } catch { return null; } };
+const saveProgress = () => { try { localStorage.setItem('stardust-save',JSON.stringify({enemyIndex:G.enemyIndex,hp:G.hp})); } catch {} };
+const clearProgress = () => { try { localStorage.removeItem('stardust-save'); } catch {} };
 
 function titleScreen() {
   cancelAnimationFrame(G.raf);
+  const saved=loadProgress();
   app.innerHTML = `
     <main class="title-screen">
       <div class="sun"></div><div class="city"></div>
       <section class="title-wrap">
         <div class="eyebrow">ФАНАТСКИЙ ИГРОВОЙ ПРОТОТИП</div>
         <h1>STAR<br>DUST <span>ПОСЛЕДНЯЯ ОСТАНОВКА</span></h1>
-        <p class="tagline">Одна ночь в Каире. Пять врагов между тобой и рассветом. Сохрани решимость — даже когда остановится время.</p>
-        <button class="start-btn" id="start">▶ Начать путь</button><span class="help">5 БИТВ · УПРАВЛЕНИЕ ДУШОЙ</span>
+        <p class="tagline">Путь из Японии в Египет. Спаси Холли, найди ДИО и переживи атаки всех основных вражеских стендов.</p>
+        <button class="start-btn" id="start">▶ ${saved?'Продолжить путь':'Начать путешествие'}</button>${saved?'<button class="new-game-btn" id="newGame">Новая игра</button>':''}<span class="help">29 БИТВ · 6 ГЛАВ · ОТКРЫТЫЕ ЛОКАЦИИ</span>
       </section>
       <div class="grain"></div>
     </main>`;
-  document.querySelector('#start').addEventListener('click', startGame);
+  document.querySelector('#start').addEventListener('click',()=>startGame(false));
+  document.querySelector('#newGame')?.addEventListener('click',()=>startGame(true));
 }
 
-function startGame() {
-  Object.assign(G, { hp:40, enemyIndex:0, round:0, phase:'explore', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
+function startGame(forceNew=false) {
+  const saved=forceNew?null:loadProgress();
+  if(forceNew)clearProgress();
+  const savedIndex=Number.isInteger(saved?.enemyIndex)?Math.min(saved.enemyIndex,enemies.length-1):0;
+  const savedHp=Number.isFinite(saved?.hp)?Math.max(1,Math.min(G.maxHp,saved.hp)):40;
+  Object.assign(G, { hp:savedHp, enemyIndex:savedIndex, round:0, phase:'explore', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
   G.enemyHp = currentEnemy().hp;
   startExploration();
 }
@@ -85,13 +134,13 @@ function startGame() {
 function startExploration() {
   cancelAnimationFrame(G.raf); G.phase='explore'; G.touchKeys.clear(); G.moveTarget=null;
   const enemy=currentEnemy();
-  const places=['ОКРАИНА КАИРА','ПУСТЫНЯ','КАЗИНО Д’АРБИ','ОСОБНЯК ДИО','КРЫШИ КАИРА'];
-  app.innerHTML=`<main class="explore-screen area-${enemy.id}">
+  app.innerHTML=`<main class="explore-screen chapter-${enemy.chapter} area-${enemy.id}">
     <div class="world-shell" id="world">
       <div class="world-road road-a"></div><div class="world-road road-b"></div>
       <div class="building b1"></div><div class="building b2"></div><div class="building b3"></div><div class="building b4"></div>
-      <div class="world-top"><span>${places[G.enemyIndex]}</span><span>${G.enemyIndex+1} / ${enemies.length}</span></div>
-      <div class="quest">НАЙДИ: <strong>${enemy.name}</strong><small>Коснись дороги или используй стрелки</small></div>
+      <div class="world-top"><span>${enemy.place.toUpperCase()}</span><span>${G.enemyIndex+1} / ${enemies.length}</span></div>
+      <div class="journey-progress"><i style="width:${G.enemyIndex/(enemies.length-1)*100}%"></i></div>
+      <div class="quest">ЦЕЛЬ: <strong>${enemy.name}</strong> · ${enemy.stand}<small class="story-beat">${storyBeats[G.enemyIndex]}</small><small>Найди врага, чтобы продолжить путь к ДИО</small></div>
       <div class="enemy-marker" id="goal"><span>!</span><b>${enemy.name}</b></div>
       <div class="player-sprite" id="player"><div class="player-head"></div><div class="player-coat"></div><span>ДЖОТАРО</span></div>
       <div class="world-dpad" aria-label="Управление Джотаро">
@@ -104,8 +153,9 @@ function startExploration() {
   </main>`;
   const world=document.querySelector('#world');
   G.player={x:Math.max(45,world.clientWidth*.1),y:Math.max(100,world.clientHeight*.68)};
-  const goalPositions=[[.82,.24],[.82,.68],[.78,.32],[.84,.58],[.80,.22]];
-  G.goal={x:world.clientWidth*goalPositions[G.enemyIndex][0],y:world.clientHeight*goalPositions[G.enemyIndex][1]};
+  const goalPositions=[[.82,.24],[.82,.68],[.78,.32],[.84,.58],[.80,.22],[.74,.70]];
+  const goalPosition=goalPositions[G.enemyIndex%goalPositions.length];
+  G.goal={x:world.clientWidth*goalPosition[0],y:world.clientHeight*goalPosition[1]};
   bindWorldControls(world); G.lastTime=performance.now(); G.raf=requestAnimationFrame(exploreLoop);
 }
 
@@ -145,7 +195,7 @@ function exploreLoop(now) {
 }
 
 function startEncounter(){
-  cancelAnimationFrame(G.raf);G.touchKeys.clear();G.round=0;G.standUsed=false;G.item=true;G.enemyHp=currentEnemy().hp;
+  cancelAnimationFrame(G.raf);G.touchKeys.clear();G.round=0;G.standUsed=false;G.item=true;G.enemyHp=currentEnemy().hp;saveProgress();
   renderGame();queueDialogue(currentEnemy().intro,showActions);
 }
 
@@ -153,7 +203,7 @@ function renderGame() {
   const enemy = currentEnemy();
   app.innerHTML = `
     <main class="game">
-      <div class="topbar"><span>БИТВА ${String(G.enemyIndex+1).padStart(2,'0')} / ${enemies.length} · КАИР</span><span>${enemy.name}</span></div>
+      <div class="topbar"><span>БИТВА ${String(G.enemyIndex+1).padStart(2,'0')} / ${enemies.length} · ${enemy.place.toUpperCase()}</span><span>${enemy.name}</span></div>
       <section class="game-shell">
         <div class="enemy-stage">
           <div class="enemy-name">${enemy.name}</div>
@@ -393,18 +443,19 @@ function victory(){
 }
 function advanceToNextEnemy(){
   G.enemyIndex++; G.round=0; G.enemyHp=currentEnemy().hp; G.standUsed=false; G.item=true;
-  G.hp=Math.min(G.maxHp,G.hp+10); G.focused=0;
+  G.hp=Math.min(G.maxHp,G.hp+10); G.focused=0; saveProgress();
   startExploration();
 }
 function showEnding(){
-  G.phase='victory';
-  document.querySelector('#panel').innerHTML='<div class="dialogue" style="color:#f7c53b">РАССВЕТ ПОБЕЖДАЕТ ТЬМУ.<br><span class="small-note">Все пять противников повержены.</span><br><button class="panel-btn" id="restart">СЫГРАТЬ СНОВА</button></div>';
-  document.querySelector('#restart')?.addEventListener('click',startGame);
+  G.phase='victory';clearProgress();
+  document.querySelector('#panel').innerHTML=`<div class="dialogue" style="color:#f7c53b">РАССВЕТ ПОБЕЖДАЕТ ТЬМУ.<br><span class="small-note">Путь из Японии в Египет завершён. Повержено противников: ${enemies.length}.</span><br><button class="panel-btn" id="restart">СЫГРАТЬ СНОВА</button></div>`;
+  document.querySelector('#restart')?.addEventListener('click',()=>startGame(true));
 }
+function retryCurrentEnemy(){G.hp=G.maxHp;saveProgress();startExploration();}
 function gameOver(){
   G.phase='gameover';cancelAnimationFrame(G.raf);G.touchKeys.clear();
-  document.querySelector('#panel').innerHTML='<div class="dialogue" style="color:#ff365b">ТВОЯ ДУША РАЗБИТА.<br><span class="small-note">Но путь ещё не окончен.</span><br><button class="panel-btn" id="retry">ПОВТОРИТЬ ПУТЬ</button></div>';
-  document.querySelector('#retry')?.addEventListener('click',startGame);disableActions(true);
+  document.querySelector('#panel').innerHTML='<div class="dialogue" style="color:#ff365b">ТВОЯ ДУША РАЗБИТА.<br><span class="small-note">Прогресс сохранён. Можно повторить текущую главу.</span><br><button class="panel-btn" id="retry">ПОВТОРИТЬ БОЙ</button></div>';
+  document.querySelector('#retry')?.addEventListener('click',retryCurrentEnemy);disableActions(true);
 }
 
 window.addEventListener('keydown',e=>{
@@ -412,7 +463,8 @@ window.addEventListener('keydown',e=>{
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','enter'].includes(k))e.preventDefault();
   if(G.phase==='dialogue'&&(k==='enter'||k===' '))advanceDialogue();
   else if(G.phase==='attack'&&(k==='enter'||k===' '))resolveAttack();
-  else if((G.phase==='gameover'||G.phase==='victory')&&(k==='enter'||k===' '))startGame();
+  else if(G.phase==='gameover'&&(k==='enter'||k===' '))retryCurrentEnemy();
+  else if(G.phase==='victory'&&(k==='enter'||k===' '))startGame(true);
   else if(G.phase==='actions'){
     if(k==='arrowleft'||k==='a')G.focused=(G.focused+3)%4;
     if(k==='arrowright'||k==='d')G.focused=(G.focused+1)%4;

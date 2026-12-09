@@ -7,11 +7,12 @@ const G = {
   dodgeStart: 0, dodgeDuration: 7200, lastSpawn: 0, bullets: [], rings: [],
   soul: { x: 50, y: 50 }, keys: new Set(), touchKeys: new Set(), raf: 0, lastTime: 0,
   attackStart: 0, attacked: false, standUsed: false, enemyIndex: 0, patternCounter: 0,
-  player: { x: 60, y: 300 }, goal: { x: 700, y: 200 }, moveTarget: null
+  player: { x: 120, y: 850 }, goal: { x: 700, y: 200 }, moveTarget: null,
+  worldWidth: 1800, worldHeight: 1100, camera: { x:0, y:0 }, areaZone: 0, zoneGoals: []
 };
 
 const makeEnemy = (id,name,stand,place,chapter,hp,colors,quote,stats={}) => ({
-  id,name,stand,place,chapter,hp,
+  id,name,stand,place,chapter,hp:450,originalHp:hp,
   hair:colors[0],body:colors[1],face:colors[2],
   interval:stats.interval ?? Math.max(390,620-hp*2),
   speed:stats.speed ?? 88+hp*.42,
@@ -132,17 +133,21 @@ function startGame(forceNew=false) {
 }
 
 function startExploration() {
-  cancelAnimationFrame(G.raf); G.phase='explore'; G.touchKeys.clear(); G.moveTarget=null;
+  cancelAnimationFrame(G.raf); G.phase='explore'; G.touchKeys.clear(); G.moveTarget=null; G.areaZone=0;
   const enemy=currentEnemy();
   app.innerHTML=`<main class="explore-screen chapter-${enemy.chapter} area-${enemy.id}">
     <div class="world-shell" id="world">
-      <div class="world-road road-a"></div><div class="world-road road-b"></div>
-      <div class="building b1"></div><div class="building b2"></div><div class="building b3"></div><div class="building b4"></div>
+      <div class="world-map" id="worldMap">
+        <div class="world-road road-a"></div><div class="world-road road-b"></div><div class="world-road road-c"></div><div class="world-road road-d"></div>
+        ${Array.from({length:9},(_,i)=>`<div class="building b${i+1}"></div>`).join('')}
+        <div class="zone-sign sign-1">ЗОНА I</div><div class="zone-sign sign-2">ЗОНА II</div><div class="zone-sign sign-3">АРЕНА</div>
+        <div class="enemy-marker" id="goal"><span>◆</span><b id="goalName">ПЕРЕХОД</b></div>
+        <div class="player-sprite" id="player"><div class="player-head"></div><div class="player-coat"></div><span>ДЖОТАРО</span></div>
+      </div>
       <div class="world-top"><span>${enemy.place.toUpperCase()}</span><span>${G.enemyIndex+1} / ${enemies.length}</span></div>
       <div class="journey-progress"><i style="width:${G.enemyIndex/(enemies.length-1)*100}%"></i></div>
-      <div class="quest">ЦЕЛЬ: <strong>${enemy.name}</strong> · ${enemy.stand}<small class="story-beat">${storyBeats[G.enemyIndex]}</small><small>Найди врага, чтобы продолжить путь к ДИО</small></div>
-      <div class="enemy-marker" id="goal"><span>!</span><b>${enemy.name}</b></div>
-      <div class="player-sprite" id="player"><div class="player-head"></div><div class="player-coat"></div><span>ДЖОТАРО</span></div>
+      <div class="quest">ЦЕЛЬ: <strong>${enemy.name}</strong> · ${enemy.stand}<small class="story-beat">${storyBeats[G.enemyIndex]}</small><small id="zoneLabel">ЗОНА 1 / 3 · Доберись до перехода</small></div>
+      <div class="minimap"><i id="mapDot"></i><b id="mapGoal"></b></div>
       <div class="world-dpad" aria-label="Управление Джотаро">
         <button class="world-key up" data-key="arrowup">▲</button>
         <button class="world-key left" data-key="arrowleft">◀</button>
@@ -152,11 +157,21 @@ function startExploration() {
     </div><div class="grain"></div>
   </main>`;
   const world=document.querySelector('#world');
-  G.player={x:Math.max(45,world.clientWidth*.1),y:Math.max(100,world.clientHeight*.68)};
-  const goalPositions=[[.82,.24],[.82,.68],[.78,.32],[.84,.58],[.80,.22],[.74,.70]];
-  const goalPosition=goalPositions[G.enemyIndex%goalPositions.length];
-  G.goal={x:world.clientWidth*goalPosition[0],y:world.clientHeight*goalPosition[1]};
-  bindWorldControls(world); G.lastTime=performance.now(); G.raf=requestAnimationFrame(exploreLoop);
+  const routes=[
+    [[520,700],[960,650],[1640,700]],
+    [[390,300],[930,280],[1580,310]],
+    [[380,690],[930,260],[1640,660]]
+  ];
+  G.zoneGoals=routes[G.enemyIndex%routes.length].map(([x,y])=>({x,y}));
+  G.player={x:120,y:G.enemyIndex%2?300:700}; G.goal={...G.zoneGoals[0]}; G.camera={x:0,y:0};
+  bindWorldControls(world); updateZoneUI(); G.lastTime=performance.now(); G.raf=requestAnimationFrame(exploreLoop);
+}
+
+function updateZoneUI(){
+  const final=G.areaZone===G.zoneGoals.length-1;
+  const label=document.querySelector('#zoneLabel'),name=document.querySelector('#goalName');
+  if(label)label.textContent=final?'ЗОНА 3 / 3 · Найди арену противника':`ЗОНА ${G.areaZone+1} / 3 · Доберись до следующего района`;
+  if(name)name.textContent=final?currentEnemy().name:'ПЕРЕХОД';
 }
 
 function bindWorldControls(world) {
@@ -168,29 +183,42 @@ function bindWorldControls(world) {
   });
   world.addEventListener('pointerdown',event=>{
     if(event.target.closest('.world-dpad'))return;
-    const rect=world.getBoundingClientRect();
-    G.moveTarget={x:(event.clientX-rect.left)*world.clientWidth/rect.width,y:(event.clientY-rect.top)*world.clientHeight/rect.height};
+    const rect=world.getBoundingClientRect(),scaleX=world.clientWidth/rect.width,scaleY=world.clientHeight/rect.height;
+    G.moveTarget={x:G.camera.x+(event.clientX-rect.left)*scaleX,y:G.camera.y+(event.clientY-rect.top)*scaleY};
   });
 }
 
 function exploreLoop(now) {
   if(G.phase!=='explore')return;
-  const world=document.querySelector('#world'); if(!world)return;
+  const world=document.querySelector('#world'),map=document.querySelector('#worldMap'); if(!world||!map)return;
   const dt=Math.min(.04,(now-G.lastTime)/1000);G.lastTime=now;
   let dx=0,dy=0;
   if(G.keys.has('arrowleft')||G.keys.has('a')||G.touchKeys.has('arrowleft'))dx--;
   if(G.keys.has('arrowright')||G.keys.has('d')||G.touchKeys.has('arrowright'))dx++;
   if(G.keys.has('arrowup')||G.keys.has('w')||G.touchKeys.has('arrowup'))dy--;
   if(G.keys.has('arrowdown')||G.keys.has('s')||G.touchKeys.has('arrowdown'))dy++;
-  if(!dx&&!dy&&G.moveTarget){const tx=G.moveTarget.x-G.player.x,ty=G.moveTarget.y-G.player.y,dist=Math.hypot(tx,ty);if(dist>7){dx=tx/dist;dy=ty/dist}else G.moveTarget=null}
+  if(!dx&&!dy&&G.moveTarget){const tx=G.moveTarget.x-G.player.x,ty=G.moveTarget.y-G.player.y,dist=Math.hypot(tx,ty);if(dist>8){dx=tx/dist;dy=ty/dist}else G.moveTarget=null}
   if(dx&&dy&&!G.moveTarget){dx*=.707;dy*=.707}
-  const moving=dx||dy,speed=165;
-  G.player.x=Math.max(24,Math.min(world.clientWidth-28,G.player.x+dx*speed*dt));
-  G.player.y=Math.max(72,Math.min(world.clientHeight-35,G.player.y+dy*speed*dt));
+  const moving=dx||dy,speed=190;
+  const obstacles=[[0,0,360,220],[650,0,350,180],[1350,0,450,230],[0,850,360,250],[720,850,350,250],[1450,820,350,280],[430,420,240,180],[1030,360,260,190],[1450,430,250,170]];
+  const blocked=(x,y)=>obstacles.some(([ox,oy,ow,oh])=>x>ox-24&&x<ox+ow+24&&y>oy-54&&y<oy+oh+28);
+  const nx=Math.max(24,Math.min(G.worldWidth-28,G.player.x+dx*speed*dt));
+  const ny=Math.max(72,Math.min(G.worldHeight-35,G.player.y+dy*speed*dt));
+  if(!blocked(nx,G.player.y))G.player.x=nx;else if(G.moveTarget)G.moveTarget=null;
+  if(!blocked(G.player.x,ny))G.player.y=ny;else if(G.moveTarget)G.moveTarget=null;
   const player=document.querySelector('#player'),goal=document.querySelector('#goal');
   if(player){player.style.transform=`translate(${G.player.x}px,${G.player.y}px)`;player.classList.toggle('walking',!!moving);player.classList.toggle('facing-left',dx<0)}
   if(goal)goal.style.transform=`translate(${G.goal.x}px,${G.goal.y}px)`;
-  if(Math.hypot(G.player.x-G.goal.x,G.player.y-G.goal.y)<55)return startEncounter();
+  G.camera.x=Math.max(0,Math.min(G.worldWidth-world.clientWidth,G.player.x-world.clientWidth*.5));
+  G.camera.y=Math.max(0,Math.min(G.worldHeight-world.clientHeight,G.player.y-world.clientHeight*.5));
+  map.style.transform=`translate(${-G.camera.x}px,${-G.camera.y}px)`;
+  const mapDot=document.querySelector('#mapDot'),mapGoal=document.querySelector('#mapGoal');
+  if(mapDot){mapDot.style.left=`${G.player.x/G.worldWidth*100}%`;mapDot.style.top=`${G.player.y/G.worldHeight*100}%`}
+  if(mapGoal){mapGoal.style.left=`${G.goal.x/G.worldWidth*100}%`;mapGoal.style.top=`${G.goal.y/G.worldHeight*100}%`}
+  if(Math.hypot(G.player.x-G.goal.x,G.player.y-G.goal.y)<58){
+    if(G.areaZone<G.zoneGoals.length-1){G.areaZone++;G.goal={...G.zoneGoals[G.areaZone]};G.moveTarget=null;updateZoneUI()}
+    else return startEncounter();
+  }
   G.raf=requestAnimationFrame(exploreLoop);
 }
 
@@ -257,7 +285,8 @@ function showActions() {
 }
 
 function enemyPrompt() {
-  const prompts = currentEnemy().prompts;
+  const foe=currentEnemy(),prompts=foe.prompts;
+  if(G.enemyHp<=foe.hp*.5)return `${foe.stand} раскрывает усиленную форму атаки! Вторая фаза началась.`;
   return prompts[Math.min(G.round, prompts.length-1)];
 }
 
@@ -304,7 +333,7 @@ function attackLoop(now){
 function resolveAttack(){
   if(G.phase!=='attack'||G.attacked)return; G.attacked=true; cancelAnimationFrame(G.raf);
   const accuracy=1-Math.abs((G.attackPosition??0)-.5)*2;
-  const damage=Math.round(10+accuracy*24); G.enemyHp=Math.max(0,G.enemyHp-damage);
+  const damage=Math.round(45+accuracy*55); G.enemyHp=Math.max(0,G.enemyHp-damage);
   const enemy=document.querySelector('#enemy'); enemy?.classList.add('hit');
   setTimeout(()=>enemy?.classList.remove('hit'),400);
   const enemyHp=document.querySelector('#enemyHp'); if(enemyHp) enemyHp.textContent=`${G.enemyHp} / ${currentEnemy().hp}`;
@@ -429,6 +458,14 @@ function spawnPattern(now, w, h){
     case 'nukesaku': shot(-20,Math.random()*h,105,0,'bat',{wave:95,waveRate:7,radius:17});break;
     case 'dio': for(let i=0;i<4;i++)aimed(w+20,20+i*(h-40)/3,150+i*8,'dio-knife',{radius:13});if(c%3===0)ring(G.soul.x-26,G.soul.y-26,'time');break;
     default: aimed(w+20,Math.random()*h,foe.speed,'stand');
+  }
+  if(G.enemyHp<=foe.hp*.5 && c%2===0){
+    const rageMode=G.enemyIndex%5;
+    if(rageMode===0){for(let i=0;i<4;i++){const a=c*.55+i*Math.PI/2;shot(w/2,h/2,Math.cos(a)*125,Math.sin(a)*125,'rage',{turn:.32,radius:14})}}
+    if(rageMode===1){shot(-25,G.soul.y,205,0,'beam',{radius:12});shot(w+25,h-G.soul.y,-205,0,'beam',{radius:12})}
+    if(rageMode===2){ring(G.soul.x-26,G.soul.y-26,'danger');aimed(Math.random()*w,-20,145,'vortex',{homing:.7,radius:18})}
+    if(rageMode===3){for(let i=0;i<3;i++)shot(Math.random()*w,-25,(Math.random()-.5)*50,115,'meteor',{gravity:80,radius:18})}
+    if(rageMode===4){aimed(-20,20,155,'shock',{wave:80,waveRate:10,radius:15});aimed(w+20,h-20,155,'shock',{wave:80,waveRate:10,radius:15})}
   }
 }
 

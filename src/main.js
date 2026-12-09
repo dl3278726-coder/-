@@ -94,6 +94,38 @@ const storyBeats = [
   'Финальная погоня проходит по ночному Каиру. До рассвета остаются минуты, а THE WORLD останавливает время.'
 ];
 
+const specialMoves = {
+  'kakyoin':[['Изумрудная сеть','emerald','wall'],['Нити HIEROPHANT','emerald','chase']],
+  'gray-fly':[['Башенная игла','fly','fan'],['Сверхзвуковой рой','fly','spiral']],
+  'tennille':[['Панцирные резаки','bubble','pincer'],['Подводный водоворот','water','spiral']],
+  'forever':[['Стальная клетка','debris','wall'],['Корабельные крюки','slash','cross']],
+  'devo':[['Проклятая кукла','shadow','chase'],['Лезвия из-под кровати','knife','burst']],
+  'rubber-soul':[['Поглощение материи','blob','pincer'],['Жёлтая копия','blob','radial']],
+  'j-geil':[['Прыжок по отражениям','mirror','cross'],['Стеклянный разрез','mirror','fan']],
+  'hol-horse':[['Изогнутая траектория','emperor','chase'],['Рикошет EMPEROR','emperor','burst']],
+  'nena':[['Паразитический нарост','parasite','chase'],['Кровавый захват','parasite','trap']],
+  'zz':[['Таран WHEEL OF FORTUNE','wheel','wall'],['Бензиновый залп','fire','rain']],
+  'enya':[['Армия туманных мертвецов','fog','radial'],['Нити из ран','fog','chase']],
+  'steely-dan':[['Вторжение LOVERS','lovers','fan'],['Отражение боли','lovers','pincer']],
+  'arabia-fats':[['Солнечный луч','fire','cross'],['Тепловой мираж','fire','wave']],
+  'mannish-boy':[['Коса мира снов','scythe','spiral'],['Колесо кошмаров','scythe','radial']],
+  'cameo':[['Глиняные двойники','clay','pincer'],['Ловушка трёх желаний','clay','trap']],
+  'midler':[['Минеральные клыки','tooth','wall'],['Сжатие морского дна','tooth','cross']],
+  'ndoul':[['Водяной клинок','water','fan'],['Удар из-под песка','water','trap']],
+  'oingo':[['Взрывной апельсин','bomb','rain'],['Ложный двойник','bomb','burst']],
+  'boingo':[['Страница судьбы','pixel','wall'],['Предсказанная ловушка','pixel','trap']],
+  'anubis':[['Запоминающий клинок','slash','fan'],['Одержимость ANUBIS','slash','spiral']],
+  'mariah':[['Магнитное столкновение','magnet','pincer'],['Ливень металла','magnet','rain']],
+  'alessi':[['Омолаживающая тень','shadow','wave'],['Детская ловушка','shadow','chase']],
+  'darby':[['Ставка душой','card','trap'],['Покерный шквал','card','fan']],
+  'pet-shop':[['Буря сосулек','ice','rain'],['Ледяная тюрьма','ice','wall']],
+  'telence-darby':[['Чтение души','pixel','chase'],['GAME OVER','pixel','cross']],
+  'kenny-g':[['Иллюзорный коридор','sound','wave'],['Звуковой лабиринт','sound','radial']],
+  'vanilla-ice':[['Сфера пустоты','void','chase'],['Спиральное стирание','void','spiral']],
+  'nukesaku':[['Прыжок вампира','bat','burst'],['Укус четырёх лиц','bat','pincer']],
+  'dio':[['Остановка времени: ножи','dio-knife','fan'],['ROAD ROLLER!','debris','rain']]
+};
+
 const scripts = {
   item: ['Ты выпил холодный кофе из банки.', 'Вкус ужасный. Но отступать уже поздно. Восстановлено 14 ОЗ.'],
   final: ['РАССВЕТ ПОБЕЖДАЕТ ТЬМУ.']
@@ -236,7 +268,7 @@ function renderGame() {
         <div class="enemy-stage">
           <div class="enemy-name">${enemy.name}</div>
           <div class="stand-presence stand-${enemy.id}" style="--stand-color:${enemy.body}"><div class="stand-head"></div><div class="stand-body"></div><div class="stand-arms"></div><span>${enemy.stand}</span></div>
-          <div class="enemy enemy-${enemy.id}" id="enemy" style="--enemy-hair:${enemy.hair};--enemy-body:${enemy.body};--enemy-face:${enemy.face}"><div class="hair"></div><div class="face"></div><div class="body"></div></div>
+          <div class="enemy enemy-${enemy.id}" id="enemy" style="--enemy-hair:${enemy.hair};--enemy-body:${enemy.body};--enemy-face:${enemy.face}"><div class="legs"></div><div class="arm arm-left"></div><div class="arm arm-right"></div><div class="body"></div><div class="face"></div><div class="hair"></div><div class="accessory"></div><div class="stand-emblem">${enemy.stand.slice(0,1)}</div></div>
           <div class="enemy-hp" id="enemyHp">${G.enemyHp} / ${enemy.hp}</div>
         </div>
         <div class="hud">
@@ -351,7 +383,7 @@ function beginDodge(){
   G.touchKeys.clear();
   document.querySelector('#panel').innerHTML=`<div class="battle-box" id="battle">
     <div class="soul" id="soul"></div>
-    <div class="small-note dodge-hint">ДВИГАЙ ДУШУ ПАЛЬЦЕМ ИЛИ КНОПКАМИ</div>
+    <div class="small-note dodge-hint">ДВИГАЙ ДУШУ ПАЛЬЦЕМ ИЛИ КНОПКАМИ</div><div class="attack-name" id="attackName">${currentEnemy().stand}</div>
     <div class="touch-dpad" aria-label="Управление душой">
       <button class="dpad up" data-key="arrowup" aria-label="Вверх">▲</button>
       <button class="dpad left" data-key="arrowleft" aria-label="Влево">◀</button>
@@ -458,6 +490,24 @@ function spawnPattern(now, w, h){
     case 'nukesaku': shot(-20,Math.random()*h,105,0,'bat',{wave:95,waveRate:7,radius:17});break;
     case 'dio': for(let i=0;i<4;i++)aimed(w+20,20+i*(h-40)/3,150+i*8,'dio-knife',{radius:13});if(c%3===0)ring(G.soul.x-26,G.soul.y-26,'time');break;
     default: aimed(w+20,Math.random()*h,foe.speed,'stand');
+  }
+  if(c%4===0){
+    const moveList=specialMoves[foe.id]||[],move=moveList[(Math.floor(c/4)+G.round)%2];
+    if(move){
+      const [moveName,kind,formation]=move,attackName=document.querySelector('#attackName');
+      if(attackName){attackName.textContent=moveName;attackName.classList.remove('flash');void attackName.offsetWidth;attackName.classList.add('flash')}
+      if(formation==='fan')for(let i=0;i<5;i++)aimed(w+25,15+i*(h-30)/4,125+i*6,kind,{radius:14});
+      if(formation==='wall')for(let i=0;i<5;i++)shot(w+25,18+i*(h-36)/4,-120-(i%2)*25,0,kind,{radius:15});
+      if(formation==='chase')for(let i=0;i<2;i++)shot(i?w+25:-25,25+Math.random()*(h-50),i?-90:90,0,kind,{homing:.8,radius:18});
+      if(formation==='spiral')for(let i=0;i<6;i++){const a=i*Math.PI/3+c*.2;shot(w/2,h/2,Math.cos(a)*100,Math.sin(a)*100,kind,{turn:.48,radius:15})}
+      if(formation==='pincer'){for(let i=0;i<3;i++){aimed(-20,30+i*(h-60)/2,125,kind,{radius:16});aimed(w+20,30+i*(h-60)/2,125,kind,{radius:16})}}
+      if(formation==='cross'){aimed(w/2,-20,145,kind,{radius:14});aimed(w/2,h+20,145,kind,{radius:14});aimed(-20,h/2,145,kind,{radius:14});aimed(w+20,h/2,145,kind,{radius:14})}
+      if(formation==='radial')for(let i=0;i<8;i++){const a=i*Math.PI/4;shot(w/2,h/2,Math.cos(a)*105,Math.sin(a)*105,kind,{radius:14})}
+      if(formation==='rain')for(let i=0;i<5;i++)shot(20+Math.random()*(w-40),-25,(Math.random()-.5)*30,115+i*7,kind,{gravity:35,radius:16});
+      if(formation==='burst'){[[0,0],[w,0],[0,h],[w,h]].forEach(([x,y])=>aimed(x,y,135,kind,{radius:15}))}
+      if(formation==='trap'){ring(G.soul.x-26,G.soul.y-26,'danger');ring(G.soul.x-96,G.soul.y-26,'danger');ring(G.soul.x+44,G.soul.y-26,'danger')}
+      if(formation==='wave')for(let i=0;i<4;i++)shot(-20,25+i*(h-50)/3,115,0,kind,{wave:80,waveRate:7+i,radius:15});
+    }
   }
   if(G.enemyHp<=foe.hp*.5 && c%2===0){
     const rageMode=G.enemyIndex%5;

@@ -8,7 +8,8 @@ const G = {
   soul: { x: 50, y: 50 }, keys: new Set(), touchKeys: new Set(), raf: 0, lastTime: 0,
   attackStart: 0, attacked: false, standUsed: false, enemyIndex: 0, patternCounter: 0,
   player: { x: 120, y: 850 }, goal: { x: 700, y: 200 }, moveTarget: null,
-  worldWidth: 1800, worldHeight: 1100, camera: { x:0, y:0 }, areaZone: 0, zoneGoals: []
+  worldWidth: 1800, worldHeight: 1100, camera: { x:0, y:0 }, areaZone: 0, zoneGoals: [],
+  upgradePoints: 0, upgrades: { vitality:0, power:0, speed:0, defense:0 }
 };
 
 const makeEnemy = (id,name,stand,place,chapter,hp,colors,quote,stats={}) => ({
@@ -94,6 +95,17 @@ const storyBeats = [
   'Финальная погоня проходит по ночному Каиру. До рассвета остаются минуты, а THE WORLD останавливает время.'
 ];
 
+const sceneProfiles = [
+  ['school','ШКОЛА ДЖОТАРО'],['plane','САЛОН САМОЛЁТА'],['sea','ПАЛУБА В ОКЕАНЕ'],['ship','КОРАБЛЬ-STRENGTH'],
+  ['hotel','ОТЕЛЬ СИНГАПУРА'],['cable','КАНАТНАЯ ДОРОГА'],['alley','ЗЕРКАЛЬНЫЙ ПЕРЕУЛОК'],['square','ПЛОЩАДЬ КАЛЬКУТТЫ'],
+  ['hospital','БОЛЬНИЦА ВАРАНАСИ'],['road','ГОРНАЯ ДОРОГА'],['ghost','ГОРОД МЁРТВЫХ'],['market','РЫНОК КАРАЧИ'],
+  ['desert','ПУСТЫНЯ И ВТОРОЕ СОЛНЦЕ'],['dream','ПАРК СНОВ'],['island','ОСТРОВ ДЖИННА'],['seabed','ДНО КРАСНОГО МОРЯ'],
+  ['egypt-desert','ПЕСКИ ЕГИПТА'],['cafe','КАФЕ ОИНГО'],['station','ВОКЗАЛ АСУАНА'],['river','БЕРЕГ НИЛА'],
+  ['luxor','УЛИЦЫ ЛУКСОРА'],['alley','ПЕРЕУЛКИ ЛУКСОРА'],['casino','КАЗИНО Д’АРБИ'],['mansion-gate','ВОРОТА ОСОБНЯКА'],
+  ['game-room','ИГРОВОЙ ЗАЛ'],['maze','ИЛЛЮЗОРНЫЙ ЛАБИРИНТ'],['mansion','ГЛАВНЫЙ ЗАЛ ДИО'],['stairs','ЛЕСТНИЦА К ГРОБУ'],
+  ['bridge','МОСТ КАИРА']
+].map(([type,label])=>({type,label}));
+
 const specialMoves = {
   'kakyoin':[['Изумрудная сеть','emerald','wall'],['Нити HIEROPHANT','emerald','chase']],
   'gray-fly':[['Башенная игла','fly','fan'],['Сверхзвуковой рой','fly','spiral']],
@@ -133,7 +145,7 @@ const scripts = {
 
 const currentEnemy = () => enemies[G.enemyIndex];
 const loadProgress = () => { try { return JSON.parse(localStorage.getItem('stardust-save')); } catch { return null; } };
-const saveProgress = () => { try { localStorage.setItem('stardust-save',JSON.stringify({enemyIndex:G.enemyIndex,hp:G.hp})); } catch {} };
+const saveProgress = () => { try { localStorage.setItem('stardust-save',JSON.stringify({enemyIndex:G.enemyIndex,hp:G.hp,upgradePoints:G.upgradePoints,upgrades:G.upgrades})); } catch {} };
 const clearProgress = () => { try { localStorage.removeItem('stardust-save'); } catch {} };
 
 function titleScreen() {
@@ -158,25 +170,29 @@ function startGame(forceNew=false) {
   const saved=forceNew?null:loadProgress();
   if(forceNew)clearProgress();
   const savedIndex=Number.isInteger(saved?.enemyIndex)?Math.min(saved.enemyIndex,enemies.length-1):0;
-  const savedHp=Number.isFinite(saved?.hp)?Math.max(1,Math.min(G.maxHp,saved.hp)):40;
-  Object.assign(G, { hp:savedHp, enemyIndex:savedIndex, round:0, phase:'explore', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
+  const upgrades={vitality:0,power:0,speed:0,defense:0,...(saved?.upgrades||{})};
+  Object.keys(upgrades).forEach(key=>upgrades[key]=Math.max(0,Math.floor(Number(upgrades[key])||0)));
+  G.maxHp=40+upgrades.vitality*6;
+  const savedHp=Number.isFinite(saved?.hp)?Math.max(1,Math.min(G.maxHp,saved.hp)):G.maxHp;
+  Object.assign(G, { hp:savedHp, enemyIndex:savedIndex, upgradePoints:Math.max(0,Math.floor(saved?.upgradePoints||0)), upgrades, round:0, phase:'explore', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
   G.enemyHp = currentEnemy().hp;
-  startExploration();
+  if(G.upgradePoints>0){renderGame();showUpgradeScreen()}else startExploration();
 }
 
 function startExploration() {
   cancelAnimationFrame(G.raf); G.phase='explore'; G.touchKeys.clear(); G.moveTarget=null; G.areaZone=0;
-  const enemy=currentEnemy();
-  app.innerHTML=`<main class="explore-screen chapter-${enemy.chapter} area-${enemy.id}">
+  const enemy=currentEnemy(),scene=sceneProfiles[G.enemyIndex];
+  app.innerHTML=`<main class="explore-screen chapter-${enemy.chapter} area-${enemy.id} scene-${scene.type}">
     <div class="world-shell" id="world">
       <div class="world-map" id="worldMap">
         <div class="world-road road-a"></div><div class="world-road road-b"></div><div class="world-road road-c"></div><div class="world-road road-d"></div>
         ${Array.from({length:9},(_,i)=>`<div class="building b${i+1}"></div>`).join('')}
+        <div class="location-landmark"><i></i><b>${scene.label}</b></div>
         <div class="zone-sign sign-1">ЗОНА I</div><div class="zone-sign sign-2">ЗОНА II</div><div class="zone-sign sign-3">АРЕНА</div>
-        <div class="enemy-marker" id="goal"><span>◆</span><b id="goalName">ПЕРЕХОД</b></div>
+        <div class="enemy-marker" id="goal"><span>◆</span><div class="map-enemy-avatar" style="--avatar-hair:${enemy.hair};--avatar-body:${enemy.body}"><i></i></div><b id="goalName">ПЕРЕХОД</b></div>
         <div class="player-sprite" id="player"><div class="player-head"></div><div class="player-coat"></div><span>ДЖОТАРО</span></div>
       </div>
-      <div class="world-top"><span>${enemy.place.toUpperCase()}</span><span>${G.enemyIndex+1} / ${enemies.length}</span></div>
+      <div class="world-top"><span>${enemy.place.toUpperCase()}</span><span>${G.enemyIndex+1} / ${enemies.length} · УЛУЧШЕНИЯ ${G.upgradePoints}</span></div>
       <div class="journey-progress"><i style="width:${G.enemyIndex/(enemies.length-1)*100}%"></i></div>
       <div class="quest">ЦЕЛЬ: <strong>${enemy.name}</strong> · ${enemy.stand}<small class="story-beat">${storyBeats[G.enemyIndex]}</small><small id="zoneLabel">ЗОНА 1 / 3 · Доберись до перехода</small></div>
       <div class="minimap"><i id="mapDot"></i><b id="mapGoal"></b></div>
@@ -201,9 +217,10 @@ function startExploration() {
 
 function updateZoneUI(){
   const final=G.areaZone===G.zoneGoals.length-1;
-  const label=document.querySelector('#zoneLabel'),name=document.querySelector('#goalName');
-  if(label)label.textContent=final?'ЗОНА 3 / 3 · Найди арену противника':`ЗОНА ${G.areaZone+1} / 3 · Доберись до следующего района`;
+  const label=document.querySelector('#zoneLabel'),name=document.querySelector('#goalName'),marker=document.querySelector('#goal');
+  if(label)label.textContent=final?'ЗОНА 3 / 3 · Враг находится на арене':`ЗОНА ${G.areaZone+1} / 3 · Доберись до следующего района`;
   if(name)name.textContent=final?currentEnemy().name:'ПЕРЕХОД';
+  marker?.classList.toggle('final',final);
 }
 
 function bindWorldControls(world) {
@@ -231,7 +248,7 @@ function exploreLoop(now) {
   if(G.keys.has('arrowdown')||G.keys.has('s')||G.touchKeys.has('arrowdown'))dy++;
   if(!dx&&!dy&&G.moveTarget){const tx=G.moveTarget.x-G.player.x,ty=G.moveTarget.y-G.player.y,dist=Math.hypot(tx,ty);if(dist>8){dx=tx/dist;dy=ty/dist}else G.moveTarget=null}
   if(dx&&dy&&!G.moveTarget){dx*=.707;dy*=.707}
-  const moving=dx||dy,speed=190;
+  const moving=dx||dy,speed=190*(1+G.upgrades.speed*.05);
   const obstacles=[[0,0,360,220],[650,0,350,180],[1350,0,450,230],[0,850,360,250],[720,850,350,250],[1450,820,350,280],[430,420,240,180],[1030,360,260,190],[1450,430,250,170]];
   const blocked=(x,y)=>obstacles.some(([ox,oy,ow,oh])=>x>ox-24&&x<ox+ow+24&&y>oy-54&&y<oy+oh+28);
   const nx=Math.max(24,Math.min(G.worldWidth-28,G.player.x+dx*speed*dt));
@@ -365,7 +382,7 @@ function attackLoop(now){
 function resolveAttack(){
   if(G.phase!=='attack'||G.attacked)return; G.attacked=true; cancelAnimationFrame(G.raf);
   const accuracy=1-Math.abs((G.attackPosition??0)-.5)*2;
-  const damage=Math.round(45+accuracy*55); G.enemyHp=Math.max(0,G.enemyHp-damage);
+  const damage=Math.round((45+accuracy*55)*(1+G.upgrades.power*.08)); G.enemyHp=Math.max(0,G.enemyHp-damage);
   const enemy=document.querySelector('#enemy'); enemy?.classList.add('hit');
   setTimeout(()=>enemy?.classList.remove('hit'),400);
   const enemyHp=document.querySelector('#enemyHp'); if(enemyHp) enemyHp.textContent=`${G.enemyHp} / ${currentEnemy().hp}`;
@@ -523,7 +540,7 @@ function dodgeLoop(now){
   if(G.phase!=='dodge')return;
   const battle=document.querySelector('#battle'); if(!battle)return;
   const w=battle.clientWidth,h=battle.clientHeight,dt=Math.min(.035,(now-G.lastTime)/1000);G.lastTime=now;
-  const speed=135; let dx=0,dy=0;
+  const speed=135*(1+G.upgrades.speed*.07); let dx=0,dy=0;
   if(G.keys.has('arrowleft')||G.keys.has('a')||G.touchKeys.has('arrowleft'))dx--; if(G.keys.has('arrowright')||G.keys.has('d')||G.touchKeys.has('arrowright'))dx++;
   if(G.keys.has('arrowup')||G.keys.has('w')||G.touchKeys.has('arrowup'))dy--; if(G.keys.has('arrowdown')||G.keys.has('s')||G.touchKeys.has('arrowdown'))dy++;
   if(dx&&dy){dx*=.707;dy*=.707} G.soul.x=Math.max(14,Math.min(w-18,G.soul.x+dx*speed*dt));G.soul.y=Math.max(14,Math.min(h-18,G.soul.y+dy*speed*dt));
@@ -551,7 +568,7 @@ function dodgeLoop(now){
   G.raf=requestAnimationFrame(dodgeLoop);
 }
 
-function takeDamage(n){G.hp=Math.max(0,G.hp-n);updateHUD();const s=document.querySelector('#soul');if(s){s.animate([{opacity:0},{opacity:1},{opacity:0},{opacity:1}],{duration:380});}}
+function takeDamage(n){const damage=Math.max(1,n-G.upgrades.defense);G.hp=Math.max(0,G.hp-damage);updateHUD();const s=document.querySelector('#soul');if(s){s.animate([{opacity:0},{opacity:1},{opacity:0},{opacity:1}],{duration:380});}}
 function endDodge(){
   cancelAnimationFrame(G.raf); G.round++;
   const lines=currentEnemy().rounds;
@@ -560,12 +577,29 @@ function endDodge(){
 function victory(){
   cancelAnimationFrame(G.raf); disableActions(true);
   const isFinal=G.enemyIndex===enemies.length-1;
-  queueDialogue(currentEnemy().defeat,()=>isFinal?showEnding():advanceToNextEnemy());
+  queueDialogue(currentEnemy().defeat,()=>isFinal?showEnding():awardUpgradeAndAdvance());
 }
-function advanceToNextEnemy(){
-  G.enemyIndex++; G.round=0; G.enemyHp=currentEnemy().hp; G.standUsed=false; G.item=true;
-  G.hp=Math.min(G.maxHp,G.hp+10); G.focused=0; saveProgress();
-  startExploration();
+function awardUpgradeAndAdvance(){
+  G.enemyIndex++;G.upgradePoints++;G.round=0;G.enemyHp=currentEnemy().hp;G.standUsed=false;G.item=true;
+  G.hp=Math.min(G.maxHp,G.hp+10);G.focused=0;saveProgress();showUpgradeScreen();
+}
+function showUpgradeScreen(){
+  G.phase='upgrade';disableActions(true);document.querySelector('#actions')?.setAttribute('hidden','');
+  const stats=G.upgrades;
+  document.querySelector('#panel').innerHTML=`<div class="upgrade-screen"><div class="upgrade-title">✦ ОЧКО УЛУЧШЕНИЯ <b>${G.upgradePoints}</b></div><div class="upgrade-grid">
+    <button data-upgrade="vitality"><strong>♥ ЖИВУЧЕСТЬ</strong><small>Макс. ОЗ ${G.maxHp} → ${G.maxHp+6}</small><i>Уровень ${stats.vitality}</i></button>
+    <button data-upgrade="power"><strong>◆ СИЛА</strong><small>Урон +8%</small><i>Уровень ${stats.power}</i></button>
+    <button data-upgrade="speed"><strong>➤ СКОРОСТЬ</strong><small>Движение +7%</small><i>Уровень ${stats.speed}</i></button>
+    <button data-upgrade="defense"><strong>▣ ЗАЩИТА</strong><small>Получаемый урон −1</small><i>Уровень ${stats.defense}</i></button>
+  </div></div>`;
+  document.querySelectorAll('[data-upgrade]').forEach(button=>button.addEventListener('click',()=>applyUpgrade(button.dataset.upgrade)));
+}
+function applyUpgrade(stat){
+  if(G.phase!=='upgrade'||G.upgradePoints<1||!(stat in G.upgrades))return;
+  G.upgrades[stat]++;G.upgradePoints--;
+  if(stat==='vitality'){G.maxHp+=6;G.hp=Math.min(G.maxHp,G.hp+6)}
+  saveProgress();
+  if(G.upgradePoints>0)showUpgradeScreen();else startExploration();
 }
 function showEnding(){
   G.phase='victory';clearProgress();

@@ -6,22 +6,58 @@ const G = {
   item: true, focused: 0, dialogueQueue: [], afterDialogue: null,
   dodgeStart: 0, dodgeDuration: 7200, lastSpawn: 0, bullets: [], rings: [],
   soul: { x: 50, y: 50 }, keys: new Set(), touchKeys: new Set(), raf: 0, lastTime: 0,
-  attackStart: 0, attacked: false, standUsed: false
+  attackStart: 0, attacked: false, standUsed: false, enemyIndex: 0
 };
 
+const enemies = [
+  {
+    id:'hol-horse', name:'ХОЛ ХОРС', hp:55, hair:'#e8e1c2', body:'#b77a2e', face:'#d7a47f', interval:580, speed:92, rings:.03, damage:3,
+    intro:['Окраина Каира. Из переулка доносится щелчок револьвера.','ХОЛ ХОРС: Мой EMPEROR уже выбрал траекторию. От пули не убежишь!'],
+    prompts:['Хол Хорс крутит револьвер на пальце.','Пуля EMPEROR меняет направление в воздухе.','Улыбка Хол Хорса становится натянутой.'],
+    rounds:['ХОЛ ХОРС: Пуля — часть моего стенда!','EMPEROR снова берёт тебя на прицел.','Хол Хорс пятится к выходу из переулка.'],
+    hurt:'STAR PLATINUM отбивает пулю и приближается к Хол Хорсу.', mercy:['ХОЛ ХОРС: Пощада? Сначала убери кулаки своего стенда!'],
+    defeat:['ХОЛ ХОРС: Так нечестно... Я же всегда работаю в паре!','Путь в центр Каира открыт. Восстановлено 10 ОЗ.']
+  },
+  {
+    id:'ndoul', name:'Н’ДУЛ', hp:65, hair:'#5c3926', body:'#c96b35', face:'#a96f51', interval:640, speed:82, rings:.46, damage:4,
+    intro:['Пустыня затихает. Под песком что-то стремительно приближается.','Н’ДУЛ: GEB слышит каждый твой шаг. Тебе негде спрятаться.'],
+    prompts:['Н’Дул слушает дрожь песка.','Водяной клинок GEB кружит под землёй.','Н’Дул поворачивает голову на звук твоего дыхания.'],
+    rounds:['GEB вырывается из песка водяным копьём.','Н’ДУЛ: Я слышу биение твоего сердца.','Песок вокруг становится мокрым и тяжёлым.'],
+    hurt:'Удар достигает Н’Дула раньше, чем GEB успевает вернуться.', mercy:['Н’ДУЛ: Моя верность господину ДИО сильнее страха.'],
+    defeat:['Н’ДУЛ: Значит, твоя решимость звучит громче...','Ты продолжаешь путь. Восстановлено 10 ОЗ.']
+  },
+  {
+    id:'darby', name:'Д’АРБИ', hp:70, hair:'#4b254f', body:'#46715a', face:'#c59372', interval:490, speed:108, rings:.12, damage:4,
+    intro:['В прохладном казино тебя ждёт человек с колодой карт.','Д’АРБИ: Поставишь душу на один бой, Джотаро? GOOD!'],
+    prompts:['Д’Арби прячет дрожащую руку под столом.','Фишки стучат, словно отсчитывают секунды.','Д’Арби пытается прочитать твоё лицо.'],
+    rounds:['Д’АРБИ: Ты блефуешь... я это знаю!','Карты разлетаются острыми лезвиями.','Холодный пот выступает на лбу Д’Арби.'],
+    hurt:'Д’Арби теряет фишки — и остатки самообладания.', mercy:['Д’АРБИ: Я принимаю только ставки, а не милосердие!'],
+    defeat:['Д’АРБИ: Я... не могу сказать «принимаю»...','Души игроков освобождены. Восстановлено 10 ОЗ.']
+  },
+  {
+    id:'vanilla-ice', name:'ВАНИЛЛА АЙС', hp:82, hair:'#cad4df', body:'#542c73', face:'#b88493', interval:430, speed:122, rings:.30, damage:5,
+    intro:['Особняк ДИО. Коридор впереди исчезает в идеально чёрной сфере.','ВАНИЛЛА АЙС: CREAM сотрёт тебя из этого мира!'],
+    prompts:['Ванилла Айс растворяется внутри CREAM.','Пустота пожирает стены и пол.','Из темноты доносится яростное дыхание.'],
+    rounds:['Чёрная сфера несётся по непредсказуемой дуге.','ВАНИЛЛА АЙС: За господина ДИО!','Первый луч рассвета проникает в особняк.'],
+    hurt:'STAR PLATINUM находит короткий миг, когда Ванилла Айс уязвим.', mercy:['ВАНИЛЛА АЙС: Я отдал господину ДИО даже свою жизнь!'],
+    defeat:['ВАНИЛЛА АЙС: Моё бессмертие... почему оно исчезает?','Лестница на крышу свободна. Восстановлено 10 ОЗ.']
+  },
+  {
+    id:'dio', name:'ДИО', hp:100, hair:'#f7c53b', body:'#d7aa2e', face:'#e4bc9a', interval:370, speed:135, rings:.34, damage:5,
+    intro:['Каир. Полночь. До рассвета осталось совсем немного.','ДИО преградил тебе путь. Воздух стал тяжёлым — будто само время замерло.','ДИО: Ты правда решил подойти ближе, Джотаро?','ДЖОТАРО: Хватит болтать. Пора заканчивать.'],
+    prompts:['ДИО неподвижен. Но его тень движется сама по себе.','Вокруг ДИО дрожит золотой воздух.','Часы на башне перестали тикать.','ДИО тяжело дышит. Рассвет уже близко.'],
+    rounds:['ДИО: Хорошо. Попробуй пережить следующую секунду.','Мир вокруг вспыхивает золотом. Время снова движется.','Тишина лопается, как стекло. Ты всё ещё стоишь.'],
+    hurt:'Удар достиг цели. Улыбка ДИО стала чуть менее уверенной.', mercy:['ДИО смотрит на протянутую руку и смеётся.','ДИО: Милосердие? Ты выбрал не того противника.'],
+    defeat:['ДИО: Невозможно... Ты двигался в остановленном времени?','ДЖОТАРО: Ты проиграл по одной причине.','Ты разозлил меня.']
+  }
+];
+
 const scripts = {
-  intro: [
-    'Каир. Полночь. До рассвета осталось совсем немного.',
-    'ДИО преградил тебе путь. Воздух стал тяжёлым — будто само время замерло.',
-    'ДИО: Ты правда решил подойти ближе, Джотаро?',
-    'ДЖОТАРО: Хватит болтать. Пора заканчивать.'
-  ],
-  hurt: ['* Удар достиг цели. Улыбка ДИО стала чуть менее уверенной.'],
-  stand: ['STAR PLATINUM замечает едва заметное движение пальцев ДИО.', 'Следующая остановка времени будет короче. Твоё здоровье восстановлено.'],
   item: ['Ты выпил холодный кофе из банки.', 'Вкус ужасный. Но отступать уже поздно. Восстановлено 14 ОЗ.'],
-  mercy: ['ДИО смотрит на протянутую руку и смеётся.', 'ДИО: Милосердие? Ты выбрал не того противника.'],
-  final: ['ДИО: Невозможно... Ты двигался в остановленном времени?', 'ДЖОТАРО: Ты проиграл по одной причине.', 'Ты разозлил меня.']
+  final: ['РАССВЕТ ПОБЕЖДАЕТ ТЬМУ.']
 };
+
+const currentEnemy = () => enemies[G.enemyIndex];
 
 function titleScreen() {
   cancelAnimationFrame(G.raf);
@@ -31,8 +67,8 @@ function titleScreen() {
       <section class="title-wrap">
         <div class="eyebrow">ФАНАТСКИЙ ИГРОВОЙ ПРОТОТИП</div>
         <h1>STAR<br>DUST <span>ПОСЛЕДНЯЯ ОСТАНОВКА</span></h1>
-        <p class="tagline">Одна ночь в Каире. Один враг между тобой и рассветом. Сохрани решимость — даже когда остановится время.</p>
-        <button class="start-btn" id="start">▶ Начать бой</button><span class="help">НАУШНИКИ НЕ НУЖНЫ · WASD / СТРЕЛКИ</span>
+        <p class="tagline">Одна ночь в Каире. Пять врагов между тобой и рассветом. Сохрани решимость — даже когда остановится время.</p>
+        <button class="start-btn" id="start">▶ Начать путь</button><span class="help">5 БИТВ · УПРАВЛЕНИЕ ДУШОЙ</span>
       </section>
       <div class="grain"></div>
     </main>`;
@@ -40,19 +76,22 @@ function titleScreen() {
 }
 
 function startGame() {
-  Object.assign(G, { hp:40, enemyHp:100, round:0, phase:'dialogue', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
+  Object.assign(G, { hp:40, enemyIndex:0, round:0, phase:'dialogue', focused:0, item:true, standUsed:false, bullets:[], rings:[], attacked:false });
+  G.enemyHp = currentEnemy().hp;
   renderGame();
-  queueDialogue(scripts.intro, showActions);
+  queueDialogue(currentEnemy().intro, showActions);
 }
 
 function renderGame() {
+  const enemy = currentEnemy();
   app.innerHTML = `
     <main class="game">
-      <div class="topbar"><span>БИТВА 01 / КАИР</span><span>00:03 ДО РАССВЕТА</span></div>
+      <div class="topbar"><span>БИТВА ${String(G.enemyIndex+1).padStart(2,'0')} / ${enemies.length} · КАИР</span><span>${enemy.name}</span></div>
       <section class="game-shell">
         <div class="enemy-stage">
-          <div class="enemy-name">DIO</div>
-          <div class="enemy" id="enemy"><div class="hair"></div><div class="face"></div><div class="body"></div></div>
+          <div class="enemy-name">${enemy.name}</div>
+          <div class="enemy enemy-${enemy.id}" id="enemy" style="--enemy-hair:${enemy.hair};--enemy-body:${enemy.body};--enemy-face:${enemy.face}"><div class="hair"></div><div class="face"></div><div class="body"></div></div>
+          <div class="enemy-hp" id="enemyHp">${G.enemyHp} / ${enemy.hp}</div>
         </div>
         <div class="hud">
           <div><div class="player-label">ДЖОТАРО</div><div class="lv">LV 17</div></div>
@@ -100,12 +139,7 @@ function showActions() {
 }
 
 function enemyPrompt() {
-  const prompts = [
-    'ДИО неподвижен. Но его тень движется сама по себе.',
-    'Вокруг ДИО дрожит золотой воздух.',
-    'Часы на башне перестали тикать.',
-    'ДИО тяжело дышит. Рассвет уже близко.'
-  ];
+  const prompts = currentEnemy().prompts;
   return prompts[Math.min(G.round, prompts.length-1)];
 }
 
@@ -123,14 +157,14 @@ function selectAction(action) {
   if (G.phase !== 'actions') return;
   if(action==='fight') return beginAttack();
   if(action==='stand') {
-    if(G.standUsed) return queueDialogue(['STAR PLATINUM уже собрал всю доступную информацию.'], beginDodge);
-    G.standUsed=true; G.hp=Math.min(G.maxHp,G.hp+7); updateHUD(); return queueDialogue(scripts.stand, beginDodge);
+    if(G.standUsed) return queueDialogue(['STAR PLATINUM уже изучил способности этого противника.'], beginDodge);
+    G.standUsed=true; G.hp=Math.min(G.maxHp,G.hp+7); updateHUD(); return queueDialogue([`STAR PLATINUM анализирует движения: ${currentEnemy().name}.`,'Ты замечаешь ритм следующей атаки. Восстановлено 7 ОЗ.'], beginDodge);
   }
   if(action==='item') {
     if(!G.item) return queueDialogue(['Карман пуст. Осталась только смятая этикетка.'], beginDodge);
     G.item=false; G.hp=Math.min(G.maxHp,G.hp+14); updateHUD(); return queueDialogue(scripts.item, beginDodge);
   }
-  queueDialogue(scripts.mercy, beginDodge);
+  queueDialogue(currentEnemy().mercy, beginDodge);
 }
 
 function beginAttack(){
@@ -154,17 +188,19 @@ function resolveAttack(){
   const accuracy=1-Math.abs((G.attackPosition??0)-.5)*2;
   const damage=Math.round(10+accuracy*24); G.enemyHp=Math.max(0,G.enemyHp-damage);
   const enemy=document.querySelector('#enemy'); enemy?.classList.add('hit');
+  setTimeout(()=>enemy?.classList.remove('hit'),400);
+  const enemyHp=document.querySelector('#enemyHp'); if(enemyHp) enemyHp.textContent=`${G.enemyHp} / ${currentEnemy().hp}`;
   const panel=document.querySelector('#panel');
   panel.innerHTML=`<div class="dialogue">STAR PLATINUM наносит ${damage} урона!${accuracy>.82?' Критический удар!':''}</div>`;
   setTimeout(()=>{
     if(G.enemyHp<=0) victory();
-    else queueDialogue(scripts.hurt, beginDodge);
+    else queueDialogue([currentEnemy().hurt], beginDodge);
   },700);
 }
 
 function beginDodge(){
   G.phase='dodge'; disableActions(true); G.bullets=[];G.rings=[];G.soul={x:50,y:55};
-  G.dodgeDuration=Math.max(4600,7200-G.round*650); G.dodgeStart=performance.now();G.lastSpawn=0;G.lastTime=G.dodgeStart;
+  G.dodgeDuration=Math.max(4200,5600-G.round*350); G.dodgeStart=performance.now();G.lastSpawn=0;G.lastTime=G.dodgeStart;
   G.touchKeys.clear();
   document.querySelector('#panel').innerHTML=`<div class="battle-box" id="battle">
     <div class="soul" id="soul"></div>
@@ -236,16 +272,17 @@ function bindTouchMovement() {
 }
 
 function spawnPattern(now, w, h){
-  const interval=Math.max(260,560-G.round*75);
+  const foe=currentEnemy();
+  const interval=Math.max(240,foe.interval-G.round*45);
   if(now-G.lastSpawn<interval)return; G.lastSpawn=now;
   const edge=Math.floor(Math.random()*4); let x,y,vx,vy;
-  const speed=95+G.round*19;
+  const speed=foe.speed+G.round*12;
   if(edge===0){x=Math.random()*w;y=-30;vx=(Math.random()-.5)*45;vy=speed}
   if(edge===1){x=w+20;y=Math.random()*h;vx=-speed;vy=(Math.random()-.5)*45}
   if(edge===2){x=Math.random()*w;y=h+30;vx=(Math.random()-.5)*45;vy=-speed}
   if(edge===3){x=-20;y=Math.random()*h;vx=speed;vy=(Math.random()-.5)*45}
   G.bullets.push({x,y,vx,vy,el:null,hit:false});
-  if(G.round>0 && Math.random()<.18) G.rings.push({x:Math.random()*(w-60),y:Math.random()*(h-60),born:now,el:null,hit:false});
+  if(Math.random()<foe.rings) G.rings.push({x:Math.random()*(w-60),y:Math.random()*(h-60),born:now,el:null,hit:false});
 }
 
 function dodgeLoop(now){
@@ -262,13 +299,13 @@ function dodgeLoop(now){
     b.x+=b.vx*dt;b.y+=b.vy*dt;
     if(!b.el){b.el=document.createElement('div');b.el.className='bullet';battle.appendChild(b.el)}
     b.el.style.transform=`translate(${b.x}px,${b.y}px) rotate(${Math.atan2(b.vy,b.vx)*180/Math.PI+90}deg)`;
-    if(!b.hit&&Math.hypot(b.x-G.soul.x,b.y-G.soul.y)<18){b.hit=true;takeDamage(G.round>=2?5:4);b.el.style.background='#ff365b'}
+    if(!b.hit&&Math.hypot(b.x-G.soul.x,b.y-G.soul.y)<18){b.hit=true;takeDamage(currentEnemy().damage);b.el.style.background='#ff365b'}
   });
   G.bullets=G.bullets.filter(b=>{const keep=b.x>-60&&b.x<w+60&&b.y>-60&&b.y<h+60;if(!keep)b.el?.remove();return keep});
   G.rings.forEach(r=>{
     if(!r.el){r.el=document.createElement('div');r.el.className='time-ring';battle.appendChild(r.el)}
     const age=now-r.born,scale=Math.max(.12,1-age/1600);r.el.style.left=r.x+'px';r.el.style.top=r.y+'px';r.el.style.transform=`scale(${scale})`;r.el.style.opacity=`${Math.min(1,scale*2)}`;
-    if(!r.hit&&age>1250&&age<1600&&Math.hypot(r.x+26-G.soul.x,r.y+26-G.soul.y)<30){r.hit=true;takeDamage(6)}
+    if(!r.hit&&age>1250&&age<1600&&Math.hypot(r.x+26-G.soul.x,r.y+26-G.soul.y)<30){r.hit=true;takeDamage(currentEnemy().damage+1)}
   });
   G.rings=G.rings.filter(r=>{const keep=now-r.born<1650;if(!keep)r.el?.remove();return keep});
   if(G.hp<=0)return gameOver();
@@ -277,9 +314,31 @@ function dodgeLoop(now){
 }
 
 function takeDamage(n){G.hp=Math.max(0,G.hp-n);updateHUD();const s=document.querySelector('#soul');if(s){s.animate([{opacity:0},{opacity:1},{opacity:0},{opacity:1}],{duration:380});}}
-function endDodge(){cancelAnimationFrame(G.raf);G.round++;queueDialogue([G.round===1?'ДИО: Хорошо. Попробуй пережить следующую секунду.':G.round===2?'Мир вокруг вспыхивает золотом. Время снова движется.':'Тишина лопается, как стекло. Ты всё ещё стоишь.'],showActions);}
-function victory(){G.phase='victory';disableActions(true);queueDialogue(scripts.final,()=>{G.phase='victory';document.querySelector('#panel').innerHTML='<div class="dialogue" style="color:#f7c53b">РАССВЕТ ПОБЕЖДАЕТ ТЬМУ.<br><span class="small-note">Нажми ENTER, чтобы сыграть снова.</span></div>';});}
-function gameOver(){G.phase='gameover';cancelAnimationFrame(G.raf);document.querySelector('#panel').innerHTML='<div class="dialogue" style="color:#ff365b">ТВОЯ ДУША РАЗБИТА.<br><span class="small-note">Но путь ещё не окончен. Нажми ENTER.</span></div>';disableActions(true);}
+function endDodge(){
+  cancelAnimationFrame(G.raf); G.round++;
+  const lines=currentEnemy().rounds;
+  queueDialogue([lines[Math.min(G.round-1,lines.length-1)]],showActions);
+}
+function victory(){
+  cancelAnimationFrame(G.raf); disableActions(true);
+  const isFinal=G.enemyIndex===enemies.length-1;
+  queueDialogue(currentEnemy().defeat,()=>isFinal?showEnding():advanceToNextEnemy());
+}
+function advanceToNextEnemy(){
+  G.enemyIndex++; G.round=0; G.enemyHp=currentEnemy().hp; G.standUsed=false; G.item=true;
+  G.hp=Math.min(G.maxHp,G.hp+10); G.focused=0;
+  renderGame(); queueDialogue(currentEnemy().intro,showActions);
+}
+function showEnding(){
+  G.phase='victory';
+  document.querySelector('#panel').innerHTML='<div class="dialogue" style="color:#f7c53b">РАССВЕТ ПОБЕЖДАЕТ ТЬМУ.<br><span class="small-note">Все пять противников повержены.</span><br><button class="panel-btn" id="restart">СЫГРАТЬ СНОВА</button></div>';
+  document.querySelector('#restart')?.addEventListener('click',startGame);
+}
+function gameOver(){
+  G.phase='gameover';cancelAnimationFrame(G.raf);G.touchKeys.clear();
+  document.querySelector('#panel').innerHTML='<div class="dialogue" style="color:#ff365b">ТВОЯ ДУША РАЗБИТА.<br><span class="small-note">Но путь ещё не окончен.</span><br><button class="panel-btn" id="retry">ПОВТОРИТЬ ПУТЬ</button></div>';
+  document.querySelector('#retry')?.addEventListener('click',startGame);disableActions(true);
+}
 
 window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();G.keys.add(k);

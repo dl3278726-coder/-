@@ -75,42 +75,25 @@ def load_engine():
     return lib
 
 
-class Engine:
-    """Тонкая Python-обёртка над C++ Engine. Победитель: 0=игра идёт, 1=Фонд, 2=Разлом, 3=ничья."""
+class _NativeImpl:
+    """Адаптер над C-API (libisipi)."""
 
-    WINNER_NONE, WINNER_PLAYER, WINNER_AI, WINNER_DRAW = 0, 1, 2, 3
+    BACKEND = "c++"
 
-    def __init__(self, difficulty: int = 2, seed: int = 0):
-        self._lib = load_engine()
+    def __init__(self, difficulty: int, seed: int):
+        self._lib = load_engine()  # здесь может быть EngineUnavailable
         self._h = self._lib.isipi_engine_new(int(difficulty), int(seed) & 0xFFFFFFFF)
         if not self._h:
             raise EngineUnavailable("isipi_engine_new вернул NULL")
 
-    # ---------- состояние ----------
-    def state(self) -> Dict[str, Any]:
+    def state(self):
         raw = self._lib.isipi_engine_state(self._h)
         return json.loads(raw.decode("utf-8")) if raw else {}
 
-    def poll_events(self) -> List[Dict[str, str]]:
+    def poll_events(self):
         raw = self._lib.isipi_engine_poll_events(self._h)
         return json.loads(raw.decode("utf-8")) if raw else []
 
-    def winner(self) -> int:
-        return int(self._lib.isipi_engine_winner(self._h))
-
-    def turn(self) -> int:
-        return int(self._lib.isipi_engine_turn(self._h))
-
-    @staticmethod
-    def version() -> str:
-        try:
-            lib = load_engine()
-            v = lib.isipi_engine_version()
-            return v.decode("utf-8") if v else "unknown"
-        except EngineUnavailable:
-            return "engine-not-found"
-
-    # ---------- действия игрока ----------
     def play_card(self, hand_index: int) -> bool:
         return bool(self._lib.isipi_engine_play_card(self._h, int(hand_index)))
 
@@ -120,12 +103,112 @@ class Engine:
     def end_turn(self) -> None:
         self._lib.isipi_engine_end_turn(self._h)
 
-    # ---------- уборка ----------
+    def winner(self) -> int:
+        return int(self._lib.isipi_engine_winner(self._h))
+
+    def turn(self) -> int:
+        return int(self._lib.isipi_engine_turn(self._h))
+
     def close(self) -> None:
-        h: Optional[int] = getattr(self, "_h", None)
+        h = getattr(self, "_h", None)
         if h:
             self._lib.isipi_engine_delete(h)
             self._h = None
+
+
+class _PythonImpl:
+    """Чистый Python-движок (Android). Тот же интерфейс."""
+
+    BACKEND = "python"
+
+    def __init__(self, difficulty: int, seed: int):
+        try:
+            from . import engine_fallback
+        except ImportError:  # запуск как top-level модуля
+            try:
+                from isipi import engine_fallback
+            except ImportError:
+                import engine_fallback
+        self._e = engine_fallback.Engine(int(difficulty), int(seed) & 0xFFFFFFFF)
+
+    def state(self):
+        return self._e.state()
+
+    def poll_events(self):
+        return self._e.poll_events()
+
+    def play_card(self, hand_index: int):
+        return self._e.play_card(hand_index)
+
+    def attack(self, attacker_uid: int, target_uid: int = -1):
+        return self._e.attack(attacker_uid, target_uid)
+
+    def end_turn(self):
+        self._e.end_turn()
+
+    def winner(self):
+        return self._e.winner()
+
+    def turn(self):
+        return self._e.turn_count()
+
+    def close(self):
+        self._e.close()
+
+
+class Engine:
+    """Единый интерфейс: C++ libisipi, если есть, иначе чистый Python (Android)."""
+
+    WINNER_NONE, WINNER_PLAYER, WINNER_AI, WINNER_DRAW = 0, 1, 2, 3
+
+    def __init__(self, difficulty: int = 2, seed: int = 0):
+        try:
+            self._impl = _NativeImpl(difficulty, seed)
+        except EngineUnavailable:
+            self._impl = _PythonImpl(difficulty, seed)
+
+    @property
+    def backend(self) -> str:
+        return getattr(self._impl, "BACKEND", "?")
+
+    # ---------- состояние ----------
+    def state(self) -> Dict[str, Any]:
+        return self._impl.state()
+
+    def poll_events(self) -> List[Dict[str, str]]:
+        return self._impl.poll_events()
+
+    def winner(self) -> int:
+        return self._impl.winner()
+
+    def turn(self) -> int:
+        return self._impl.turn()
+
+    @staticmethod
+    def version() -> str:
+        try:
+            lib = load_engine()
+            v = lib.isipi_engine_version()
+            return v.decode("utf-8") if v else "unknown"
+        except EngineUnavailable:
+            return "isipi-protocol-python/1.0.0 (fallback)"
+
+    # ---------- действия игрока ----------
+    def play_card(self, hand_index: int) -> bool:
+        return self._impl.play_card(hand_index)
+
+    def attack(self, attacker_uid: int, target_uid: int = -1) -> bool:
+        return self._impl.attack(attacker_uid, target_uid)
+
+    def end_turn(self) -> None:
+        self._impl.end_turn()
+
+    # ---------- уборка ----------
+    def close(self) -> None:
+        impl = getattr(self, "_impl", None)
+        if impl is not None:
+            impl.close()
+            self._impl = None
 
     def __del__(self):  # noqa: D105
         try:

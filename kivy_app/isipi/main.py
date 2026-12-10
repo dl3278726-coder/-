@@ -33,9 +33,20 @@ from kivy.uix.widget import Widget
 
 from isipi import engine_bridge as bridge
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ART_HERO = os.path.join(REPO_ROOT, "assets", "art", "hero.jpg")
-ART_BACK = os.path.join(REPO_ROOT, "assets", "art", "card_back.jpg")
+# Ресурсы: сначала kivy_app/assets (самодостаточная APK), затем repo/assets/art (dev)
+_KIVY_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(_KIVY_DIR)
+
+def _find_asset(name):
+    for base in (os.path.join(_KIVY_DIR, "assets"),
+                 os.path.join(_REPO_ROOT, "assets", "art")):
+        p = os.path.join(base, name)
+        if os.path.exists(p):
+            return p
+    return os.path.join(_KIVY_DIR, "assets", name)
+
+ART_HERO = _find_asset("hero.jpg")
+ART_BACK = _find_asset("card_back.jpg")
 
 COL_BG = (0.05, 0.055, 0.07, 1)
 COL_PANEL = (0.09, 0.10, 0.125, 0.92)
@@ -679,7 +690,12 @@ class IsipiApp(App):
     last_difficulty = 2
 
     def build(self):
-        Window.size = (1366, 768)
+        try:
+            from kivy.utils import platform as _platform
+            if _platform != "android":
+                Window.size = (1366, 768)
+        except Exception:
+            Window.size = (1366, 768)
         Window.clearcolor = COL_BG
         self.sm = ScreenManager(transition=FadeTransition(duration=0.25))
         self.menu = MenuScreen(self, name="menu")

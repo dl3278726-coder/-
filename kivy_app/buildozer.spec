@@ -22,17 +22,16 @@ presplash.filename = %(source.dir)s/assets/presplash.png
 # разрешения не нужны (игра офлайн, без сети)
 android.permissions =
 
-android.api = 34
-android.minapi = 24
+android.api = 33
+android.minapi = 21
 android.archs = arm64-v8a
 android.allow_backup = True
 android.wakelock = False
-android.build_tools_version = 34.0.0
 
 # лог сборки
 log_level = 2
-warn_on_root = 1
+warn_on_root = 0
 
 [buildozer]
 log_level = 2
-warn_on_root = 1
+warn_on_root = 0

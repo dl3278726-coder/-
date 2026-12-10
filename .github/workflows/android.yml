@@ -68,13 +68,18 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Rename APK for release
+        run: cp android_app/android/app/build/outputs/apk/debug/app-debug.apk isipi-protocol-debug.apk
+
       - name: Publish direct APK download
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android_app/android/app/build/outputs/apk/debug/app-debug.apk isipi-protocol-debug.apk
-          gh release create "apk-debug-${GITHUB_RUN_NUMBER}" \
-            isipi-protocol-debug.apk \
-            --title "ИСИПИ · Протокол Удержания — APK #${GITHUB_RUN_NUMBER}" \
-            --notes "Бесплатная устанавливаемая debug-сборка (Android 7+). Игра офлайн, без сбора данных. Для Google Play нужен release-AAB с ключом подписи; эта сборка — для прямой установки (сайдлоад) и itch.io/RuStore." \
-            --prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-debug-${{ github.run_number }}
+          name: ИСИПИ · Протокол Удержания — APK #${{ github.run_number }}
+          body: |
+            Бесплатная устанавливаемая debug-сборка (Android 7+, arm64-v8a).
+            Игра полностью офлайн, без сбора данных, разрешений не требует.
+            Для Google Play нужен release-AAB с ключом подписи; эта сборка —
+            для прямой установки (сайдлоад), itch.io и RuStore.
+          prerelease: true
+          files: isipi-protocol-debug.apk

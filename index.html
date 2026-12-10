@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0910">
+  <meta name="description" content="Фанатская пиксельная RPG-схватка в Каире: Джотаро против Дио.">
+  <title>Звёздный долг — Каир, 1988</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <main class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Звёздный долг — начало">
+        <span class="brand-mark" aria-hidden="true"><span>✦</span></span>
+        <span class="brand-copy">
+          <strong>STAR PLATINUM</strong>
+          <small>FAN-MADE RPG · CAIRO / 1988</small>
+        </span>
+      </a>
+      <div class="header-right">
+        <span class="live-tag"><i></i> СХВАТКА ИДЁТ</span>
+        <button class="icon-button" id="soundToggle" type="button" aria-label="Включить звуковые эффекты" title="Звуковые эффекты: выключены">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        </button>
+        <button class="icon-button restart-top" id="resetButton" type="button" aria-label="Начать заново" title="Начать заново">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 9a7.5 7.5 0 1 1-.3 5"/><path d="M4 5v4h4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro-row" id="top">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-line"></span> ЗВЁЗДНЫЕ КРЕСТОНОСЦЫ · ФИНАЛЬНАЯ НОЧЬ</p>
+        <h1>ОДНА СЕКУНДА<br><em>ДО РАССВЕТА.</em></h1>
+      </div>
+      <p class="intro-note">Каир. Джотаро и Дио — лицом к лицу.<br><span>Твоя решимость важнее силы.</span></p>
+    </section>
+
+    <section class="game-card" aria-label="Игра: Джотаро против Дио">
+      <div class="game-bar">
+        <div class="location"><span class="location-symbol">⌖</span><span>КАИР, ЕГИПЕТ <i>/</i> 02:17 AM</span></div>
+        <div class="phase-pill" id="phaseBadge"><span class="phase-dot"></span> ТВОЙ ХОД</div>
+      </div>
+
+      <div class="scene-wrap">
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Пиксельная арена. Управляй Джотаро и уворачивайся от атак Дио."></canvas>
+        <div class="scene-label scene-label-left"><span class="scene-crosshair">✣</span><span>STARDUST<br><b>ENCOUNTER 01</b></span></div>
+        <div class="scene-label scene-label-right"><span class="scene-index">NO. 03</span><span>THE WORLD<br><b>FINAL BATTLE</b></span></div>
+        <div class="scene-result" id="sceneResult" hidden aria-live="polite">
+          <span id="sceneResultEyebrow">СХВАТКА ЗАВЕРШЕНА</span>
+          <strong id="sceneResultTitle">РАССВЕТ БЛИЖЕ</strong>
+          <small id="sceneResultSub">ПРОДОЛЖЕНИЕ СЛЕДУЕТ</small>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="fighter-status player-status">
+          <div class="fighter-heading">
+            <div class="fighter-mark jotaro-mark" aria-hidden="true">✦</div>
+            <div class="fighter-name"><small>СТОЙКА · LV 01</small><strong>ДЖОТАРО КУДЖО</strong></div>
+            <span class="fighter-tag">味方</span>
+          </div>
+          <div class="meter-line"><span>HP</span><div class="meter"><i id="playerMeter"></i></div><b id="playerHpText">24 / 24</b></div>
+          <div class="resolve-line"><span>РЕШИМОСТЬ</span><div class="resolve-pips" id="resolvePips" aria-label="Решимость: 0 из 3"><i></i><i></i><i></i></div><b id="resolveText">0 / 3</b></div>
+        </div>
+        <div class="versus-mark" aria-hidden="true">VS</div>
+        <div class="fighter-status enemy-status">
+          <div class="fighter-heading">
+            <div class="fighter-mark dio-mark" aria-hidden="true">☼</div>
+            <div class="fighter-name"><small>ПРОТИВНИК · БОСС</small><strong>ДИО БРАНДО</strong></div>
+            <span class="fighter-tag enemy-tag">敵</span>
+          </div>
+          <div class="meter-line"><span>HP</span><div class="meter enemy-meter"><i id="enemyMeter"></i></div><b id="enemyHpText">36 / 36</b></div>
+          <div class="enemy-caption"><span class="enemy-live-dot"></span> «ЗА ВАРУДО» ГОТОВ К ДЕЙСТВИЮ</div>
+        </div>
+      </div>
+
+      <div class="dialogue-box" aria-live="polite">
+        <div class="dialogue-star" aria-hidden="true">✦</div>
+        <div class="dialogue-copy">
+          <span class="dialogue-label" id="dialogueLabel">ХРОНИКА КАИРА</span>
+          <p id="messageText">Пыль оседает на камнях. Дио преграждает путь — за твоей спиной друзья. Что будешь делать?</p>
+        </div>
+        <span class="dialogue-cursor" aria-hidden="true">▸</span>
+      </div>
+
+      <div class="command-area">
+        <div class="command-aside">
+          <span class="command-overline" id="commandOverline">ХОД 01 <i>·</i> ВЫБЕРИ ДЕЙСТВИЕ</span>
+          <strong id="commandTitle">Твой ход, Джотаро.</strong>
+          <span class="command-hint" id="commandHint">Клавиши WASD или стрелки · Z / Enter — выбрать</span>
+        </div>
+
+        <div class="command-menu" id="commandMenu" role="group" aria-label="Команды">
+          <button class="command-button is-selected" data-action="fight" type="button">
+            <span class="command-icon fight-icon">⚔</span><span class="command-text"><b>АТАКА</b><small>Удар по таймингу</small></span><kbd>1</kbd>
+          </button>
+          <button class="command-button" data-action="act" type="button">
+            <span class="command-icon act-icon">◉</span><span class="command-text"><b>ДЕЙСТВИЕ</b><small>Изучи противника</small></span><kbd>X</kbd>
+          </button>
+          <button class="command-button" data-action="item" type="button">
+            <span class="command-icon item-icon">✧</span><span class="command-text"><b>ПРЕДМЕТ</b><small>Восстанови силы</small></span><kbd>3</kbd>
+          </button>
+          <button class="command-button mercy-button" data-action="mercy" type="button">
+            <span class="command-icon mercy-icon">☾</span><span class="command-text"><b>ПОЩАДА</b><small id="mercySub">Нужна решимость 3 / 3</small></span><kbd>V</kbd>
+          </button>
+        </div>
+
+        <div class="choice-menu" id="choiceMenu" hidden role="group" aria-label="Выбери действие"></div>
+
+        <div class="timing-panel" id="timingPanel" hidden>
+          <div class="timing-copy"><span class="timing-star">✦</span><div><b>ПОЙМАЙ МОМЕНТ</b><small>Нажми, когда метка окажется в золотой зоне</small></div></div>
+          <button class="primary-button" id="strikeButton" type="button">УДАРИТЬ <kbd>Z</kbd></button>
+        </div>
+
+        <div class="dodge-panel" id="dodgePanel" hidden>
+          <span class="dodge-symbol">↗</span><div><b>УВОРАЧИВАЙСЯ ОТ АТАКИ</b><small>Двигайся внутри арены · каждый удар стоит 3 HP</small></div>
+          <span class="dodge-count" id="roundText">АТАКА 01</span>
+        </div>
+
+        <div class="result-panel" id="resultPanel" hidden>
+          <div><b id="resultTitle">СХВАТКА ЗАВЕРШЕНА</b><small id="resultCopy">Ночь ещё не закончилась.</small></div>
+          <button class="primary-button" id="resultRestart" type="button">СЫГРАТЬ ЕЩЁ <span>↻</span></button>
+        </div>
+      </div>
+
+      <footer class="game-footer">
+        <div class="control-legend"><span><kbd>← ↑ ↓ →</kbd> ДВИЖЕНИЕ</span><span><kbd>Z</kbd> ВЫБРАТЬ</span><span><kbd>X</kbd> НАЗАД</span></div>
+        <div class="footer-credit"><span class="footer-pulse"></span> ФАНАТСКИЙ ПРОТОТИП · БЕЗ ОФИЦИАЛЬНЫХ АРТ-РЕСУРСОВ</div>
+      </footer>
+    </section>
+
+    <footer class="page-footer">
+      <span>✦ &nbsp;ДОРОГУ К РАССВЕТУ ПРОЛОЖИТ ТВОЯ РЕШИМОСТЬ.</span>
+      <span class="stack-note">WEBGL 2 · OPENGL ES 3-STYLE RENDERER</span>
+    </footer>
+  </main>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>

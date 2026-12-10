@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -57,3 +57,14 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-debug-${GITHUB_RUN_NUMBER}" \
+            android/app/build/outputs/apk/debug/app-debug.apk \
+            --target "$GITHUB_SHA" \
+            --title "Звёздный долг — APK #${GITHUB_RUN_NUMBER}" \
+            --notes "Бесплатная устанавливаемая debug-сборка Android. Фанатская игра; не для Google Play." \
+            --prerelease

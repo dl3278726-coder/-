@@ -24,7 +24,7 @@ python3 -m http.server 5173 --bind 0.0.0.0
 
 ## APK для Android
 
-Бесплатная GitHub Actions-сборка создаёт устанавливаемый debug APK при push в рабочую ветку. После завершения сборки APK можно скачать из артефактов workflow **Build Android APK**. Debug APK подписан тестовым ключом для установки на устройство; это не публикация в Google Play.
+Бесплатная GitHub Actions-сборка создаёт устанавливаемый debug APK при push в рабочую ветку. После завершения сборки появится prerelease **Звёздный долг — APK** с прямой ссылкой на `.apk`, а также временный ZIP-артефакт workflow **Build Android APK**. Debug APK подписан тестовым ключом для установки на устройство; это не публикация в Google Play.
 
 Собрать локально при установленном Java 21 и Android SDK:
 

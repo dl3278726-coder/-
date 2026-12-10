@@ -1,10 +1,12 @@
 import { createRenderer, drawScene } from "./renderer.js";
 import { ENEMIES } from "./enemies.js";
+import { ENEMY_ATTACKS } from "./attacks.js";
 
 const WIDTH = 960;
 const HEIGHT = 540;
 const ARENA = { left: 280, right: 680, top: 191, bottom: 467 };
 const MAX_HP = 24;
+const ATTACKS_PER_ENEMY = 5;
 const INITIAL_ENEMY_INDEX = Math.max(0, ENEMIES.findIndex((enemy) => enemy.id === "dio"));
 const COMMANDS = ["fight", "act", "item", "mercy"];
 
@@ -106,7 +108,7 @@ function renderEnemyRoster() {
     stand.textContent = enemy.stand;
     const meta = document.createElement("span");
     meta.className = "enemy-card-meta";
-    meta.textContent = `${enemy.hp} HP · ${enemy.role}`;
+    meta.textContent = `${enemy.hp} HP · 5 АТАК · ${enemy.role}`;
     copy.append(name, stand, meta);
     const badge = document.createElement("span");
     badge.className = "enemy-card-badge";
@@ -203,7 +205,7 @@ function updateStatus() {
   enemyHpText.textContent = `${state.enemyHp} / ${enemy.hp}`;
   enemyNameText.textContent = enemy.name;
   enemyRoleText.textContent = enemy.role;
-  enemyCaption.textContent = `«${enemy.stand}» · ${enemy.attackName}`;
+  enemyCaption.textContent = `«${enemy.stand}» · 5 РАЗНЫХ АТАК`;
   locationText.textContent = enemy.location;
   sceneEnemyIndex.textContent = String(state.enemyIndex + 1).padStart(2, "0");
   sceneEncounterNum.textContent = String(state.enemyIndex + 1).padStart(2, "0");
@@ -268,10 +270,10 @@ function updateUI() {
     commandHint.textContent = "Нажми Z / Enter или щёлкни по арене";
   } else if (state.phase === "dodge") {
     dialogueLabel.textContent = `ПРЕДУПРЕЖДЕНИЕ · ${currentEnemy().stand.toUpperCase()}`;
-    commandOverline.innerHTML = `АТАКА ${String(state.round).padStart(2, "0")} <i>·</i> ${state.attack?.name || currentEnemy().attackName}`;
+    commandOverline.innerHTML = `АТАКА ${String((state.attack?.index ?? 0) + 1).padStart(2, "0")} / 05 <i>·</i> ${state.attack?.name || currentEnemy().stand}`;
     commandTitle.textContent = "Уклоняйся от атаки.";
     commandHint.textContent = "WASD / стрелки · или веди пальцем по арене";
-    roundText.textContent = `АТАКА ${String(state.round).padStart(2, "0")}`;
+    roundText.textContent = `${String((state.attack?.index ?? 0) + 1).padStart(2, "0")} / 05`;
   } else {
     dialogueLabel.textContent = state.phase === "victory" ? "СХВАТКА ЗАВЕРШЕНА" : "ХРОНИКА КАИРА";
     commandOverline.innerHTML = state.phase === "victory" ? "ЗВЁЗДНЫЙ ДОЛГ <i>·</i> ИСПОЛНЕН" : "ВРЕМЯ ОСТАНОВЛЕНО <i>·</i> ПОКА";
@@ -441,7 +443,12 @@ function resolveStrike() {
 function startEnemyTurn(message) {
   state.round += 1;
   const enemy = currentEnemy();
-  const patternName = enemy.patterns[(state.round - 1) % enemy.patterns.length];
+  const attacks = ENEMY_ATTACKS[enemy.id];
+  if (!attacks || attacks.length !== ATTACKS_PER_ENEMY) {
+    throw new Error(`${enemy.name} must have exactly ${ATTACKS_PER_ENEMY} attacks.`);
+  }
+  const attackIndex = (state.round - 1) % ATTACKS_PER_ENEMY;
+  const move = attacks[attackIndex];
   const configurations = {
     rain: { mode: 0, maxShots: 10, interval: 0.48 },
     cross: { mode: 1, maxShots: 10, interval: 0.48 },
@@ -449,10 +456,13 @@ function startEnemyTurn(message) {
     burst: { mode: 3, maxShots: 5, interval: 0.84 },
     sweep: { mode: 4, maxShots: 8, interval: 0.59 },
   };
-  const config = configurations[patternName] || configurations.rain;
+  const config = configurations[move.pattern] || configurations.rain;
   state.attack = {
     mode: config.mode,
-    name: enemy.attackName,
+    pattern: move.pattern,
+    index: attackIndex,
+    name: move.name,
+    description: move.description,
     maxShots: config.maxShots,
     interval: config.interval * (state.slowNext ? 1.13 : 1),
     speedFactor: state.slowNext ? 0.77 : 1,
@@ -467,7 +477,8 @@ function startEnemyTurn(message) {
   state.player.invulnerability = 0;
   state.guardActive = state.guardNext;
   state.guardNext = false;
-  setMessage(message || `${enemy.name} атакует: ${enemy.attackName}. Найди безопасный путь в арене.`);
+  const attackReport = `${move.name}: ${move.description}`;
+  setMessage(message ? `${message} ${attackReport}` : `${enemy.name} использует ${attackReport}`);
   state.phase = "dodge";
   updateUI();
   playTone(230, 0.11, "sawtooth");
@@ -629,7 +640,7 @@ function updateDodge(delta) {
       state.bullets.splice(index, 1);
       setMessage(guarded
         ? "Стар Платинум смягчает удар. Получен 1 урон — держись!"
-        : `Атака ${currentEnemy().attackName} задела Джотаро! Получен 3 урона — продолжай двигаться.`);
+        : `Атака ${state.attack?.name || currentEnemy().stand} задела Джотаро! Получен 3 урона — продолжай двигаться.`);
       updateStatus();
       playTone(115, 0.12, "square");
       if (state.hp <= 0) {

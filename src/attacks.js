@@ -11,8 +11,8 @@ function five(...moves) {
   }));
 }
 
-// Five named, Stand-themed moves for every encounter. The attack names are original
-// game descriptions based on each Part 3 opponent's abilities, not claims of canon move names.
+// Five named, Stand-themed moves for every encounter in Parts 3 and 4. The attack names
+// are original game descriptions based on each opponent's abilities, not claims of canon move names.
 export const ENEMY_ATTACKS = {
   avdol: five(
     ["Крест Магician's Red", "Две полосы огня пересекают арену."],

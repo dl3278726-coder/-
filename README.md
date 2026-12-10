@@ -58,6 +58,28 @@ cd cpp_opengl
 
 Управление: `←/→` выбор карты · `SPACE` импульс содержания · `1/2/3` уровень угрозы · `F` fullscreen · `ESC` выход.
 
+## Android APK
+
+Игру можно собрать в APK одним действием — через GitHub Actions (ничего не нужно устанавливать):
+
+1. Открой репозиторий на GitHub → вкладка **Actions** → **Android APK** → **Run workflow**.
+2. Дождись зелёной галки (первая сборка ~15–40 мин: скачиваются Android SDK/NDK).
+3. Скачай артефакт **isipi-debug-apk** и установи `.apk` на телефон (Разрешить установку из неизвестных источников).
+
+Локально (Linux/macOS, нужен Docker):
+
+```bash
+cd kivy_app
+docker run --rm -v "$PWD:/home/user/hostcwd" kivy/buildozer android debug
+# результат: kivy_app/bin/*.apk
+```
+
+Заметки:
+
+* APK собирается в **debug**-режиме — ставится на любые устройства, но не подписан для Google Play. Для Play нужен release-AAB и ключ подписи; могу добавить такой воркфлоу отдельно.
+* На Android Kivy-клиент сам переключается на чистый Python-движок (`isipi/engine_fallback.py`) — C++ `.so` под Android не требуется. Правила и ИИ идентичны.
+* Android-клиент — офлайн, разрешений не требует.
+
 ## Устройство движка
 
 * **Вся логика — C++17** (`cpp/src/engine.cpp`, `cpp/include/isipi/engine.h`). Python и веб лишь "тупое" отображение состояния через JSON:

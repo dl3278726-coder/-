@@ -7,6 +7,9 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.LinearGradient;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -116,14 +119,16 @@ public final class GameView extends View {
     }
 
     private void drawTitle(Canvas c) {
-        fill(c,Color.rgb(10,6,15));
-        p.setColor(Color.rgb(67,31,84));c.drawCircle(820,180,290,p);
-        text(c,"STARDUST",70,190,92,Color.WHITE);
+        gradient(c,0,0,W,H,0xff09050f,0xff25112f,true);
+        for(int i=0;i<70;i++){float x=(i*157)%1080,y=(i*83)%720;float pulse=.35f+.65f*(float)Math.abs(Math.sin(stateTimer*1.5+i));p.setColor(Color.argb((int)(180*pulse),255,240,190));c.drawCircle(x,y,1+(i%3),p);}
+        p.setShader(new RadialGradient(825,170,310,0x99d83f72,0x00331b48,Shader.TileMode.CLAMP));c.drawCircle(825,170,310,p);p.setShader(null);
+        for(int i=0;i<9;i++){p.setColor(Color.argb(18+i*3,141,83,255));c.drawRect(700+i*32,0,715+i*32,360,p);}
+        p.setShadowLayer(18,7,9,0xff542773);text(c,"STARDUST",70,190,92,Color.WHITE);p.clearShadowLayer();
         text(c,"ПОСЛЕДНЯЯ ОСТАНОВКА",82,252,27,Color.rgb(247,197,59));
-        text(c,"НАТИВНАЯ JAVA-ВЕРСИЯ ДЛЯ ANDROID",80,305,16,Color.rgb(166,145,178));
+        p.setColor(0x443f2450);c.drawRoundRect(rect(68,277,535,330),12,12,p);text(c,"НАТИВНАЯ JAVA-ВЕРСИЯ ДЛЯ ANDROID",80,310,16,Color.rgb(203,185,214));
         button(c,rect(80,430,410,500),prefs.contains("enemy" )?"ПРОДОЛЖИТЬ":"НАЧАТЬ ИГРУ",Color.rgb(247,197,59));
         if(prefs.contains("enemy")) button(c,rect(440,430,680,500),"НОВАЯ ИГРА",Color.rgb(85,63,96));
-        text(c,"29 БОССОВ · МИНИ-ВРАГИ · УЛУЧШЕНИЯ",82,555,14,Color.rgb(139,119,151));
+        text(c,"29 БОССОВ · МИНИ-ВРАГИ · УЛУЧШЕНИЯ",82,555,14,Color.rgb(173,151,185));
     }
 
     private void drawSelect(Canvas c) {
@@ -142,12 +147,15 @@ public final class GameView extends View {
 
     private void drawWorld(Canvas c) {
         int chapter=enemyIndex<2?0:enemyIndex<16?1:enemyIndex<22?2:3;
-        int[] colors={Color.rgb(48,54,79),Color.rgb(79,55,61),Color.rgb(132,91,52),Color.rgb(59,29,58)};
-        fill(c,colors[chapter]);c.save();c.translate(-cameraX,-cameraY);
-        p.setColor(Color.rgb(184,143,96));c.drawRect(0,520,1800,680,p);c.drawRect(500,0,650,1100,p);c.drawRect(1250,0,1390,1100,p);
+        int[] top={0xff25334f,0xff55303e,0xff8b5735,0xff35172f},bottom={0xff101622,0xff211522,0xff3b2b2d,0xff100a18};
+        gradient(c,0,0,W,H,top[chapter],bottom[chapter],true);
+        for(int i=0;i<36;i++){p.setColor(Color.argb(35+(i%4)*12,255,228,180));c.drawCircle((i*97)%1080,(i*53+(int)(stateTimer*8))%720,1+i%3,p);}c.save();c.translate(-cameraX,-cameraY);
+        p.setColor(0x55000000);c.drawRect(0,532,1800,694,p);c.drawRect(512,0,664,1100,p);c.drawRect(1262,0,1404,1100,p);
+        gradient(c,0,520,1800,680,0xffd0a26c,0xff8f684e,false);gradient(c,500,0,650,1100,0xffc79762,0xff795747,true);gradient(c,1250,0,1390,1100,0xffc79762,0xff795747,true);
+        p.setColor(0x44fff0c0);for(int i=0;i<18;i++){c.drawRect(i*100,596,i*100+52,603,p);c.drawRect(570,i*70,578,i*70+35,p);c.drawRect(1317,i*70,1325,i*70+35,p);}
         drawLocationLandmark(c);
         int[][] buildings={{0,0,360,220},{650,0,1000,180},{1350,0,1800,230},{0,850,360,1100},{720,850,1070,1100},{1450,820,1800,1100},{430,350,670,500},{980,320,1200,470},{1450,380,1710,530}};
-        for(int[] b:buildings){p.setColor(Color.rgb(25,17,31));c.drawRect(b[0],b[1],b[2],b[3],p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(5);p.setColor(Color.rgb(103,77,105));c.drawRect(b[0],b[1],b[2],b[3],p);p.setStyle(Paint.Style.FILL);}
+        for(int[] b:buildings){p.setColor(0x66000000);c.drawRect(b[0]+12,b[1]+12,b[2]+12,b[3]+12,p);gradient(c,b[0],b[1],b[2],b[3],0xff33263c,0xff140e1a,true);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(5);p.setColor(0xff765978);c.drawRect(b[0],b[1],b[2],b[3],p);p.setStyle(Paint.Style.FILL);for(int wx=b[0]+25;wx<b[2]-20;wx+=48)for(int wy=b[1]+28;wy<b[3]-18;wy+=46){p.setColor(((wx+wy)/40+enemyIndex)%3==0?0xaaf7c53b:0x333f3150);c.drawRect(wx,wy,wx+20,wy+17,p);}}
         for(MiniMob mob:mobs) if(mob.hp>0) drawMini(c,mob);
         drawGoal(c);drawHero(c,playerX,playerY,CHARACTERS[characterIndex],characterIndex,1f);
         c.restore();
@@ -193,12 +201,12 @@ public final class GameView extends View {
 
     private void drawGoal(Canvas c){p.setColor(zone==2?Color.rgb(255,54,91):Color.rgb(247,197,59));c.drawCircle(goalX,goalY,30,p);textCentered(c,zone==2?ENEMY_NAMES[enemyIndex]:"ПЕРЕХОД",goalX,goalY+58,11,Color.WHITE);if(zone==2)drawEnemyModel(c,goalX,goalY-20,.45f);}
 
-    private void drawMini(Canvas c,MiniMob m){int[] cs={0xff76916c,0xffd74b76,0xffac62dd,0xff633047,0xffa87653,0xffb9b5c6};p.setColor(cs[m.type]);c.drawCircle(m.x,m.y-20,15,p);c.drawRect(m.x-18,m.y-7,m.x+18,m.y+30,p);textCentered(c,""+m.hp,m.x,m.y-40,11,Color.WHITE);}
+    private void drawMini(Canvas c,MiniMob m){int[] cs={0xff76916c,0xffd74b76,0xffac62dd,0xff633047,0xffa87653,0xffb9b5c6};p.setColor(0x55000000);c.drawOval(rect(m.x-22,m.y+23,m.x+22,m.y+36),p);p.setColor(cs[m.type]);p.setShadowLayer(9,0,0,cs[m.type]);c.drawCircle(m.x,m.y-20,15,p);c.drawRoundRect(rect(m.x-18,m.y-7,m.x+18,m.y+30),8,8,p);p.clearShadowLayer();p.setColor(0xff241827);c.drawCircle(m.x-6,m.y-22,2.5f,p);c.drawCircle(m.x+6,m.y-22,2.5f,p);p.setColor(0xfff7c53b);c.drawCircle(m.x+17,m.y-34,10,p);textCentered(c,""+m.hp,m.x+17,m.y-30,9,0xff100a16);}
 
     private void startEncounter(){zone=0;touchTargetX=-1;enemyHp=450;itemAvailable=true;standUsed=false;dialogueStep=0;state=DIALOGUE;save();}
 
     private void drawBattle(Canvas c){
-        fill(c,Color.rgb(11,7,15));drawStandAndEnemy(c);
+        gradient(c,0,0,W,H,0xff25112f,0xff07050b,true);for(int i=0;i<14;i++){float y=(i*67+(stateTimer*18)%67);p.setColor(0x183f2750);c.drawRect(0,y,1080,y+2,p);}drawStandAndEnemy(c);
         text(c,CHARACTERS[characterIndex].name,35,350,18,CHARACTERS[characterIndex].color);text(c,"ОЗ "+hp+" / "+maxHp,35,380,13,Color.WHITE);
         p.setColor(Color.rgb(45,27,49));c.drawRect(205,360,520,378,p);p.setColor(0xffff365b);c.drawRect(205,360,205+315f*hp/maxHp,378,p);
         textRight(c,ENEMY_NAMES[enemyIndex]+" · "+enemyHp+"/450",1040,365,14,Color.rgb(190,170,200));
@@ -206,14 +214,21 @@ public final class GameView extends View {
     }
 
     private void drawStandAndEnemy(Canvas c){
-        int color=Color.HSVToColor(new float[]{(enemyIndex*43)%360, .55f, .9f});p.setColor(Color.argb(90,Color.red(color),Color.green(color),Color.blue(color)));
-        c.drawCircle(540,155,120,p);c.drawRect(450,130,630,300,p);textCentered(c,STANDS[enemyIndex],540,42,14,color);drawEnemyModel(c,540,245,1f);
+        int color=Color.HSVToColor(new float[]{(enemyIndex*43)%360,.62f,1f});float breathe=1+(float)Math.sin(stateTimer*2.2)*.035f;
+        p.setShader(new RadialGradient(540,175,210,Color.argb(150,Color.red(color),Color.green(color),Color.blue(color)),Color.TRANSPARENT,Shader.TileMode.CLAMP));c.drawCircle(540,175,210,p);p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(5);p.setColor(Color.argb(80,color>>16&255,color>>8&255,color&255));c.drawCircle(540,170,125+(stateTimer*16)%45,p);c.drawCircle(540,170,180-(stateTimer*13)%45,p);p.setStyle(Paint.Style.FILL);
+        c.save();c.translate(540,190);c.scale(breathe,breathe);p.setColor(Color.argb(92,Color.red(color),Color.green(color),Color.blue(color)));c.drawCircle(0,-70,62,p);c.drawRoundRect(rect(-96,-35,96,165),40,40,p);c.drawRect(-155,0,-85,125,p);c.drawRect(85,0,155,125,p);c.restore();
+        p.setColor(0x88000000);c.drawOval(rect(400,345,680,385),p);textCentered(c,STANDS[enemyIndex],540,42,14,color);drawEnemyModel(c,540,245,1f);
     }
 
     private void drawEnemyModel(Canvas c,float x,float y,float scale){
-        c.save();c.translate(x,y);c.scale(scale,scale);int body=Color.HSVToColor(new float[]{(enemyIndex*47)%360,.55f,.75f});
-        p.setColor(body);c.drawRoundRect(rect(-70,-75,70,90),24,24,p);p.setColor(0xffc58d73);c.drawCircle(0,-105,45,p);p.setColor(Color.HSVToColor(new float[]{(enemyIndex*37+40)%360,.6f,.9f}));c.drawRect(-48,-152,48,-110,p);
-        p.setColor(body);c.drawRect(-62,70,-15,145,p);c.drawRect(15,70,62,145,p);c.drawRect(-100,-55,-65,75,p);c.drawRect(65,-55,100,75,p);c.restore();
+        c.save();c.translate(x,y);c.scale(scale,scale);int body=Color.HSVToColor(new float[]{(enemyIndex*47)%360,.58f,.82f}),hair=Color.HSVToColor(new float[]{(enemyIndex*37+40)%360,.66f,.95f});
+        p.setColor(0x66000000);c.drawOval(rect(-78,130,78,160),p);
+        p.setColor(body);c.drawRoundRect(rect(-70,-75,70,90),24,24,p);p.setColor(darken(body));c.drawRect(-70,55,70,90,p);
+        p.setColor(body);c.drawRoundRect(rect(-62,70,-15,145),10,10,p);c.drawRoundRect(rect(15,70,62,145),10,10,p);c.drawRoundRect(rect(-100,-55,-65,75),14,14,p);c.drawRoundRect(rect(65,-55,100,75),14,14,p);
+        p.setColor(0xffc58d73);c.drawCircle(0,-105,45,p);p.setColor(0xff241827);c.drawOval(rect(-27,-112,-8,-101),p);c.drawOval(rect(8,-112,27,-101),p);p.setColor(0xfff3d2bc);c.drawCircle(-17,-108,3,p);c.drawCircle(17,-108,3,p);
+        p.setColor(hair);Path h=new Path();h.moveTo(-50,-118);h.lineTo(-42,-162);h.lineTo(-18,-143);h.lineTo(0,-170);h.lineTo(20,-143);h.lineTo(45,-164);h.lineTo(52,-118);h.close();c.drawPath(h,p);
+        p.setColor(0xfff7c53b);c.drawCircle(0,0,20,p);textCentered(c,STANDS[enemyIndex].substring(0,1),0,6,13,0xff17101e);c.restore();
     }
 
     private void drawDialogue(Canvas c){p.setColor(Color.rgb(5,3,8));c.drawRect(45,400,1035,650,p);strokeRect(c,rect(45,400,1035,650),Color.WHITE,5);String line=dialogueStep==0?PLACES[enemyIndex]+". На пути появляется "+ENEMY_NAMES[enemyIndex]+".":dialogueStep==1?"СТЕНД: "+STANDS[enemyIndex]+". Приготовься к бою!":"Твой герой вызывает "+CHARACTERS[characterIndex].stand+".";textWrap(c,line,80,455,880,23,Color.WHITE);text(c,"КОСНИСЬ, ЧТОБЫ ПРОДОЛЖИТЬ ▼",700,620,11,Color.rgb(247,197,59));}
@@ -224,7 +239,7 @@ public final class GameView extends View {
 
     private void beginDodge(){state=DODGE;stateTimer=0;spawnTimer=0;patternCounter=0;bullets.clear();soulX=500;soulY=520;}
 
-    private void drawDodge(Canvas c){p.setColor(Color.rgb(3,2,5));c.drawRect(150,405,830,660,p);strokeRect(c,rect(150,405,830,660),Color.WHITE,5);textCentered(c,MOVES[enemyIndex][(patternCounter/4)%2],490,430,12,Color.rgb(247,197,59));p.setColor(CHARACTERS[characterIndex].color);Path heart=new Path();heart.moveTo(soulX,soulY+18);heart.cubicTo(soulX-30,soulY-3,soulX-18,soulY-25,soulX,soulY-10);heart.cubicTo(soulX+18,soulY-25,soulX+30,soulY-3,soulX,soulY+18);c.drawPath(heart,p);for(Bullet b:bullets){p.setColor(b.color);if(b.shape%3==0)c.drawCircle(b.x,b.y,b.radius,p);else if(b.shape%3==1)c.drawRect(b.x-b.radius/2,b.y-b.radius,b.x+b.radius/2,b.y+b.radius,p);else{Path d=new Path();d.moveTo(b.x,b.y-b.radius);d.lineTo(b.x+b.radius,b.y);d.lineTo(b.x,b.y+b.radius);d.lineTo(b.x-b.radius,b.y);d.close();c.drawPath(d,p);}}button(c,rect(875,445,940,510),"▲",0xff2a1a36);button(c,rect(810,510,875,575),"◀",0xff2a1a36);button(c,rect(875,510,940,575),"▼",0xff2a1a36);button(c,rect(940,510,1005,575),"▶",0xff2a1a36);text(c,"ВЕДИ ДУШУ ПАЛЬЦЕМ",820,625,10,Color.WHITE);}
+    private void drawDodge(Canvas c){p.setColor(Color.rgb(3,2,5));c.drawRect(150,405,830,660,p);strokeRect(c,rect(150,405,830,660),Color.WHITE,5);textCentered(c,MOVES[enemyIndex][(patternCounter/4)%2],490,430,12,Color.rgb(247,197,59));p.setColor(CHARACTERS[characterIndex].color);Path heart=new Path();heart.moveTo(soulX,soulY+18);heart.cubicTo(soulX-30,soulY-3,soulX-18,soulY-25,soulX,soulY-10);heart.cubicTo(soulX+18,soulY-25,soulX+30,soulY-3,soulX,soulY+18);c.drawPath(heart,p);for(Bullet b:bullets){p.setColor(Color.argb(55,Color.red(b.color),Color.green(b.color),Color.blue(b.color)));c.drawCircle(b.x-b.vx*.08f,b.y-b.vy*.08f,b.radius*1.6f,p);p.setShadowLayer(12,0,0,b.color);p.setColor(b.color);if(b.shape%3==0)c.drawCircle(b.x,b.y,b.radius,p);else if(b.shape%3==1)c.drawRoundRect(rect(b.x-b.radius/2,b.y-b.radius,b.x+b.radius/2,b.y+b.radius),4,4,p);else{Path d=new Path();d.moveTo(b.x,b.y-b.radius);d.lineTo(b.x+b.radius,b.y);d.lineTo(b.x,b.y+b.radius);d.lineTo(b.x-b.radius,b.y);d.close();c.drawPath(d,p);}p.clearShadowLayer();}button(c,rect(875,445,940,510),"▲",0xff2a1a36);button(c,rect(810,510,875,575),"◀",0xff2a1a36);button(c,rect(875,510,940,575),"▼",0xff2a1a36);button(c,rect(940,510,1005,575),"▶",0xff2a1a36);text(c,"ВЕДИ ДУШУ ПАЛЬЦЕМ",820,625,10,Color.WHITE);}
 
     private void updateDodge(float dt){
         float s=145*(1+speed*.07f+CHARACTERS[characterIndex].speedBonus);soulX=clamp(soulX+heldX*s*dt,170,810);soulY=clamp(soulY+heldY*s*dt,445,640);spawnTimer-=dt;
@@ -267,8 +282,11 @@ public final class GameView extends View {
     private void save(){prefs.edit().putInt("enemy",enemyIndex).putInt("character",characterIndex).putInt("hp",hp).putInt("vitality",vitality).putInt("power",power).putInt("speed",speed).putInt("defense",defense).putInt("points",upgradePoints).apply();}
     private void load(){enemyIndex=clampInt(prefs.getInt("enemy",0),0,ENEMY_NAMES.length-1);characterIndex=clampInt(prefs.getInt("character",0),0,5);vitality=prefs.getInt("vitality",0);power=prefs.getInt("power",0);speed=prefs.getInt("speed",0);defense=prefs.getInt("defense",0);upgradePoints=prefs.getInt("points",0);maxHp=40+CHARACTERS[characterIndex].hp+vitality*6;hp=clampInt(prefs.getInt("hp",maxHp),1,maxHp);if(upgradePoints>0)state=UPGRADE;else startWorld();}
 
-    private void drawHero(Canvas c,float x,float y,CharacterData ch,int idx,float scale){c.save();c.translate(x,y);c.scale(scale,scale);p.setColor(ch.color);if(idx==3){c.drawOval(rect(-25,-15,25,15),p);p.setColor(0xffc89a72);c.drawCircle(22,-12,14,p);}else{c.drawRoundRect(rect(-22,-38,22,25),8,8,p);p.setColor(0xffc58d73);c.drawCircle(0,-56,22,p);p.setColor(idx==4?0xffdce7ed:idx==5?0xffa9385c:0xff211827);c.drawRect(-24,-80,24,-58,p);}c.restore();}
-    private void button(Canvas c,RectF r,String label,int color){p.setColor(color);c.drawRoundRect(r,9,9,p);strokeRect(c,r,Color.argb(180,255,255,255),2);String[] lines=label.split("\\n");for(int i=0;i<lines.length;i++)textCentered(c,lines[i],r.centerX(),r.centerY()+5+(i-(lines.length-1)/2f)*24,13,color==Color.rgb(247,197,59)?Color.rgb(8,5,10):Color.WHITE);}
+    private void drawHero(Canvas c,float x,float y,CharacterData ch,int idx,float scale){c.save();c.translate(x,y);c.scale(scale,scale);p.setColor(0x55000000);c.drawOval(rect(-30,18,30,34),p);p.setColor(ch.color);if(idx==3){c.drawOval(rect(-28,-17,27,17),p);p.setColor(0xffc89a72);c.drawCircle(22,-14,14,p);p.setColor(0xff201721);c.drawCircle(25,-18,5,p);c.drawCircle(-22,-13,6,p);}else{c.drawRoundRect(rect(-24,-38,24,25),9,9,p);p.setColor(darken(ch.color));c.drawRect(-24,8,24,25,p);p.setColor(0xffc58d73);c.drawCircle(0,-57,23,p);p.setColor(0xff251927);c.drawCircle(-8,-58,2.5f,p);c.drawCircle(8,-58,2.5f,p);p.setColor(idx==4?0xffdce7ed:idx==5?0xffa9385c:idx==2?0xff2d2022:0xff211827);Path hair=new Path();hair.moveTo(-25,-62);hair.lineTo(-18,-84);hair.lineTo(-4,-72);hair.lineTo(6,-88);hair.lineTo(15,-72);hair.lineTo(25,-82);hair.lineTo(25,-60);hair.close();c.drawPath(hair,p);p.setColor(0xfff7c53b);c.drawRect(-21,-32,21,-27,p);}c.restore();}
+    private void button(Canvas c,RectF r,String label,int color){p.setColor(0x77000000);c.drawRoundRect(new RectF(r.left+5,r.top+7,r.right+5,r.bottom+7),10,10,p);p.setShader(new LinearGradient(r.left,r.top,r.left,r.bottom,lighten(color),darken(color),Shader.TileMode.CLAMP));c.drawRoundRect(r,10,10,p);p.setShader(null);strokeRect(c,r,Color.argb(190,255,255,255),2);String[] lines=label.split("\\n");for(int i=0;i<lines.length;i++)textCentered(c,lines[i],r.centerX(),r.centerY()+5+(i-(lines.length-1)/2f)*24,13,color==Color.rgb(247,197,59)?Color.rgb(8,5,10):Color.WHITE);}
+    private void gradient(Canvas c,float l,float t,float r,float b,int from,int to,boolean vertical){p.setShader(new LinearGradient(l,t,vertical?l:r,vertical?b:t,from,to,Shader.TileMode.CLAMP));c.drawRect(l,t,r,b,p);p.setShader(null);}
+    private int darken(int color){return Color.rgb((int)(Color.red(color)*.62f),(int)(Color.green(color)*.62f),(int)(Color.blue(color)*.62f));}
+    private int lighten(int color){return Color.rgb(Math.min(255,Color.red(color)+36),Math.min(255,Color.green(color)+36),Math.min(255,Color.blue(color)+36));}
     private void fill(Canvas c,int color){c.drawColor(color);}private RectF rect(float a,float b,float d,float e){return new RectF(a,b,d,e);}private boolean hit(float x,float y,float a,float b,float d,float e){return x>=a&&x<=d&&y>=b&&y<=e;}
     private void strokeRect(Canvas c,RectF r,int color,float width){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(width);p.setColor(color);c.drawRect(r,p);p.setStyle(Paint.Style.FILL);}
     private void text(Canvas c,String s,float x,float y,float size,int color){p.setTextSize(size);p.setColor(color);p.setTextAlign(Paint.Align.LEFT);c.drawText(s,x,y,p);}private void textRight(Canvas c,String s,float x,float y,float size,int color){p.setTextSize(size);p.setColor(color);p.setTextAlign(Paint.Align.RIGHT);c.drawText(s,x,y,p);p.setTextAlign(Paint.Align.LEFT);}private void textCentered(Canvas c,String s,float x,float y,float size,int color){p.setTextSize(size);p.setColor(color);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);p.setTextAlign(Paint.Align.LEFT);}

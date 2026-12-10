@@ -1,3 +1,5 @@
+import { PART4_ATTACKS } from "./attacks-part4.js";
+
 const PATTERNS = ["rain", "cross", "aim", "burst", "sweep"];
 
 function five(...moves) {
@@ -222,4 +224,5 @@ export const ENEMY_ATTACKS = {
     ["Мгновение The World", "Три удара вылетают из остановленного времени."],
     ["Дорожный каток", "Дио обрушивает тяжёлую преграду через арену."]
   ),
+  ...PART4_ATTACKS,
 };

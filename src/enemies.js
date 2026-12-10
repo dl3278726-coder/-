@@ -1,6 +1,8 @@
-// Key antagonists and temporary opponents from Stardust Crusaders.
+import { PART4_ENEMIES } from "./enemies-part4.js";
+
+// Key antagonists and temporary opponents from Parts 3 and 4.
 // The roster is original text; no official character art or music is used.
-export const ENEMIES = [
+const PART3_ENEMIES = [
   { id: "avdol", name: "Мохаммед Абдул", stand: "Magician's Red", hp: 24, color: "#d8734f", accent: "#f2b36b", location: "ТОКИО · ПЕРВАЯ ВСТРЕЧА", role: "ВРЕМЕННЫЙ ПРОТИВНИК", style: "human", patterns: ["sweep", "burst"], attackName: "КРЕСТ ИЗ ПЛАМЕНИ", intro: "Абдул проверяет новую силу Джотаро. Это бой на спор, но его огонь настоящий." },
   { id: "kakyoin", name: "Нориаки Какёин", stand: "Hierophant Green", hp: 26, color: "#51a879", accent: "#a7e1a4", location: "ТОКИО · БОЛЬНИЧНАЯ ПАЛАТА", role: "ПОД КОНТРОЛЕМ ДИО", style: "human", patterns: ["cross", "burst"], attackName: "ИЗУМРУДНАЯ СЕТЬ", intro: "Плотский имплант Дио управляет Какёином. Нужно пробиться сквозь его защиту и освободить его." },
   { id: "polnareff", name: "Жан-Пьер Польнарефф", stand: "Silver Chariot", hp: 25, color: "#a6aab8", accent: "#e2d7c0", location: "ГОРОД · ВСТРЕЧА С РЫЦАРЕМ", role: "ВРЕМЕННЫЙ ПРОТИВНИК", style: "human", patterns: ["sweep", "cross"], attackName: "БЛЕСК РАПИРЫ", intro: "Польнарефф ищет убийцу сестры и сначала принимает Джотаро за врага. Его рапира молниеносна." },
@@ -31,4 +33,9 @@ export const ENEMIES = [
   { id: "telence-darby", name: "Теренс Д'Арби", stand: "Atum", hp: 27, color: "#7394ac", accent: "#b5d9e2", location: "КАИР · ОСОБНЯК ДИО", role: "СТАНД-ПОЛЬЗОВАТЕЛЬ", style: "human", patterns: ["cross", "aim"], attackName: "ДУША НА КОНУ", intro: "Теренс Д'Арби читает душу соперника. Каждый ход — партия, в которой нельзя дрогнуть." },
   { id: "vanilla-ice", name: "Ванилла Айс", stand: "Cream", hp: 31, color: "#5e4e87", accent: "#b8a8f1", location: "КАИР · ОСОБНЯК ДИО", role: "СЛУГА ДИО", style: "void", patterns: ["burst", "aim"], attackName: "ПУСТОТА CREAM", intro: "Ванилла Айс исчезает в пустоте Cream. Ошибка в движении может стоить всего боя." },
   { id: "dio", name: "ДИО БРАНДО", stand: "The World", hp: 36, color: "#c5a052", accent: "#f2d989", location: "КАИР · ФИНАЛЬНАЯ НОЧЬ", role: "ФИНАЛЬНЫЙ ПРОТИВНИК", style: "dio", patterns: ["rain", "cross", "aim"], attackName: "ЗА ВАРУДО", intro: "Пыль оседает на камнях. Дио преграждает путь — за спиной Джотаро его друзья." },
+];
+
+export const ENEMIES = [
+  ...PART3_ENEMIES.map((enemy) => ({ ...enemy, part: 3 })),
+  ...PART4_ENEMIES,
 ];

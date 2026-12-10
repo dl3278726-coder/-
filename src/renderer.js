@@ -200,9 +200,9 @@ function mixHex(a, b, t) {
   return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 }
 
-function drawBackdrop(r, time) {
-  const top = "#171124";
-  const bottom = "#0d0c15";
+function drawBackdrop(r, time, part = 3) {
+  const top = part === 4 ? "#142032" : "#171124";
+  const bottom = part === 4 ? "#0c111a" : "#0d0c15";
   for (let y = 0; y < HEIGHT; y += 27) {
     r.rect(0, y, WIDTH, 28, mixHex(top, bottom, y / HEIGHT));
   }
@@ -222,6 +222,56 @@ function drawBackdrop(r, time) {
     const twinkle = 0.18 + ((Math.sin(time * (0.7 + (i % 4) * 0.13) + i * 3) + 1) * 0.18);
     const size = i % 11 === 0 ? 2.2 : (i % 3 === 0 ? 1.4 : 1);
     r.ellipse(x, y, size, size, i % 8 === 0 ? "#f4cf87" : "#d8cae9", twinkle, 8);
+  }
+
+  if (part === 4) {
+    // Morioh's quiet low-rise streets, telephone lines, and storefront lights.
+    r.polygon([[0, 371], [0, 337], [125, 314], [224, 339], [337, 306], [467, 343], [602, 309], [756, 340], [898, 310], [960, 327], [960, 398]], "#172333", 0.95);
+    const widths = [69, 82, 64, 91, 73, 86, 66, 94, 74, 83, 68, 92, 76, 88];
+    const facades = ["#202c3a", "#253143", "#1d2a39", "#293344"];
+    let bx = -4;
+    for (let i = 0; i < widths.length; i += 1) {
+      const width = widths[i];
+      const height = 42 + ((i * 29 + 31) % 67);
+      const topY = 383 - height;
+      r.rect(bx, topY, width, height, facades[i % facades.length]);
+      r.rect(bx + 3, topY - 3, width - 6, 3, "#354052", 0.9);
+      if (i % 4 === 1) r.polygon([[bx + 9, topY], [bx + width / 2, topY - 12], [bx + width - 9, topY]], "#323d4d");
+      const cols = Math.floor(width / 18);
+      const rows = Math.floor(height / 17);
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          if ((i * 5 + row * 3 + col * 7) % 4 === 0) {
+            r.rect(bx + 8 + col * 17, topY + 10 + row * 17, 4, 6, row === rows - 1 ? "#ddbd79" : "#b9c9d3", 0.28);
+          }
+        }
+      }
+      if (i % 3 === 0) {
+        r.rect(bx + 7, topY + height - 21, width - 14, 17, "#334052");
+        r.rect(bx + 11, topY + height - 18, Math.max(8, width - 22), 8, "#e5bd72", 0.22);
+      }
+      bx += width - 2;
+    }
+    for (const poleX of [86, 468, 849]) {
+      r.rect(poleX, 249, 3, 145, "#263344");
+      r.rect(poleX - 18, 269, 39, 2, "#354458");
+      r.rect(poleX - 12, 264, 2, 11, "#425267");
+      r.rect(poleX + 9, 264, 2, 11, "#425267");
+    }
+    r.polygon([[0, 281], [235, 290], [485, 276], [730, 289], [960, 278]], "#5a6572", 0.42);
+    r.polygon([[0, 295], [248, 304], [498, 290], [744, 303], [960, 292]], "#101722", 0.5);
+    r.rect(0, 394, WIDTH, 146, "#30333a");
+    r.rect(0, 394, WIDTH, 4, "#8b9290", 0.66);
+    r.rect(0, 405, WIDTH, 2, "#5b6065", 0.72);
+    r.rect(0, 423, WIDTH, 117, "#202630");
+    r.rect(0, 423, WIDTH, 2, "#414955", 0.8);
+    for (let x = 36; x < WIDTH; x += 120) {
+      r.rect(x, 409, 2, 12, "#72777b", 0.62);
+      r.rect(x + 2, 414, 24, 2, "#e0c67e", 0.19);
+    }
+    for (let x = 32; x < WIDTH; x += 154) r.rect(x, 479, 58, 2, "#d1c6a5", 0.38);
+    r.rect(0, 530, WIDTH, 10, "#171c25", 0.72);
+    return;
   }
 
   // Far Cairo skyline, built from chunky silhouettes.
@@ -348,6 +398,70 @@ function drawStand(r, x, y, s, alpha = 0.42) {
   p(10, 4, 1, 1, "#f0d789", alpha * 0.9);
 }
 
+function drawJosuke(r, x, y, s, alpha = 1) {
+  const p = (cx, cy, w, h, color, opacity = alpha) => r.rect(x + cx * s, y + cy * s, w * s, h * s, color, opacity);
+  const outline = "#171522";
+  const coat = "#315173";
+  const coatLight = "#557da1";
+  const pants = "#28334a";
+  const skin = "#c9907c";
+  const hair = "#20171d";
+
+  r.ellipse(x + 8 * s, y + 20.5 * s, 7 * s, 1.5 * s, "#08070d", 0.5 * alpha, 16);
+  p(3, 9, 10, 7, outline);
+  p(4, 9, 8, 6, coat);
+  p(2, 10, 2, 5, outline);
+  p(12, 10, 2, 5, outline);
+  p(3, 15, 5, 5, outline);
+  p(9, 15, 4, 5, outline);
+  p(4, 16, 3, 4, pants);
+  p(10, 16, 2, 4, pants);
+  p(3, 20, 5, 1, outline);
+  p(9, 20, 4, 1, outline);
+  p(3, 8, 10, 2, coatLight);
+  p(4, 11, 2, 4, coatLight);
+  p(9, 11, 2, 3, "#3b6488");
+  p(7, 10, 2, 5, "#271d2a");
+  p(7, 10, 2, 1, "#d84c58");
+  p(7, 12, 2, 1, "#d84c58");
+  p(10, 10, 2, 2, "#e8c97d");
+  p(5, 4, 6, 5, outline);
+  p(6, 4, 5, 4, skin);
+  p(5, 3, 7, 2, hair);
+  p(4, 3, 2, 3, hair);
+  p(5, 2, 7, 2, hair);
+  p(7, 1, 6, 2, hair);
+  p(11, 3, 3, 1, outline);
+  p(5, 8, 2, 1, "#d8b08b");
+  p(10, 6, 1, 1, "#201a25");
+  p(5, 9, 3, 1, outline);
+  p(9, 9, 3, 1, outline);
+}
+
+function drawCrazyDiamond(r, x, y, s, alpha = 0.42) {
+  const p = (cx, cy, w, h, color, opacity = alpha) => r.rect(x + cx * s, y + cy * s, w * s, h * s, color, opacity);
+  r.ellipse(x + 8 * s, y + 20.7 * s, 6.8 * s, 1.5 * s, "#07060d", 0.34, 16);
+  p(4, 7, 8, 8, "#694574");
+  p(3, 8, 2, 5, "#875b8e");
+  p(11, 8, 2, 5, "#875b8e");
+  p(5, 3, 6, 4, "#80527e");
+  p(4, 2, 8, 2, "#a96e9f");
+  p(3, 3, 2, 3, "#9a6595");
+  p(11, 3, 2, 3, "#9a6595");
+  p(2, 7, 2, 5, "#815377");
+  p(12, 7, 2, 5, "#815377");
+  p(4, 15, 4, 5, "#4f3e68");
+  p(9, 15, 4, 5, "#4f3e68");
+  p(3, 20, 5, 1, "#352a4b");
+  p(8, 20, 5, 1, "#352a4b");
+  p(5, 8, 1, 4, "#9fd5d0", alpha * 0.7);
+  p(10, 8, 1, 3, "#9fd5d0", alpha * 0.7);
+  p(7, 10, 2, 3, "#342641", alpha * 0.8);
+  p(7, 4, 1, 1, "#f0d789", alpha * 0.9);
+  p(10, 4, 1, 1, "#f0d789", alpha * 0.9);
+  p(7, 1, 4, 2, "#e4c27d");
+}
+
 function drawDio(r, x, y, s, alpha = 1) {
   const p = (cx, cy, w, h, color, opacity = alpha) => r.rect(x + cx * s, y + cy * s, w * s, h * s, color, opacity);
   r.ellipse(x + 8.5 * s, y + 21 * s, 8 * s, 1.7 * s, "#08070d", 0.52 * alpha, 16);
@@ -448,6 +562,33 @@ function drawEnemy(r, x, y, s, enemy) {
     return;
   }
 
+  if (enemy.style === "rat") {
+    r.ellipse(x + 9 * s, y + 20 * s, 8 * s, 1.5 * s, "#08070d", 0.48, 16);
+    r.ellipse(x + 8 * s, y + 12 * s, 6 * s, 4.5 * s, main, 0.98, 14);
+    r.ellipse(x + 13 * s, y + 10 * s, 4 * s, 3 * s, main, 1, 12);
+    r.ellipse(x + 12 * s, y + 7 * s, 2 * s, 2 * s, accent, 1, 10);
+    r.ellipse(x + 16 * s, y + 10 * s, 1 * s, 1 * s, "#f3d37d", 1, 8);
+    r.polygon([[x + 16 * s, y + 11 * s], [x + 20 * s, y + 12 * s], [x + 16 * s, y + 13 * s]], "#d59b8a");
+    r.polygon([[x + 4 * s, y + 13 * s], [x - 1 * s, y + 10 * s], [x + 2 * s, y + 16 * s]], accent, 0.88);
+    r.polygon([[x + 8 * s, y + 15 * s], [x + 6 * s, y + 20 * s], [x + 9 * s, y + 20 * s]], main);
+    r.polygon([[x + 13 * s, y + 15 * s], [x + 12 * s, y + 20 * s], [x + 15 * s, y + 20 * s]], main);
+    return;
+  }
+
+  if (enemy.style === "cat") {
+    r.ellipse(x + 9 * s, y + 20 * s, 8 * s, 1.5 * s, "#08070d", 0.48, 16);
+    r.ellipse(x + 8 * s, y + 13 * s, 6 * s, 5 * s, main, 0.98, 16);
+    r.ellipse(x + 14 * s, y + 9 * s, 4.5 * s, 4 * s, main, 1, 14);
+    r.polygon([[x + 11 * s, y + 8 * s], [x + 12 * s, y + 2 * s], [x + 15 * s, y + 8 * s]], accent);
+    r.polygon([[x + 15 * s, y + 8 * s], [x + 19 * s, y + 3 * s], [x + 18 * s, y + 10 * s]], accent);
+    r.ellipse(x + 13 * s, y + 9 * s, 0.8 * s, 1 * s, "#e9d477", 1, 8);
+    r.ellipse(x + 17 * s, y + 9 * s, 0.8 * s, 1 * s, "#e9d477", 1, 8);
+    r.polygon([[x + 4 * s, y + 14 * s], [x - 3 * s, y + 11 * s], [x - 2 * s, y + 8 * s], [x + 1 * s, y + 12 * s]], main);
+    r.polygon([[x + 8 * s, y + 15 * s], [x + 7 * s, y + 20 * s], [x + 10 * s, y + 20 * s]], accent);
+    r.polygon([[x + 14 * s, y + 14 * s], [x + 15 * s, y + 20 * s], [x + 18 * s, y + 20 * s]], accent);
+    return;
+  }
+
   const silhouetteAlpha = enemy.style === "ghost" || enemy.style === "void" ? 0.83 : 1;
   const p = (cx, cy, w, h, color, opacity = silhouetteAlpha) => r.rect(x + cx * s, y + cy * s, w * s, h * s, color, opacity);
   r.ellipse(x + 8.5 * s, y + 20.7 * s, 7.5 * s, 1.5 * s, "#08070d", 0.48, 16);
@@ -528,11 +669,12 @@ function drawKnife(r, bullet) {
   ], "#fff4d1", 0.9);
 }
 
-function drawPlayerStar(r, x, y, alpha) {
-  r.ellipse(x, y, 25, 25, "#e8bd67", 0.07 * alpha, 20);
-  r.ellipse(x, y, 15, 15, "#bd8ff5", 0.12 * alpha, 20);
-  r.polygon(starPoints(x, y, 11.5, 5.1, 5), "#251a3b", alpha);
-  r.polygon(starPoints(x, y, 8.5, 3.8, 5), "#f4cc72", alpha);
+function drawPlayerStar(r, x, y, alpha, part = 3) {
+  const part4 = part === 4;
+  r.ellipse(x, y, 25, 25, part4 ? "#91d9d3" : "#e8bd67", 0.07 * alpha, 20);
+  r.ellipse(x, y, 15, 15, part4 ? "#cf83c4" : "#bd8ff5", 0.12 * alpha, 20);
+  r.polygon(starPoints(x, y, 11.5, 5.1, 5), part4 ? "#263548" : "#251a3b", alpha);
+  r.polygon(starPoints(x, y, 8.5, 3.8, 5), part4 ? "#9cdad0" : "#f4cc72", alpha);
   r.ellipse(x, y, 2.4, 2.4, "#fff2bb", alpha, 12);
 }
 
@@ -559,18 +701,24 @@ function drawTimingMeter(r, position) {
 
 export function drawScene(renderer, state, time, enemy) {
   const r = renderer;
+  const part = enemy?.part || 3;
   r.begin();
-  drawBackdrop(r, time);
+  drawBackdrop(r, time, part);
 
-  // Character glows and silhouettes on the Cairo rooftop.
+  // Character glows and silhouettes change with the selected JoJo part.
   const bob = Math.sin(time * 2.1) * 2;
   r.polygon([[668, 393], [733, 219 + bob], [806, 393]], enemy?.color || "#a4775c", 0.045);
   r.polygon([[686, 393], [733, 257 + bob], [780, 393]], enemy?.accent || "#d7b16e", 0.05);
-  drawStand(r, 273, 310 + bob * 0.4, 4.75, 0.35);
-  drawJotaro(r, 178, 309 - bob * 0.25, 5.1, 1);
+  if (part === 4) {
+    drawCrazyDiamond(r, 273, 310 + bob * 0.4, 4.75, 0.35);
+    drawJosuke(r, 178, 309 - bob * 0.25, 5.1, 1);
+  } else {
+    drawStand(r, 273, 310 + bob * 0.4, 4.75, 0.35);
+    drawJotaro(r, 178, 309 - bob * 0.25, 5.1, 1);
+  }
   drawEnemy(r, 699, 305 + bob * 0.18, 5.05, enemy);
 
-  // Gold dust drifting across the rooftop.
+  // Small ambient lights drift across the selected chapter's streets.
   for (let i = 0; i < 8; i += 1) {
     const x = (i * 137 + time * (9 + i * 1.2)) % WIDTH;
     const y = 355 + ((i * 37) % 42) + Math.sin(time + i) * 3;
@@ -596,7 +744,7 @@ export function drawScene(renderer, state, time, enemy) {
       const invulnerableAlpha = state.player.invulnerability > 0
         ? (Math.sin(time * 36) > 0 ? 0.25 : 1)
         : 1;
-      drawPlayerStar(r, state.player.x, state.player.y, invulnerableAlpha);
+      drawPlayerStar(r, state.player.x, state.player.y, invulnerableAlpha, part);
     }
     // Corners of the combat frame.
     r.rect(arena.x, arena.y, 26, 2, "#e9ca83", 0.8);

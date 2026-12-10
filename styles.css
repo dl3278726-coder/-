@@ -345,6 +345,10 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
 .roster-close:hover { border-color: var(--gold); color: var(--gold-bright); }
 .roster-summary { display: flex; justify-content: space-between; gap: 10px; padding: 11px 25px; color: #8e8697; font: 8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .1em; }
 .roster-summary span:first-child { color: #c6b4f2; }
+.roster-part-tabs { display: flex; gap: 7px; padding: 0 25px 12px; }
+.roster-part-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 10px; border: 1px solid #383342; border-radius: 4px; color: #aaa2b2; background: #171520; font: 700 8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; cursor: pointer; transition: .15s ease; }
+.roster-part-tab:hover, .roster-part-tab.is-active { border-color: rgba(239, 200, 109, .55); color: var(--gold-bright); background: rgba(239, 200, 109, .08); }
+.roster-part-tab small { display: grid; min-width: 17px; height: 17px; place-items: center; border-radius: 3px; color: #c6b4f2; background: #292333; font-size: 7px; }
 .roster-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow-y: auto; padding: 0 25px 18px; scrollbar-color: #524862 #16141e; scrollbar-width: thin; }
 .enemy-card {
   position: relative; display: grid; grid-template-columns: 31px minmax(0, 1fr); align-items: center; gap: 9px; min-height: 65px; padding: 8px 10px;
@@ -357,7 +361,7 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
 .enemy-card-copy { display: grid; min-width: 0; gap: 4px; }
 .enemy-card-name { overflow: hidden; color: #ece7ef; font: 650 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap; }
 .enemy-card-stand { overflow: hidden; color: #a89db4; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-.enemy-card-meta { display: flex; justify-content: space-between; gap: 5px; color: #777181; font: 7px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; }
+.enemy-card-meta { display: block; overflow: hidden; color: #777181; font: 7px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap; }
 .enemy-card-badge { position: absolute; top: 5px; right: 6px; color: #7fb492; font: 6px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; }
 .enemy-card.is-current .enemy-card-badge { color: var(--gold-bright); }
 .enemy-card.is-defeated .enemy-card-badge { color: #8bc39c; }
@@ -386,6 +390,9 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
   .roster-kicker { font-size: 6px; letter-spacing: .1em; }
   .roster-close { flex-basis: 29px; width: 29px; height: 29px; }
   .roster-summary { flex-direction: column; gap: 5px; padding: 9px 13px; font-size: 7px; }
+  .roster-part-tabs { gap: 5px; padding: 0 13px 9px; }
+  .roster-part-tab { flex: 1; justify-content: center; gap: 5px; min-height: 27px; padding: 0 5px; font-size: 6px; letter-spacing: .04em; }
+  .roster-part-tab small { min-width: 15px; height: 15px; font-size: 6px; }
   .roster-grid { gap: 5px; padding: 0 10px 12px; }
   .enemy-card { grid-template-columns: 23px minmax(0, 1fr); gap: 5px; min-height: 60px; padding: 6px; }
   .enemy-card-mark { width: 22px; height: 22px; font-size: 9px; }

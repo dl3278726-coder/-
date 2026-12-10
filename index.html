@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0910">
-  <meta name="description" content="Фанатская пиксельная RPG о Джотаро и 30 врагах из третьей части JoJo.">
-  <title>Звёздный долг — Stardust Crusaders</title>
+  <meta name="description" content="Фанатская пиксельная RPG по JoJo: Джотаро и Джоске против противников Stardust Crusaders и Diamond is Unbreakable.">
+  <title>Звёздный долг — JoJo Parts 3 &amp; 4</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -15,8 +15,8 @@
       <a class="brand" href="#top" aria-label="Звёздный долг — начало">
         <span class="brand-mark" aria-hidden="true"><span>✦</span></span>
         <span class="brand-copy">
-          <strong>STAR PLATINUM</strong>
-          <small>FAN-MADE RPG · STARDUST CRUSADERS</small>
+          <strong>JOJO · STAND RPG</strong>
+          <small>FAN-MADE · PARTS 3 &amp; 4</small>
         </span>
       </a>
       <div class="header-right">
@@ -32,26 +32,26 @@
 
     <section class="intro-row" id="top">
       <div>
-        <p class="eyebrow"><span class="eyebrow-line"></span> STARDUST CRUSADERS · ПОЛНЫЙ РЕЕСТР ПРОТИВНИКОВ</p>
-        <h1>ОДНА СЕКУНДА<br><em>ДО РАССВЕТА.</em></h1>
+        <p class="eyebrow"><span class="eyebrow-line"></span> JOJO'S BIZARRE ADVENTURE · ЧАСТИ 3 И 4</p>
+        <h1>ДВЕ ЧАСТИ.<br><em>ОДНА СУДЬБА.</em></h1>
       </div>
-      <p class="intro-note">Путь в Египет. 30 врагов и Stand-пользователей.<br><span>Выбирай противника и меняй ход истории.</span></p>
+      <p class="intro-note">От пути в Египет до улиц Морио: 49 противников из частей 3 и 4.<br><span>Выбирай бой и меняй ход истории.</span></p>
     </section>
 
-    <section class="game-card" aria-label="Игра: Джотаро против врагов третьей части JoJo">
+    <section class="game-card" aria-label="Игра по третьей и четвёртой частям JoJo">
       <div class="game-bar">
         <div class="location"><span class="location-symbol">⌖</span><span id="locationText">КАИР · ФИНАЛЬНАЯ НОЧЬ</span></div>
         <div class="game-bar-actions">
           <button class="roster-button" id="openRoster" type="button" aria-haspopup="dialog" aria-controls="rosterOverlay">
-            <span>КАТАЛОГ ВРАГОВ</span><b id="rosterCount">30 / 30</b>
+            <span>КАТАЛОГ ВРАГОВ</span><b id="rosterCount">P3 · 30/30</b>
           </button>
           <div class="phase-pill" id="phaseBadge"><span class="phase-dot"></span> ТВОЙ ХОД</div>
         </div>
       </div>
 
       <div class="scene-wrap">
-        <canvas id="gameCanvas" width="960" height="540" aria-label="Пиксельная арена. Выбери врага из Stardust Crusaders и уклоняйся от атак."></canvas>
-        <div class="scene-label scene-label-left"><span class="scene-crosshair">✣</span><span>STARDUST<br><b>ENCOUNTER <span id="sceneEncounterNum">30</span></b></span></div>
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Пиксельная арена по JoJo. Выбери противника из третьей или четвёртой части и уклоняйся от атак."></canvas>
+        <div class="scene-label scene-label-left"><span class="scene-crosshair">✣</span><span>JOJO · PART <span id="scenePartNum">3</span><br><b>ENCOUNTER <span id="sceneEncounterNum">30</span></b></span></div>
         <div class="scene-label scene-label-right"><span class="scene-index" id="sceneEnemyIndex">30</span><span><span id="sceneEnemyStand">THE WORLD</span><br><b id="sceneEnemyName">DIO BRANDO · FINAL BATTLE</b></span></div>
         <div class="scene-result" id="sceneResult" hidden aria-live="polite">
           <span id="sceneResultEyebrow">СХВАТКА ЗАВЕРШЕНА</span>
@@ -64,7 +64,7 @@
         <div class="fighter-status player-status">
           <div class="fighter-heading">
             <div class="fighter-mark jotaro-mark" aria-hidden="true">✦</div>
-            <div class="fighter-name"><small>СТОЙКА · LV 01</small><strong>ДЖОТАРО КУДЖО</strong></div>
+            <div class="fighter-name"><small id="playerStand">STAR PLATINUM · LV 01</small><strong id="playerName">ДЖОТАРО КУДЖО</strong></div>
             <span class="fighter-tag">味方</span>
           </div>
           <div class="meter-line"><span>HP</span><div class="meter"><i id="playerMeter"></i></div><b id="playerHpText">24 / 24</b></div>
@@ -78,7 +78,7 @@
             <span class="fighter-tag enemy-tag">敵</span>
           </div>
           <div class="meter-line"><span>HP</span><div class="meter enemy-meter"><i id="enemyMeter"></i></div><b id="enemyHpText">36 / 36</b></div>
-          <div class="enemy-caption"><span class="enemy-live-dot"></span><span id="enemyCaption">«THE WORLD» · «ЗА ВАРУДО»</span></div>
+          <div class="enemy-caption"><span class="enemy-live-dot"></span><span id="enemyCaption">«THE WORLD» · 5 РАЗНЫХ АТАК</span></div>
         </div>
       </div>
 
@@ -94,7 +94,7 @@
       <div class="command-area">
         <div class="command-aside">
           <span class="command-overline" id="commandOverline">ХОД 01 <i>·</i> ВЫБЕРИ ДЕЙСТВИЕ</span>
-          <strong id="commandTitle">Твой ход, Джотаро.</strong>
+          <strong id="commandTitle">Выбери свой следующий ход.</strong>
           <span class="command-hint" id="commandHint">Клавиши WASD или стрелки · Z / Enter — выбрать</span>
         </div>
 
@@ -148,15 +148,20 @@
     <section class="roster-dialog" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
       <header class="roster-header">
         <div>
-          <span class="roster-kicker">STARDUST CRUSADERS · DATABASE</span>
-          <h2 id="rosterTitle">РЕЕСТР ВРАГОВ</h2>
-          <p>30 ключевых противников и временных соперников со всего пути в Египет.</p>
+          <span class="roster-kicker">DIAMOND IS UNBREAKABLE · STARDUST CRUSADERS</span>
+          <h2 id="rosterTitle">РЕЕСТР ПРОТИВНИКОВ</h2>
+          <p>Stand-пользователи и временные соперники из частей 3 и 4.</p>
         </div>
         <button class="roster-close" id="closeRoster" type="button" aria-label="Закрыть каталог">×</button>
       </header>
-      <div class="roster-summary"><span id="rosterProgress">ПОБЕЖДЕНО 0 / 30</span><span>НАЖМИ НА КАРТОЧКУ, ЧТОБЫ НАЧАТЬ БОЙ</span></div>
+      <div class="roster-summary"><span id="rosterProgress">ПОБЕЖДЕНО 0 / 49</span><span>НАЖМИ НА КАРТОЧКУ, ЧТОБЫ НАЧАТЬ БОЙ</span></div>
+      <div class="roster-part-tabs" id="rosterPartTabs" role="group" aria-label="Фильтр по части JoJo">
+        <button class="roster-part-tab is-active" type="button" data-roster-part="3" aria-pressed="true">ЧАСТЬ 3 <small data-part-count="3">30</small></button>
+        <button class="roster-part-tab" type="button" data-roster-part="4" aria-pressed="false">ЧАСТЬ 4 <small data-part-count="4">19</small></button>
+        <button class="roster-part-tab" type="button" data-roster-part="all" aria-pressed="false">ВСЕ <small id="allPartCount">49</small></button>
+      </div>
       <div class="roster-grid" id="enemyGrid"></div>
-      <footer class="roster-footer"><span>Включены временные противники и владельцы Stand из Stardust Crusaders.</span><kbd>ESC</kbd></footer>
+      <footer class="roster-footer"><span>Включены основные и временные противники; названия атак придуманы для игры.</span><kbd>ESC</kbd></footer>
     </section>
   </div>
 

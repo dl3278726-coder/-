@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0910">
-  <meta name="description" content="Фанатская пиксельная RPG-схватка в Каире: Джотаро против Дио.">
-  <title>Звёздный долг — Каир, 1988</title>
+  <meta name="description" content="Фанатская пиксельная RPG о Джотаро и 30 врагах из третьей части JoJo.">
+  <title>Звёздный долг — Stardust Crusaders</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
         <span class="brand-mark" aria-hidden="true"><span>✦</span></span>
         <span class="brand-copy">
           <strong>STAR PLATINUM</strong>
-          <small>FAN-MADE RPG · CAIRO / 1988</small>
+          <small>FAN-MADE RPG · STARDUST CRUSADERS</small>
         </span>
       </a>
       <div class="header-right">
@@ -32,22 +32,27 @@
 
     <section class="intro-row" id="top">
       <div>
-        <p class="eyebrow"><span class="eyebrow-line"></span> ЗВЁЗДНЫЕ КРЕСТОНОСЦЫ · ФИНАЛЬНАЯ НОЧЬ</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span> STARDUST CRUSADERS · ПОЛНЫЙ РЕЕСТР ПРОТИВНИКОВ</p>
         <h1>ОДНА СЕКУНДА<br><em>ДО РАССВЕТА.</em></h1>
       </div>
-      <p class="intro-note">Каир. Джотаро и Дио — лицом к лицу.<br><span>Твоя решимость важнее силы.</span></p>
+      <p class="intro-note">Путь в Египет. 30 врагов и Stand-пользователей.<br><span>Выбирай противника и меняй ход истории.</span></p>
     </section>
 
-    <section class="game-card" aria-label="Игра: Джотаро против Дио">
+    <section class="game-card" aria-label="Игра: Джотаро против врагов третьей части JoJo">
       <div class="game-bar">
-        <div class="location"><span class="location-symbol">⌖</span><span>КАИР, ЕГИПЕТ <i>/</i> 02:17 AM</span></div>
-        <div class="phase-pill" id="phaseBadge"><span class="phase-dot"></span> ТВОЙ ХОД</div>
+        <div class="location"><span class="location-symbol">⌖</span><span id="locationText">КАИР · ФИНАЛЬНАЯ НОЧЬ</span></div>
+        <div class="game-bar-actions">
+          <button class="roster-button" id="openRoster" type="button" aria-haspopup="dialog" aria-controls="rosterOverlay">
+            <span>КАТАЛОГ ВРАГОВ</span><b id="rosterCount">30 / 30</b>
+          </button>
+          <div class="phase-pill" id="phaseBadge"><span class="phase-dot"></span> ТВОЙ ХОД</div>
+        </div>
       </div>
 
       <div class="scene-wrap">
-        <canvas id="gameCanvas" width="960" height="540" aria-label="Пиксельная арена. Управляй Джотаро и уворачивайся от атак Дио."></canvas>
-        <div class="scene-label scene-label-left"><span class="scene-crosshair">✣</span><span>STARDUST<br><b>ENCOUNTER 01</b></span></div>
-        <div class="scene-label scene-label-right"><span class="scene-index">NO. 03</span><span>THE WORLD<br><b>FINAL BATTLE</b></span></div>
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Пиксельная арена. Выбери врага из Stardust Crusaders и уклоняйся от атак."></canvas>
+        <div class="scene-label scene-label-left"><span class="scene-crosshair">✣</span><span>STARDUST<br><b>ENCOUNTER <span id="sceneEncounterNum">30</span></b></span></div>
+        <div class="scene-label scene-label-right"><span class="scene-index" id="sceneEnemyIndex">30</span><span><span id="sceneEnemyStand">THE WORLD</span><br><b id="sceneEnemyName">DIO BRANDO · FINAL BATTLE</b></span></div>
         <div class="scene-result" id="sceneResult" hidden aria-live="polite">
           <span id="sceneResultEyebrow">СХВАТКА ЗАВЕРШЕНА</span>
           <strong id="sceneResultTitle">РАССВЕТ БЛИЖЕ</strong>
@@ -69,11 +74,11 @@
         <div class="fighter-status enemy-status">
           <div class="fighter-heading">
             <div class="fighter-mark dio-mark" aria-hidden="true">☼</div>
-            <div class="fighter-name"><small>ПРОТИВНИК · БОСС</small><strong>ДИО БРАНДО</strong></div>
+            <div class="fighter-name"><small id="enemyRole">ФИНАЛЬНЫЙ ПРОТИВНИК</small><strong id="enemyName">ДИО БРАНДО</strong></div>
             <span class="fighter-tag enemy-tag">敵</span>
           </div>
           <div class="meter-line"><span>HP</span><div class="meter enemy-meter"><i id="enemyMeter"></i></div><b id="enemyHpText">36 / 36</b></div>
-          <div class="enemy-caption"><span class="enemy-live-dot"></span> «ЗА ВАРУДО» ГОТОВ К ДЕЙСТВИЮ</div>
+          <div class="enemy-caption"><span class="enemy-live-dot"></span><span id="enemyCaption">«THE WORLD» · «ЗА ВАРУДО»</span></div>
         </div>
       </div>
 
@@ -98,13 +103,13 @@
             <span class="command-icon fight-icon">⚔</span><span class="command-text"><b>АТАКА</b><small>Удар по таймингу</small></span><kbd>1</kbd>
           </button>
           <button class="command-button" data-action="act" type="button">
-            <span class="command-icon act-icon">◉</span><span class="command-text"><b>ДЕЙСТВИЕ</b><small>Изучи противника</small></span><kbd>X</kbd>
+            <span class="command-icon act-icon">◉</span><span class="command-text"><b>ДЕЙСТВИЕ</b><small>Изучи противника</small></span><kbd>2</kbd>
           </button>
           <button class="command-button" data-action="item" type="button">
             <span class="command-icon item-icon">✧</span><span class="command-text"><b>ПРЕДМЕТ</b><small>Восстанови силы</small></span><kbd>3</kbd>
           </button>
           <button class="command-button mercy-button" data-action="mercy" type="button">
-            <span class="command-icon mercy-icon">☾</span><span class="command-text"><b>ПОЩАДА</b><small id="mercySub">Нужна решимость 3 / 3</small></span><kbd>V</kbd>
+            <span class="command-icon mercy-icon">☾</span><span class="command-text"><b>ПОЩАДА</b><small id="mercySub">Нужна решимость 3 / 3</small></span><kbd>4</kbd>
           </button>
         </div>
 
@@ -122,7 +127,8 @@
 
         <div class="result-panel" id="resultPanel" hidden>
           <div><b id="resultTitle">СХВАТКА ЗАВЕРШЕНА</b><small id="resultCopy">Ночь ещё не закончилась.</small></div>
-          <button class="primary-button" id="resultRestart" type="button">СЫГРАТЬ ЕЩЁ <span>↻</span></button>
+          <button class="secondary-button" id="nextEnemyButton" type="button" hidden>СЛЕДУЮЩИЙ ВРАГ <span>→</span></button>
+          <button class="primary-button" id="resultRestart" type="button">ПОВТОРИТЬ БОЙ <span>↻</span></button>
         </div>
       </div>
 
@@ -137,6 +143,23 @@
       <span class="stack-note">WEBGL 2 · OPENGL ES 3-STYLE RENDERER</span>
     </footer>
   </main>
+
+  <div class="roster-overlay" id="rosterOverlay" hidden>
+    <section class="roster-dialog" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
+      <header class="roster-header">
+        <div>
+          <span class="roster-kicker">STARDUST CRUSADERS · DATABASE</span>
+          <h2 id="rosterTitle">РЕЕСТР ВРАГОВ</h2>
+          <p>30 ключевых противников и временных соперников со всего пути в Египет.</p>
+        </div>
+        <button class="roster-close" id="closeRoster" type="button" aria-label="Закрыть каталог">×</button>
+      </header>
+      <div class="roster-summary"><span id="rosterProgress">ПОБЕЖДЕНО 0 / 30</span><span>НАЖМИ НА КАРТОЧКУ, ЧТОБЫ НАЧАТЬ БОЙ</span></div>
+      <div class="roster-grid" id="enemyGrid"></div>
+      <footer class="roster-footer"><span>Включены временные противники и владельцы Stand из Stardust Crusaders.</span><kbd>ESC</kbd></footer>
+    </section>
+  </div>
+
   <script type="module" src="./src/game.js"></script>
 </body>
 </html>

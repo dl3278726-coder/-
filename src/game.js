@@ -1,10 +1,11 @@
 import { createRenderer, drawScene } from "./renderer.js";
+import { ENEMIES } from "./enemies.js";
 
 const WIDTH = 960;
 const HEIGHT = 540;
 const ARENA = { left: 280, right: 680, top: 191, bottom: 467 };
 const MAX_HP = 24;
-const MAX_ENEMY_HP = 36;
+const INITIAL_ENEMY_INDEX = Math.max(0, ENEMIES.findIndex((enemy) => enemy.id === "dio"));
 const COMMANDS = ["fight", "act", "item", "mercy"];
 
 const canvas = document.querySelector("#gameCanvas");
@@ -21,6 +22,21 @@ const playerMeter = document.querySelector("#playerMeter");
 const playerHpText = document.querySelector("#playerHpText");
 const enemyMeter = document.querySelector("#enemyMeter");
 const enemyHpText = document.querySelector("#enemyHpText");
+const enemyNameText = document.querySelector("#enemyName");
+const enemyRoleText = document.querySelector("#enemyRole");
+const enemyCaption = document.querySelector("#enemyCaption");
+const locationText = document.querySelector("#locationText");
+const sceneEnemyIndex = document.querySelector("#sceneEnemyIndex");
+const sceneEncounterNum = document.querySelector("#sceneEncounterNum");
+const sceneEnemyStand = document.querySelector("#sceneEnemyStand");
+const sceneEnemyName = document.querySelector("#sceneEnemyName");
+const openRosterButton = document.querySelector("#openRoster");
+const rosterCount = document.querySelector("#rosterCount");
+const rosterOverlay = document.querySelector("#rosterOverlay");
+const closeRosterButton = document.querySelector("#closeRoster");
+const enemyGrid = document.querySelector("#enemyGrid");
+const rosterProgress = document.querySelector("#rosterProgress");
+const nextEnemyButton = document.querySelector("#nextEnemyButton");
 const resolveText = document.querySelector("#resolveText");
 const resolvePips = [...document.querySelectorAll("#resolvePips i")];
 const commandOverline = document.querySelector("#commandOverline");
@@ -40,7 +56,9 @@ const state = {
   phase: "command",
   message: "Пыль оседает на камнях. Дио преграждает путь — за твоей спиной друзья. Что будешь делать?",
   hp: MAX_HP,
-  enemyHp: MAX_ENEMY_HP,
+  enemyIndex: INITIAL_ENEMY_INDEX,
+  enemyHp: ENEMIES[INITIAL_ENEMY_INDEX].hp,
+  defeatedEnemies: new Set(),
   resolve: 0,
   turn: 1,
   round: 0,
@@ -60,6 +78,93 @@ const state = {
   worldTime: 0,
 };
 
+function currentEnemy() {
+  return ENEMIES[state.enemyIndex];
+}
+
+function renderEnemyRoster() {
+  enemyGrid.replaceChildren();
+  ENEMIES.forEach((enemy, index) => {
+    const isCurrent = index === state.enemyIndex;
+    const isDefeated = state.defeatedEnemies.has(enemy.id);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `enemy-card${isCurrent ? " is-current" : ""}${isDefeated ? " is-defeated" : ""}`;
+    button.style.setProperty("--enemy-color", enemy.color);
+    button.setAttribute("aria-label", `Выбрать ${enemy.name}, Stand ${enemy.stand}, ${enemy.hp} HP`);
+
+    const mark = document.createElement("span");
+    mark.className = "enemy-card-mark";
+    mark.textContent = enemy.style === "bird" ? "✧" : enemy.style === "sword" ? "⚔" : enemy.name.slice(0, 1);
+    const copy = document.createElement("span");
+    copy.className = "enemy-card-copy";
+    const name = document.createElement("b");
+    name.className = "enemy-card-name";
+    name.textContent = `${String(index + 1).padStart(2, "0")} · ${enemy.name}`;
+    const stand = document.createElement("span");
+    stand.className = "enemy-card-stand";
+    stand.textContent = enemy.stand;
+    const meta = document.createElement("span");
+    meta.className = "enemy-card-meta";
+    meta.textContent = `${enemy.hp} HP · ${enemy.role}`;
+    copy.append(name, stand, meta);
+    const badge = document.createElement("span");
+    badge.className = "enemy-card-badge";
+    badge.textContent = isDefeated ? "ПОБЕЖДЁН" : isCurrent ? "ВЫБРАН" : "БОЙ";
+    button.append(mark, copy, badge);
+    button.addEventListener("click", () => {
+      startEnemyBattle(index);
+      closeEnemyRoster();
+    });
+    enemyGrid.append(button);
+  });
+}
+
+function openEnemyRoster() {
+  if (["timing", "dodge", "act", "item"].includes(state.phase)) return;
+  renderEnemyRoster();
+  rosterOverlay.hidden = false;
+  closeRosterButton.focus();
+}
+
+function closeEnemyRoster() {
+  rosterOverlay.hidden = true;
+  openRosterButton.focus();
+}
+
+function startEnemyBattle(index) {
+  state.enemyIndex = Math.max(0, Math.min(ENEMIES.length - 1, index));
+  state.phase = "command";
+  state.message = currentEnemy().intro;
+  state.hp = MAX_HP;
+  state.enemyHp = currentEnemy().hp;
+  state.resolve = 0;
+  state.turn = 1;
+  state.round = 0;
+  state.selectedAction = 0;
+  state.selectedChoice = 0;
+  state.choices = [];
+  state.items = { coffee: 1, candy: 2 };
+  state.bullets = [];
+  state.player = { x: 480, y: 415, invulnerability: 0 };
+  state.timingClock = 0;
+  state.timingPosition = 1;
+  state.attack = null;
+  state.guardNext = false;
+  state.guardActive = false;
+  state.slowNext = false;
+  state.result = "";
+  state.worldTime = 0;
+  randomSeed = 19881203 + state.enemyIndex * 131;
+  heldKeys.clear();
+  updateUI();
+  playTone(530, 0.06, "sine");
+}
+
+function nextEnemyBattle() {
+  startEnemyBattle((state.enemyIndex + 1) % ENEMIES.length);
+}
+
 const heldKeys = new Set();
 let randomSeed = 19881203;
 let lastFrame = performance.now();
@@ -70,7 +175,7 @@ let animationFrame = 0;
 
 const actChoices = [
   { id: "observe", glyph: "◉", title: "ПРОСЛЕДИТЬ РИТМ", detail: "Решимость +1 · замедлить волну" },
-  { id: "taunt", glyph: "↗", title: "БРОСИТЬ ВЫЗОВ", detail: "Задеть гордость Дио · +1" },
+  { id: "taunt", glyph: "↗", title: "БРОСИТЬ ВЫЗОВ", detail: "Пошатнуть уверенность · +1" },
   { id: "guard", glyph: "✦", title: "ПРИЗВАТЬ СТАР ПЛАТИНУМ", detail: "Снизить урон в следующем раунде" },
   { id: "back", glyph: "←", title: "ВЕРНУТЬСЯ", detail: "" },
 ];
@@ -91,17 +196,30 @@ function setPhase(phase) {
 }
 
 function updateStatus() {
+  const enemy = currentEnemy();
   playerMeter.style.width = `${Math.max(0, (state.hp / MAX_HP) * 100)}%`;
   playerHpText.textContent = `${state.hp} / ${MAX_HP}`;
-  enemyMeter.style.width = `${Math.max(0, (state.enemyHp / MAX_ENEMY_HP) * 100)}%`;
-  enemyHpText.textContent = `${state.enemyHp} / ${MAX_ENEMY_HP}`;
+  enemyMeter.style.width = `${Math.max(0, (state.enemyHp / enemy.hp) * 100)}%`;
+  enemyHpText.textContent = `${state.enemyHp} / ${enemy.hp}`;
+  enemyNameText.textContent = enemy.name;
+  enemyRoleText.textContent = enemy.role;
+  enemyCaption.textContent = `«${enemy.stand}» · ${enemy.attackName}`;
+  locationText.textContent = enemy.location;
+  sceneEnemyIndex.textContent = String(state.enemyIndex + 1).padStart(2, "0");
+  sceneEncounterNum.textContent = String(state.enemyIndex + 1).padStart(2, "0");
+  sceneEnemyStand.textContent = enemy.stand.toUpperCase();
+  sceneEnemyName.textContent = enemy.name.toUpperCase();
+  rosterCount.textContent = `${String(state.enemyIndex + 1).padStart(2, "0")} / ${ENEMIES.length}`;
+  rosterProgress.textContent = `ПОБЕЖДЕНО ${state.defeatedEnemies.size} / ${ENEMIES.length}`;
+  openRosterButton.disabled = ["timing", "dodge", "act", "item"].includes(state.phase);
+  openRosterButton.setAttribute("aria-label", `Открыть каталог врагов. Выбран ${enemy.name}, ${state.enemyIndex + 1} из ${ENEMIES.length}`);
   resolveText.textContent = `${state.resolve} / 3`;
   document.querySelector("#resolvePips").setAttribute("aria-label", `Решимость: ${state.resolve} из 3`);
   resolvePips.forEach((pip, index) => pip.classList.toggle("is-filled", index < state.resolve));
-  mercySub.textContent = state.resolve >= 3 ? "Решимость достигнута · остановить Дио" : `Нужна решимость ${state.resolve} / 3`;
+  mercySub.textContent = state.resolve >= 3 ? "Решимость достигнута · пощадить" : `Нужна решимость ${state.resolve} / 3`;
   const mercyButton = document.querySelector('[data-action="mercy"]');
   mercyButton.classList.toggle("is-locked", state.resolve < 3);
-  mercyButton.setAttribute("aria-label", state.resolve >= 3 ? "Пощадить Дио" : `Пощада заблокирована. Решимость ${state.resolve} из 3`);
+  mercyButton.setAttribute("aria-label", state.resolve >= 3 ? `Пощадить: ${enemy.name}` : `Пощада заблокирована. Решимость ${state.resolve} из 3`);
 }
 
 function updateUI() {
@@ -110,7 +228,7 @@ function updateUI() {
     act: "ДЕЙСТВИЕ",
     item: "РЮКЗАК",
     timing: "ПОЙМАЙ МОМЕНТ",
-    dodge: "АТАКА ДИО",
+    dodge: "АТАКА ПРОТИВНИКА",
     victory: "СХВАТКА ЗАВЕРШЕНА",
     defeat: "ТЫ ПОВЕРЖЕН",
   };
@@ -127,11 +245,12 @@ function updateUI() {
   dodgePanel.hidden = state.phase !== "dodge";
   resultPanel.hidden = state.phase !== "victory" && state.phase !== "defeat";
   sceneResult.hidden = state.phase !== "victory" && state.phase !== "defeat";
+  nextEnemyButton.hidden = state.phase !== "victory";
 
   if (isCommand) {
-    dialogueLabel.textContent = "ХРОНИКА КАИРА";
+    dialogueLabel.textContent = `ХРОНИКА · ${currentEnemy().stand.toUpperCase()}`;
     commandOverline.innerHTML = `ХОД ${String(state.turn).padStart(2, "0")} <i>·</i> ВЫБЕРИ ДЕЙСТВИЕ`;
-    commandTitle.textContent = "Твой ход, Джотаро.";
+    commandTitle.textContent = `Твой ход против ${currentEnemy().name}.`;
     commandHint.textContent = "Стрелки — выбор · Z / Enter — подтвердить";
     document.querySelectorAll(".command-button").forEach((button, index) => {
       button.classList.toggle("is-selected", index === state.selectedAction);
@@ -148,9 +267,9 @@ function updateUI() {
     commandTitle.textContent = "Поймай золотую отметку.";
     commandHint.textContent = "Нажми Z / Enter или щёлкни по арене";
   } else if (state.phase === "dodge") {
-    dialogueLabel.textContent = "ПРЕДУПРЕЖДЕНИЕ · THE WORLD";
-    commandOverline.innerHTML = `АТАКА ${String(state.round).padStart(2, "0")} <i>·</i> НЕ СТОЙ НА МЕСТЕ`;
-    commandTitle.textContent = "Избегай каждого ножа.";
+    dialogueLabel.textContent = `ПРЕДУПРЕЖДЕНИЕ · ${currentEnemy().stand.toUpperCase()}`;
+    commandOverline.innerHTML = `АТАКА ${String(state.round).padStart(2, "0")} <i>·</i> ${state.attack?.name || currentEnemy().attackName}`;
+    commandTitle.textContent = "Уклоняйся от атаки.";
     commandHint.textContent = "WASD / стрелки · или веди пальцем по арене";
     roundText.textContent = `АТАКА ${String(state.round).padStart(2, "0")}`;
   } else {
@@ -238,7 +357,7 @@ function performAction(action) {
       if (state.resolve >= 3) {
         finishGame("spared");
       } else {
-        startEnemyTurn("Дио лишь усмехается. Он не собирается останавливаться — пока не сломлена его воля.");
+        startEnemyTurn(`${currentEnemy().name} не собирается останавливаться — пока не сломлена его воля.`);
       }
       break;
     default:
@@ -249,7 +368,7 @@ function performAction(action) {
 function chooseOption(id) {
   if (id === "back") {
     state.phase = "command";
-    setMessage("Дио следит за каждым движением. Выбирай свой следующий шаг.");
+    setMessage(`${currentEnemy().name} следит за каждым движением. Выбирай следующий шаг.`);
     updateUI();
     playTone(310, 0.045, "sine");
     return;
@@ -259,10 +378,11 @@ function chooseOption(id) {
     if (id === "observe") {
       state.resolve = Math.min(3, state.resolve + 1);
       state.slowNext = true;
+      const enemy = currentEnemy();
       const notes = [
-        "Джотаро замечает ритм броска. Решимость растёт, а следующая волна будет медленнее.",
-        "Движение Дио больше не кажется случайным. Ещё шаг — и он выдаст слабость.",
-        "Ты читаешь каждое движение Дио. Путь к пощаде открыт — решимость полна.",
+        `Джотаро замечает ритм ${enemy.stand}. Решимость растёт, следующая волна будет медленнее.`,
+        `Движения ${enemy.name} больше не кажутся случайными. Ещё шаг — и откроется слабость.`,
+        `Ты читаешь каждый приём ${enemy.name}. Путь к пощаде открыт — решимость полна.`,
       ];
       startEnemyTurn(notes[state.resolve - 1]);
       return;
@@ -270,8 +390,8 @@ function chooseOption(id) {
     if (id === "taunt") {
       state.resolve = Math.min(3, state.resolve + 1);
       const text = state.resolve >= 3
-        ? "«Твои позы не впечатляют». Улыбка Дио исчезает. Решимость полна — он колеблется."
-        : "Джотаро бросает вызов. Дио отвечает яростным взглядом — решимость +1.";
+        ? `${currentEnemy().name} теряет самообладание. Решимость полна — противник колеблется.`
+        : `Джотаро бросает вызов. ${currentEnemy().name} отвечает яростным взглядом — решимость +1.`;
       startEnemyTurn(text);
       return;
     }
@@ -299,36 +419,40 @@ function chooseOption(id) {
     state.items[item.key] -= 1;
     state.hp = Math.min(MAX_HP, state.hp + item.heal);
     const healed = state.hp - before;
-    startEnemyTurn(`Джотаро использует ${item.name} и восстанавливает ${healed} HP. Дио уже наступает.`);
+    startEnemyTurn(`Джотаро использует ${item.name} и восстанавливает ${healed} HP. ${currentEnemy().name} уже наступает.`);
   }
 }
 
 function resolveStrike() {
   if (state.phase !== "timing") return;
+  const enemy = currentEnemy();
   const distance = Math.abs(state.timingPosition - 0.5);
   const damage = distance < 0.055 ? 13 : distance < 0.14 ? 9 : distance < 0.28 ? 6 : 3;
   state.enemyHp = Math.max(0, state.enemyHp - damage);
   playTone(distance < 0.14 ? 190 : 130, 0.13, "sawtooth");
   if (state.enemyHp <= 0) {
-    setMessage(`Удар Стар Платинум попадает точно в цель. Дио теряет ${damage} HP — Каир встречает рассвет.`);
-    finishGame("defeated-dio");
+    setMessage(`Удар Стар Платинум попадает точно в цель. ${enemy.name} теряет ${damage} HP.`);
+    finishGame("defeated-enemy");
     return;
   }
-  startEnemyTurn(`Удар наносит ${damage} урона. Дио отступает на полшага и отвечает своей атакой!`);
+  startEnemyTurn(`Удар наносит ${damage} урона. ${enemy.name} отступает и отвечает атакой ${enemy.stand}!`);
 }
 
 function startEnemyTurn(message) {
   state.round += 1;
-  const mode = (state.round - 1) % 3;
-  const configurations = [
-    { maxShots: 10, interval: 0.48, name: "НОЖЕВОЙ ДОЖДЬ" },
-    { maxShots: 10, interval: 0.48, name: "ПЕРЕКРЁСТНЫЙ БРОСОК" },
-    { maxShots: 9, interval: 0.58, name: "ПРЕДЧУВСТВИЕ THE WORLD" },
-  ];
-  const config = configurations[mode];
+  const enemy = currentEnemy();
+  const patternName = enemy.patterns[(state.round - 1) % enemy.patterns.length];
+  const configurations = {
+    rain: { mode: 0, maxShots: 10, interval: 0.48 },
+    cross: { mode: 1, maxShots: 10, interval: 0.48 },
+    aim: { mode: 2, maxShots: 9, interval: 0.58 },
+    burst: { mode: 3, maxShots: 5, interval: 0.84 },
+    sweep: { mode: 4, maxShots: 8, interval: 0.59 },
+  };
+  const config = configurations[patternName] || configurations.rain;
   state.attack = {
-    mode,
-    name: config.name,
+    mode: config.mode,
+    name: enemy.attackName,
     maxShots: config.maxShots,
     interval: config.interval * (state.slowNext ? 1.13 : 1),
     speedFactor: state.slowNext ? 0.77 : 1,
@@ -343,7 +467,7 @@ function startEnemyTurn(message) {
   state.player.invulnerability = 0;
   state.guardActive = state.guardNext;
   state.guardNext = false;
-  setMessage(message || `Дио использует: ${config.name}. Найди безопасный путь в арене.`);
+  setMessage(message || `${enemy.name} атакует: ${enemy.attackName}. Найди безопасный путь в арене.`);
   state.phase = "dodge";
   updateUI();
   playTone(230, 0.11, "sawtooth");
@@ -351,59 +475,64 @@ function startEnemyTurn(message) {
 
 function spawnBullet() {
   const attack = state.attack;
+  const enemy = currentEnemy();
   const speedScale = attack.speedFactor;
-  let bullet;
+  const orbAt = (x, y, vx, vy, radius = 6.3) => ({
+    kind: "orb", x, y, vx, vy, radius, color: enemy.accent,
+  });
+
   if (attack.mode === 0) {
     const x = ARENA.left + 26 + random() * (ARENA.right - ARENA.left - 52);
-    bullet = {
-      kind: "knife",
-      x,
-      y: ARENA.top - 8,
+    state.bullets.push({
+      kind: "knife", x, y: ARENA.top - 8,
       vx: (random() - 0.5) * 27,
       vy: (148 + random() * 39) * speedScale,
-      length: 17,
-      width: 3.1,
-    };
+      length: 17, width: 3.1, color: enemy.accent,
+    });
   } else if (attack.mode === 1) {
     const fromLeft = attack.spawned % 2 === 0;
     const x = fromLeft ? ARENA.left - 5 : ARENA.right + 5;
     const y = ARENA.top + 23 + random() * (ARENA.bottom - ARENA.top - 46);
     const direction = fromLeft ? 1 : -1;
-    bullet = {
-      kind: "knife",
-      x,
-      y,
+    state.bullets.push({
+      kind: "knife", x, y,
       vx: direction * (145 + random() * 36) * speedScale,
       vy: (random() - 0.5) * 39,
-      length: 18,
-      width: 3.2,
-    };
+      length: 18, width: 3.2, color: enemy.accent,
+    });
+  } else if (attack.mode === 3) {
+    const fromLeft = attack.spawned % 2 === 0;
+    const x = fromLeft ? ARENA.left - 5 : ARENA.right + 5;
+    const y = ARENA.top + 40 + random() * (ARENA.bottom - ARENA.top - 80);
+    const baseAngle = Math.atan2(state.player.y - y, state.player.x - x);
+    const speed = (112 + random() * 20) * speedScale;
+    for (const spread of [-0.34, 0, 0.34]) {
+      const angle = baseAngle + spread;
+      state.bullets.push(orbAt(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 6.2));
+    }
+  } else if (attack.mode === 4) {
+    const fromLeft = attack.spawned % 2 === 0;
+    const x = fromLeft ? ARENA.left - 7 : ARENA.right + 7;
+    const y = ARENA.top + 28 + ((attack.spawned * 47) % (ARENA.bottom - ARENA.top - 56));
+    state.bullets.push({
+      kind: "knife", x, y,
+      vx: (fromLeft ? 1 : -1) * 125 * speedScale,
+      vy: 0, length: 20, width: 3.5, color: enemy.accent,
+    });
   } else {
     const edge = Math.floor(random() * 3);
-    let x;
-    let y;
-    if (edge === 0) {
-      x = ARENA.left + 20 + random() * (ARENA.right - ARENA.left - 40);
-      y = ARENA.top - 8;
-    } else {
-      x = edge === 1 ? ARENA.left - 7 : ARENA.right + 7;
-      y = ARENA.top + 24 + random() * (ARENA.bottom - ARENA.top - 48);
-    }
+    const x = edge === 0
+      ? ARENA.left + 20 + random() * (ARENA.right - ARENA.left - 40)
+      : edge === 1 ? ARENA.left - 7 : ARENA.right + 7;
+    const y = edge === 0
+      ? ARENA.top - 8
+      : ARENA.top + 24 + random() * (ARENA.bottom - ARENA.top - 48);
     const dx = state.player.x - x;
     const dy = state.player.y - y;
     const length = Math.max(1, Math.hypot(dx, dy));
     const speed = (139 + random() * 24) * speedScale;
-    bullet = {
-      kind: "orb",
-      x,
-      y,
-      vx: (dx / length) * speed,
-      vy: (dy / length) * speed,
-      radius: 6.3,
-      color: attack.spawned % 2 === 0 ? "#d9a274" : "#e5b66b",
-    };
+    state.bullets.push(orbAt(x, y, (dx / length) * speed, (dy / length) * speed));
   }
-  state.bullets.push(bullet);
   attack.spawned += 1;
 }
 
@@ -413,41 +542,44 @@ function finishEnemyTurn() {
   state.guardActive = false;
   state.turn += 1;
   state.phase = "command";
-  setMessage("Дио отступает, тяжело дыша. Теперь его движения читаются лучше — твой ход.");
+  setMessage(`${currentEnemy().name} отступает. Теперь его движения читаются лучше — твой ход.`);
   updateUI();
   playTone(470, 0.055, "sine");
 }
 
 function finishGame(result) {
+  const enemy = currentEnemy();
   state.result = result;
   state.bullets = [];
   state.attack = null;
   state.phase = result === "defeat" ? "defeat" : "victory";
+  if (result !== "defeat") state.defeatedEnemies.add(enemy.id);
   if (result === "defeat") {
-    setMessage("Время остановлено. Но звёздные крестоносцы не сдаются — попробуй изменить тактику.");
-    sceneResultEyebrow.textContent = "ВРЕМЯ ОСТАНОВЛЕНО";
+    setMessage(`Атака ${enemy.stand} повергла Джотаро. Попробуй другую тактику и возвращайся.`);
+    sceneResultEyebrow.textContent = "ХОД ПРОТИВНИКА";
     sceneResultTitle.textContent = "ЕЩЁ НЕ КОНЕЦ";
-    sceneResultSub.textContent = "ПЕРЕПИШИ ЭТУ НОЧЬ";
+    sceneResultSub.textContent = "ПЕРЕПИШИ ЭТУ БИТВУ";
     resultTitle.textContent = "ДЖОТАРО ПОВЕРЖЕН";
-    resultCopy.textContent = "Попробуй изучить атаки Дио и береги HP.";
+    resultCopy.textContent = `Изучи приёмы ${enemy.name} и береги HP.`;
     playTone(90, 0.3, "sine");
   } else if (result === "spared") {
-    setMessage("Джотаро опускает кулак. На мгновение даже Дио не находит ответа — дорога к рассвету открыта.");
+    setMessage(`Джотаро опускает кулак. ${enemy.name} остановлен — путь крестоносцев продолжается.`);
     sceneResultEyebrow.textContent = "РЕШИМОСТЬ ПОБЕДИЛА";
     sceneResultTitle.textContent = "БЕЗ ПОСЛЕДНЕГО УДАРА";
-    sceneResultSub.textContent = "ОДНА СЕКУНДА ДО РАССВЕТА";
-    resultTitle.textContent = "ДИО ОСТАНОВЛЕН";
-    resultCopy.textContent = "Ты выбрал путь милосердия. Звёздные крестоносцы идут дальше.";
+    sceneResultSub.textContent = `${enemy.stand.toUpperCase()} · ПОЩАДА`;
+    resultTitle.textContent = `${enemy.name.toUpperCase()} ОСТАНОВЛЕН`;
+    resultCopy.textContent = `Ты выбрал путь милосердия. Побеждено ${state.defeatedEnemies.size} из ${ENEMIES.length}.`;
     playTone(650, 0.17, "sine");
   } else {
-    setMessage("Удар Стар Платинум раскалывает тишину. Впервые за ночь Дио отступает — рассвет близко.");
+    setMessage(`Стар Платинум побеждает ${enemy.name}. Один шаг по маршруту к Египту сделан.`);
     sceneResultEyebrow.textContent = "СХВАТКА ЗАВЕРШЕНА";
-    sceneResultTitle.textContent = "РАССВЕТ БЛИЖЕ";
-    sceneResultSub.textContent = "ЗВЁЗДНЫЕ КРЕСТОНОСЦЫ · ПОБЕДА";
-    resultTitle.textContent = "ДИО ПОВЕРЖЕН";
-    resultCopy.textContent = "Джотаро и его друзья пережили эту ночь в Каире.";
+    sceneResultTitle.textContent = "ПРОТИВНИК ПОВЕРЖЕН";
+    sceneResultSub.textContent = `${enemy.stand.toUpperCase()} · ПОБЕДА`;
+    resultTitle.textContent = `${enemy.name.toUpperCase()} ПОВЕРЖЕН`;
+    resultCopy.textContent = `Побеждено ${state.defeatedEnemies.size} из ${ENEMIES.length} врагов. Продолжай по маршруту.`;
     playTone(720, 0.17, "triangle");
   }
+  nextEnemyButton.textContent = state.defeatedEnemies.size === ENEMIES.length ? "ПОВТОРИТЬ МАРШРУТ →" : "СЛЕДУЮЩИЙ ВРАГ →";
   updateUI();
 }
 
@@ -489,14 +621,15 @@ function updateDodge(delta) {
     }
     const bulletRadius = bullet.kind === "orb" ? bullet.radius : 4.5;
     if (state.player.invulnerability <= 0 && Math.hypot(state.player.x - bullet.x, state.player.y - bullet.y) < bulletRadius + 8.5) {
-      const damage = state.guardActive ? 1 : 3;
+      const guarded = state.guardActive;
+      const damage = guarded ? 1 : 3;
       state.guardActive = false;
       state.hp = Math.max(0, state.hp - damage);
       state.player.invulnerability = 0.78;
       state.bullets.splice(index, 1);
-      setMessage(state.guardActive
+      setMessage(guarded
         ? "Стар Платинум смягчает удар. Получен 1 урон — держись!"
-        : "Нож задел Джотаро! Получен 3 урона — продолжай двигаться.");
+        : `Атака ${currentEnemy().attackName} задела Джотаро! Получен 3 урона — продолжай двигаться.`);
       updateStatus();
       playTone(115, 0.12, "square");
       if (state.hp <= 0) {
@@ -527,7 +660,7 @@ function loop(now) {
   const delta = Math.min((now - lastFrame) / 1000, 0.035);
   lastFrame = now;
   update(delta);
-  drawScene(renderer, state, state.worldTime);
+  drawScene(renderer, state, state.worldTime, currentEnemy());
   animationFrame = requestAnimationFrame(loop);
 }
 
@@ -553,31 +686,7 @@ function playTone(frequency, duration = 0.07, type = "sine") {
 }
 
 function restartGame() {
-  state.phase = "command";
-  state.message = "Пыль оседает на камнях. Дио преграждает путь — за твоей спиной друзья. Что будешь делать?";
-  state.hp = MAX_HP;
-  state.enemyHp = MAX_ENEMY_HP;
-  state.resolve = 0;
-  state.turn = 1;
-  state.round = 0;
-  state.selectedAction = 0;
-  state.selectedChoice = 0;
-  state.choices = [];
-  state.items = { coffee: 1, candy: 2 };
-  state.bullets = [];
-  state.player = { x: 480, y: 415, invulnerability: 0 };
-  state.timingClock = 0;
-  state.timingPosition = 1;
-  state.attack = null;
-  state.guardNext = false;
-  state.guardActive = false;
-  state.slowNext = false;
-  state.result = "";
-  state.worldTime = 0;
-  randomSeed = 19881203;
-  heldKeys.clear();
-  updateUI();
-  playTone(530, 0.06, "sine");
+  startEnemyBattle(state.enemyIndex);
 }
 
 function normalizeChoiceIndex(index) {
@@ -613,6 +722,10 @@ function chooseSelectedChoice() {
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
+  if (!rosterOverlay.hidden) {
+    if (key === "escape") closeEnemyRoster();
+    return;
+  }
   const moveKeys = ["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"];
   if (moveKeys.includes(key)) {
     event.preventDefault();
@@ -687,6 +800,12 @@ document.querySelectorAll(".command-button").forEach((button, index) => {
 document.querySelector("#strikeButton").addEventListener("click", resolveStrike);
 document.querySelector("#resetButton").addEventListener("click", restartGame);
 document.querySelector("#resultRestart").addEventListener("click", restartGame);
+openRosterButton.addEventListener("click", openEnemyRoster);
+closeRosterButton.addEventListener("click", closeEnemyRoster);
+nextEnemyButton.addEventListener("click", nextEnemyBattle);
+rosterOverlay.addEventListener("click", (event) => {
+  if (event.target === rosterOverlay) closeEnemyRoster();
+});
 
 soundToggle.addEventListener("click", () => {
   soundEnabled = !soundEnabled;

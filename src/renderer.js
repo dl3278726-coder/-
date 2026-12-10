@@ -389,6 +389,97 @@ function drawDio(r, x, y, s, alpha = 1) {
   p(9, 15, 1, 1, "#e9ce82");
 }
 
+function drawEnemy(r, x, y, s, enemy) {
+  if (!enemy || enemy.style === "dio") {
+    drawDio(r, x, y, s, 1);
+    return;
+  }
+  const main = enemy.color || "#8b718f";
+  const accent = enemy.accent || "#d6c08b";
+  const dark = "#17141e";
+
+  if (enemy.style === "bird") {
+    r.ellipse(x + 9 * s, y + 20 * s, 8 * s, 1.7 * s, "#08070d", 0.5, 16);
+    r.polygon([[x + 2 * s, y + 12 * s], [x + 7 * s, y + 8 * s], [x + 12 * s, y + 12 * s], [x + 8 * s, y + 16 * s]], main);
+    r.polygon([[x + 8 * s, y + 12 * s], [x + 15 * s, y + 9 * s], [x + 13 * s, y + 16 * s], [x + 8 * s, y + 17 * s]], accent, 0.9);
+    r.rect(x + 10 * s, y + 6 * s, 5 * s, 5 * s, main);
+    r.rect(x + 12 * s, y + 5 * s, 3 * s, 3 * s, accent);
+    r.polygon([[x + 15 * s, y + 8 * s], [x + 19 * s, y + 9 * s], [x + 15 * s, y + 10 * s]], "#e6a957");
+    r.ellipse(x + 14 * s, y + 7 * s, 1.2 * s, 1.2 * s, dark, 1, 8);
+    r.rect(x + 7 * s, y + 16 * s, 1.5 * s, 4 * s, accent);
+    r.rect(x + 12 * s, y + 15 * s, 1.5 * s, 4 * s, accent);
+    return;
+  }
+
+  if (enemy.style === "sword") {
+    r.ellipse(x + 9 * s, y + 20 * s, 7 * s, 1.5 * s, "#08070d", 0.45, 16);
+    r.ellipse(x + 9 * s, y + 10 * s, 13 * s, 18 * s, main, 0.12, 20);
+    r.polygon([[x + 8 * s, y + 17 * s], [x + 13 * s, y + 1 * s], [x + 15 * s, y + 2 * s], [x + 11 * s, y + 18 * s]], accent);
+    r.rect(x + 7 * s, y + 17 * s, 7 * s, 1.6 * s, main);
+    r.rect(x + 10 * s, y + 18 * s, 2 * s, 5 * s, "#473545");
+    r.rect(x + 8 * s, y + 22 * s, 6 * s, 2 * s, accent);
+    r.ellipse(x + 11 * s, y + 2 * s, 2.5 * s, 3 * s, "#fff0c1", 0.25, 12);
+    return;
+  }
+
+  if (enemy.style === "bug") {
+    r.ellipse(x + 9 * s, y + 19 * s, 7 * s, 1.4 * s, "#08070d", 0.45, 16);
+    r.polygon([[x + 5 * s, y + 10 * s], [x + 1 * s, y + 3 * s], [x + 8 * s, y + 7 * s]], accent, 0.78);
+    r.polygon([[x + 10 * s, y + 8 * s], [x + 17 * s, y + 2 * s], [x + 14 * s, y + 11 * s]], accent, 0.78);
+    r.ellipse(x + 9 * s, y + 11 * s, 4.5 * s, 7 * s, main, 1, 12);
+    r.ellipse(x + 9 * s, y + 5 * s, 3 * s, 3 * s, dark, 1, 10);
+    r.ellipse(x + 8 * s, y + 5 * s, 1 * s, 1 * s, "#f5d993", 1, 8);
+    r.ellipse(x + 10 * s, y + 5 * s, 1 * s, 1 * s, "#f5d993", 1, 8);
+    for (let leg = 0; leg < 3; leg += 1) {
+      r.rect(x + (4 + leg * 2) * s, y + (13 + leg) * s, s, 5 * s, dark);
+      r.rect(x + (13 - leg * 2) * s, y + (13 + leg) * s, s, 5 * s, dark);
+    }
+    return;
+  }
+
+  if (enemy.style === "machine") {
+    r.ellipse(x + 9 * s, y + 20 * s, 10 * s, 1.7 * s, "#08070d", 0.5, 16);
+    r.polygon([[x + 1 * s, y + 14 * s], [x + 4 * s, y + 8 * s], [x + 14 * s, y + 8 * s], [x + 18 * s, y + 14 * s]], main);
+    r.rect(x + 1 * s, y + 13 * s, 18 * s, 5 * s, main);
+    r.rect(x + 5 * s, y + 9 * s, 8 * s, 4 * s, accent, 0.75);
+    r.ellipse(x + 5 * s, y + 18 * s, 2.5 * s, 2.5 * s, dark, 1, 12);
+    r.ellipse(x + 15 * s, y + 18 * s, 2.5 * s, 2.5 * s, dark, 1, 12);
+    r.rect(x + 2 * s, y + 14 * s, 2 * s, 1.5 * s, "#f1d88f");
+    return;
+  }
+
+  const silhouetteAlpha = enemy.style === "ghost" || enemy.style === "void" ? 0.83 : 1;
+  const p = (cx, cy, w, h, color, opacity = silhouetteAlpha) => r.rect(x + cx * s, y + cy * s, w * s, h * s, color, opacity);
+  r.ellipse(x + 8.5 * s, y + 20.7 * s, 7.5 * s, 1.5 * s, "#08070d", 0.48, 16);
+  if (enemy.style === "sun") r.ellipse(x + 8.5 * s, y + 6 * s, 17 * s, 17 * s, accent, 0.1, 20);
+  if (enemy.style === "water") {
+    r.ellipse(x + 8.5 * s, y + 19 * s, 17 * s, 6 * s, main, 0.24, 20);
+    r.ellipse(x + 8.5 * s, y + 19 * s, 11 * s, 3 * s, accent, 0.16, 18);
+  }
+  if (enemy.style === "void") r.ellipse(x + 8.5 * s, y + 11 * s, 13 * s, 16 * s, "#08070d", 0.3, 20);
+  p(4, 15, 4, 5, dark);
+  p(10, 15, 4, 5, dark);
+  p(3, 8, 11, 8, dark);
+  p(4, 8, 9, 7, main);
+  p(2, 9, 3, 6, main);
+  p(13, 9, 3, 6, main);
+  p(7, 9, 2, 6, dark, 0.75);
+  p(8, 10, 1, 4, accent, 0.85);
+  p(6, 4, 6, 5, dark);
+  p(7, 4, 5, 4, "#c58b73");
+  p(5, 3, 8, 2, main);
+  p(4, 2, 4, 2, accent);
+  p(9, 1, 5, 2, accent);
+  p(8, 6, 1, 1, dark);
+  p(11, 6, 1, 1, dark);
+  p(4, 8, 3, 1, accent);
+  p(12, 8, 3, 1, accent);
+  p(9, 10, 1, 3, "#fff0c1", 0.72);
+  if (enemy.style === "dream" || enemy.style === "ghost") {
+    r.ellipse(x + 8.5 * s, y + 3 * s, 10 * s, 10 * s, accent, 0.07, 18);
+  }
+}
+
 function drawArena(r) {
   const x = 267;
   const y = 178;
@@ -429,7 +520,7 @@ function drawKnife(r, bullet) {
     [back[0] - px * half * 0.6, back[1] - py * half * 0.6],
     [bullet.x + dx * len * 0.1 - px * half, bullet.y + dy * len * 0.1 - py * half],
   ];
-  r.polygon(points, "#f3d995", 0.96);
+  r.polygon(points, bullet.color || "#f3d995", 0.96);
   r.polygon([
     [bullet.x + dx * len * 0.45, bullet.y + dy * len * 0.45],
     [bullet.x + dx * len * 0.09 + px * 0.8, bullet.y + dy * len * 0.09 + py * 0.8],
@@ -466,18 +557,18 @@ function drawTimingMeter(r, position) {
   r.ellipse(markerX, y - 18, 5, 5, "#f1cf75", 0.35, 12);
 }
 
-export function drawScene(renderer, state, time) {
+export function drawScene(renderer, state, time, enemy) {
   const r = renderer;
   r.begin();
   drawBackdrop(r, time);
 
   // Character glows and silhouettes on the Cairo rooftop.
   const bob = Math.sin(time * 2.1) * 2;
-  r.polygon([[668, 393], [733, 219 + bob], [806, 393]], "#a4775c", 0.035);
-  r.polygon([[686, 393], [733, 257 + bob], [780, 393]], "#d7b16e", 0.045);
+  r.polygon([[668, 393], [733, 219 + bob], [806, 393]], enemy?.color || "#a4775c", 0.045);
+  r.polygon([[686, 393], [733, 257 + bob], [780, 393]], enemy?.accent || "#d7b16e", 0.05);
   drawStand(r, 273, 310 + bob * 0.4, 4.75, 0.35);
   drawJotaro(r, 178, 309 - bob * 0.25, 5.1, 1);
-  drawDio(r, 699, 305 + bob * 0.18, 5.05, 1);
+  drawEnemy(r, 699, 305 + bob * 0.18, 5.05, enemy);
 
   // Gold dust drifting across the rooftop.
   for (let i = 0; i < 8; i += 1) {

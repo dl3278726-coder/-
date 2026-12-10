@@ -60,25 +60,31 @@ cd cpp_opengl
 
 ## Android APK
 
-Игру можно собрать в APK одним действием — через GitHub Actions (ничего не нужно устанавливать):
+Готовый APK собирается в CI за ~2 минуты (Capacitor + Android SDK + Gradle):
 
-1. Открой репозиторий на GitHub → вкладка **Actions** → **Android APK** → **Run workflow**.
-2. Дождись зелёной галки (первая сборка ~15–40 мин: скачиваются Android SDK/NDK).
-3. Скачай артефакт **isipi-debug-apk** и установи `.apk` на телефон (Разрешить установку из неизвестных источников).
+1. GitHub → репозиторий → **Actions** → **Android APK** → **Run workflow**.
+2. Триггерится и на пуш в `android_app/` (или в `preview/`, `assets/`).
+3. После успеха:
+   * артефакт **isipi-android-apk** на странице запуска;
+   * постоянная ссылка — в **Releases** (создаётся prerelease `apk-debug-N` с файлом `isipi-protocol-debug.apk`). Скачайте в браузере телефона и установите (Разрешить установку из неизвестных источников).
 
-Локально (Linux/macOS, нужен Docker):
+Локально (нужен Node 22, JDK 21 и Android SDK):
 
 ```bash
-cd kivy_app
-docker run --rm -v "$PWD:/home/user/hostcwd" kivy/buildozer android debug
-# результат: kivy_app/bin/*.apk
+cd android_app
+npm ci
+npm run build        # синкает preview/ + assets/ в www/
+npx cap sync android
+cd android && ./gradlew --no-daemon assembleDebug
+# результат: android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Заметки:
+Приложение — WebView с полной игрой (движок на JS, без интернета), собственная иконка и сплэш, офлайн, разрешений не требует.
 
-* APK собирается в **debug**-режиме — ставится на любые устройства, но не подписан для Google Play. Для Play нужен release-AAB и ключ подписи; могу добавить такой воркфлоу отдельно.
-* На Android Kivy-клиент сам переключается на чистый Python-движок (`isipi/engine_fallback.py`) — C++ `.so` под Android не требуется. Правила и ИИ идентичны.
-* Android-клиент — офлайн, разрешений не требует.
+Замечания:
+
+* Сборка **debug** — для прямой установки. Для Google Play нужен release-AAB и подпись (отдельный воркфлоу).
+* Kivy-клиент (`kivy_app/`) остаётся десктопной версией с C++ движком; `buildozer.spec` там — черновик для APK на Kivy (экспериментально, CI-сборка Kivy под Android нестабильна).
 
 ## Устройство движка
 

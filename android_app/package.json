@@ -1,0 +1,17 @@
+{
+  "name": "isipi-protocol-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ИСИПИ · Протокол Удержания — Android-приложение (WebView + Capacitor)",
+  "scripts": {
+    "build": "node scripts/prepare.mjs",
+    "cap": "cap"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.3.8",
+    "@capacitor/core": "^8.3.8"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.3.8"
+  }
+}

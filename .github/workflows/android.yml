@@ -1,66 +1,80 @@
 name: Android APK
 
-# Собирает debug-APK игры «ИСИПИ · Протокол Удержания» нативно на раннере
-# (buildozer ставится через pip — образ kivy/buildozer оказался ненадёжным).
-# Запуск: Actions → Android APK → Run workflow, либо пуш в игру.
-# SDK/NDK кэшируются между запусками.
+# Собирает debug-APK игры «ИСИПИ · Протокол Удержания» (Capacitor + Android SDK + Gradle).
+# Триггер: пуш в игру или ручной запуск (Actions → Android APK → Run workflow).
+# Артефакт + постоянная ссылка на скачивание в GitHub Releases (prerelease).
 
 on:
   workflow_dispatch:
   push:
     branches: [arena/f44b2ccb-repo]
     paths:
-      - 'kivy_app/**'
+      - 'preview/**'
+      - 'assets/**'
+      - 'android_app/**'
       - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out game
+        uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          python-version: '3.11'
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android_app/package-lock.json
 
-      - name: Cache buildozer / SDK / NDK
-        uses: actions/cache@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          path: ~/.buildozer
-          key: buildozer-${{ hashFiles('kivy_app/buildozer.spec') }}
-          restore-keys: buildozer-
+          distribution: temurin
+          java-version: 21
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool \
-            pkg-config zlib1g-dev libncurses-dev libffi-dev libssl-dev libltdl-dev \
-            cmake gettext automake libtool-bin
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
 
-      - name: Install buildozer
-        run: |
-          python -m pip install --upgrade pip
-          pip install "cython<3" buildozer
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
-      - name: Build debug APK
-        working-directory: kivy_app
-        run: |
-          set -o pipefail
-          buildozer -v android debug 2>&1 | tee build.log
+      - name: Install JavaScript dependencies
+        working-directory: android_app
+        run: npm ci
 
-      - name: Upload build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: kivy_app/build.log
-          retention-days: 7
+      - name: Prepare offline game assets
+        working-directory: android_app
+        run: npm run build
+
+      - name: Sync web assets into Android app
+        working-directory: android_app
+        run: npx cap sync android
+
+      - name: Build installable debug APK
+        working-directory: android_app/android
+        run: ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: isipi-debug-apk
-          path: kivy_app/bin/*.apk
+          name: isipi-android-apk
+          path: android_app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 90
+
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android_app/android/app/build/outputs/apk/debug/app-debug.apk isipi-protocol-debug.apk
+          gh release create "apk-debug-${GITHUB_RUN_NUMBER}" \
+            isipi-protocol-debug.apk \
+            --title "ИСИПИ · Протокол Удержания — APK #${GITHUB_RUN_NUMBER}" \
+            --notes "Бесплатная устанавливаемая debug-сборка (Android 7+). Игра офлайн, без сбора данных. Для Google Play нужен release-AAB с ключом подписи; эта сборка — для прямой установки (сайдлоад) и itch.io/RuStore." \
+            --prerelease

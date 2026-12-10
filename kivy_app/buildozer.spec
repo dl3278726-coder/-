@@ -1,6 +1,6 @@
 # buildozer.spec — ИСИПИ · Протокол Удержания (Android APK)
 # Сборка:  cd kivy_app && buildozer android debug
-# (или через GitHub Actions — см. .github/workflows/android.yml)
+# (экспериментально; надёжный путь к APK — каталог android_app/ + Capacitor, см. README)
 [app]
 title = ИСИПИ Протокол Удержания
 package.name = isipis

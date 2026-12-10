@@ -14,3 +14,11 @@ venv/
 # ОС/прочее
 .DS_Store
 *.log
+
+# Android/Capacitor
+android_app/www/
+android_app/node_modules/
+android_app/android/.gradle/
+android_app/android/app/build/
+android_app/android/local.properties
+android_app/android/app/src/main/assets/public/

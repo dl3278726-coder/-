@@ -66,7 +66,9 @@ cd cpp_opengl
 2. Триггерится и на пуш в `android_app/` (или в `preview/`, `assets/`).
 3. После успеха:
    * артефакт **isipi-android-apk** на странице запуска;
-   * постоянная ссылка — в **Releases** (создаётся prerelease `apk-debug-N` с файлом `isipi-protocol-debug.apk`). Скачайте в браузере телефона и установите (Разрешить установку из неизвестных источников).
+   * постоянная ссылка — в **Releases** (создаётся prerelease с файлом `isipi-protocol-debug.apk`). Скачайте в браузере телефона и установите (Разрешить установку из неизвестных источников).
+
+**Текущая сборка:** https://github.com/dl3278726-coder/-/releases/download/apk-debug-5/isipi-protocol-debug.apk (~6.1 МБ, Android 7+, arm64-v8a, офлайн, без разрешений)
 
 Локально (нужен Node 22, JDK 21 и Android SDK):
 

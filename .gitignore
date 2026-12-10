@@ -1,0 +1,16 @@
+# сборка C++ / GL
+cpp/build/
+cpp_opengl/src/*.o
+cpp_opengl/third_party/glad/glad.o
+cpp_opengl/isipi_gl
+cpp_opengl/build/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ОС/прочее
+.DS_Store
+*.log

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИСИПИ · Протокол Удержания — карточная игра SCP</title>
+<meta name="description" content="Карточная тактическая дуэль во вселенной SCP: Фонд против Ядра Разлома. C++ движок, Kivy-клиент и эта живая веб-версия.">
+<style>
+:root{
+  --bg:#0b0c0f; --panel:#14161c; --panel2:#1a1d25; --edge:#3a4152;
+  --text:#e8e6df; --muted:#8f9096; --yellow:#f2c230; --red:#e33b2e;
+  --green:#35c759; --steel:#7fb0d8; --keter:#ff5147; --euclid:#ffd34d; --safe:#9cff57;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; user-select:none;}
+html,body{height:100%;}
+body{
+  background:var(--bg); color:var(--text); overflow:hidden;
+  font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.screen{position:absolute; inset:0; display:none; flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ============ МЕНЮ ============ */
+#menu{
+  background:linear-gradient(90deg, rgba(6,7,9,.94) 0%, rgba(6,7,9,.78) 42%, rgba(6,7,9,.25) 75%, rgba(6,7,9,.55) 100%),
+             url("../assets/art/hero.jpg") center/cover no-repeat, #07080a;
+  padding:4vh 5vw; justify-content:center;
+}
+.zone-tag{color:var(--yellow); letter-spacing:.35em; font-size:13px; font-weight:600; text-shadow:0 0 18px rgba(242,194,48,.4);}
+h1.title{
+  font-size:clamp(64px, 12vw, 132px); line-height:.95; font-weight:900;
+  letter-spacing:.06em; margin:10px 0 2px;
+  color:#f5f3ea; text-shadow:0 6px 42px rgba(0,0,0,.9), 0 0 90px rgba(242,194,48,.15);
+}
+.subtitle{font-size:clamp(15px,2.2vw,24px); letter-spacing:.42em; color:var(--text); font-weight:600;}
+.tagline{color:var(--muted); font-size:14px; margin-top:14px; max-width:520px; line-height:1.5;}
+.menu-block{margin-top:3vh; display:flex; flex-direction:column; gap:14px; max-width:520px;}
+.diff-row{display:flex; gap:10px;}
+.diff-btn{
+  flex:1; padding:12px 8px; border:1px solid var(--edge); background:rgba(20,22,28,.85);
+  color:var(--text); font-weight:800; letter-spacing:.12em; font-size:13px; cursor:pointer;
+  border-radius:6px; transition:all .15s; backdrop-filter:blur(4px);
+}
+.diff-btn small{display:block; font-weight:400; letter-spacing:.02em; font-size:10px; color:var(--muted); margin-top:4px; text-transform:none;}
+.diff-btn:hover{border-color:var(--yellow); transform:translateY(-2px);}
+.diff-btn.sel{border-color:var(--yellow); background:rgba(242,194,48,.16); box-shadow:0 0 0 1px var(--yellow), 0 10px 30px rgba(242,194,48,.12);}
+.diff-btn.sel small{color:#d8c98a;}
+.diff-btn.keter.sel{border-color:var(--red); background:rgba(227,59,46,.16); box-shadow:0 0 0 1px var(--red), 0 10px 30px rgba(227,59,46,.2);}
+.btn{
+  cursor:pointer; border:none; border-radius:6px; font-weight:800; letter-spacing:.18em;
+  transition:transform .12s, box-shadow .12s, filter .12s; font-family:inherit;
+}
+.btn:hover{transform:translateY(-2px); filter:brightness(1.08);}
+.btn:active{transform:translateY(0);}
+.btn-primary{
+  background:var(--yellow); color:#191204; font-size:19px; padding:17px 30px;
+  box-shadow:0 12px 40px rgba(242,194,48,.25), inset 0 -3px 0 rgba(0,0,0,.25);
+}
+.btn-ghost{background:rgba(30,33,42,.75); color:var(--text); border:1px solid var(--edge); padding:12px; font-size:12px; letter-spacing:.14em;}
+.menu-footer{position:absolute; bottom:14px; left:5vw; right:5vw; display:flex; justify-content:space-between; align-items:center; color:#565a64; font-size:11px; letter-spacing:.08em;}
+.card-back-float{
+  position:absolute; right:6vw; top:50%; transform:translateY(-50%) rotate(4deg);
+  width:min(240px, 22vw); border-radius:14px; box-shadow:0 30px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.08);
+  animation:floaty 5s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(-50%) rotate(4deg);}50%{transform:translateY(-53%) rotate(2.5deg);}}
+.stats-chip{color:#7a7e88; font-size:12px; letter-spacing:.1em;}
+.stats-chip b{color:var(--yellow);}
+
+/* ============ ИГРОВОЙ СТОЛ ============ */
+#game{background:radial-gradient(1200px 700px at 50% -10%, #161a23 0%, #0b0c0f 70%);}
+.game-top{
+  display:flex; gap:10px; align-items:stretch; padding:10px 14px 0; height:108px; flex:0 0 auto;
+}
+.panel{
+  background:var(--panel); border:1px solid var(--edge); border-radius:10px;
+  padding:8px 12px; position:relative;
+}
+.core-panel{flex:1.4; display:flex; flex-direction:column; gap:4px; cursor:default; overflow:hidden;}
+.core-panel.targetable{cursor:crosshair; border-color:#5aa2ff; box-shadow:0 0 0 2px #5aa2ff, 0 0 34px rgba(90,162,255,.35); animation:pulse 1.1s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px #5aa2ff, 0 0 22px rgba(90,162,255,.3);}50%{box-shadow:0 0 0 2px #5aa2ff, 0 0 44px rgba(90,162,255,.55);}}
+.core-name{font-size:12px; letter-spacing:.28em; color:#ff8a7a; font-weight:800;}
+.core-sub{font-size:10px; color:var(--muted); letter-spacing:.06em;}
+.hpbar{height:16px; background:#0d0e12; border-radius:9px; overflow:hidden; border:1px solid #262a33;}
+.hpbar > div{height:100%; transition:width .45s cubic-bezier(.22,1,.36,1); background:linear-gradient(180deg,#5ce07f,#2fae54);}
+.hpbar.low > div{background:linear-gradient(180deg,#ff7a5c,#d63a28);}
+.hpbar.mid > div{background:linear-gradient(180deg,#ffd95e,#d9a72c);}
+.hp-num{position:absolute; right:12px; top:8px; font-size:12px; color:#cfd2da; font-weight:700;}
+.mid-panel{flex:0.6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;}
+.turn-num{font-size:26px; font-weight:900; letter-spacing:.14em;}
+.turn-phase{font-size:10px; letter-spacing:.24em; color:var(--yellow);}
+.menu-exit{flex:0 0 120px; display:flex; flex-direction:column; gap:6px; align-items:center; justify-content:center;}
+.btn-exit{background:#2b2126; color:#d8b9b0; border:1px solid #4a3535; padding:8px 10px; font-size:11px; border-radius:6px; letter-spacing:.14em;}
+.difficulty-chip{font-size:10px; color:var(--muted); letter-spacing:.18em;}
+
+.field-row{
+  flex:1 1 0; min-height:0; display:flex; gap:10px; padding:8px 14px; align-items:stretch;
+}
+.field-caption{
+  writing-mode:vertical-rl; transform:rotate(180deg); text-align:center; color:#565a64;
+  font-size:10px; letter-spacing:.4em; display:flex; align-items:center; justify-content:center;
+  border-left:1px dashed #262a33; padding-left:4px; flex:0 0 18px;
+}
+.units{flex:1; display:flex; gap:10px; align-items:center; padding:6px 8px; background:rgba(16,18,24,.6); border:1px solid #20242e; border-radius:10px; overflow:hidden;}
+.field-empty{color:#3f434e; font-size:11px; letter-spacing:.14em; margin:auto;}
+
+.unit{
+  flex:0 0 132px; height:100%; max-height:150px; background:linear-gradient(180deg,#1d212b 0%, #161a22 100%);
+  border:1px solid var(--edge); border-radius:10px; padding:6px 8px; display:flex; flex-direction:column;
+  cursor:default; position:relative; transition:transform .15s, box-shadow .15s; overflow:hidden;
+}
+.unit.personnel{border-color:#3d566b;}
+.unit.anomaly{border-color:#5b3530;}
+.unit .stripe{height:4px; border-radius:2px; margin:2px 0 4px; background:#5b6478;}
+.unit .u-name{font-size:10.5px; font-weight:700; line-height:1.25; min-height:26px;}
+.unit .u-class{font-size:8.5px; letter-spacing:.2em; color:var(--muted);}
+.unit .u-stats{margin-top:auto; display:flex; justify-content:space-between; font-size:14px; font-weight:800;}
+.unit .atk{color:#ffd34d;}
+.unit .hp{color:#7cffb2;}
+.unit.stunned::after{content:"✦ СТАЗИС"; position:absolute; top:6px; right:6px; font-size:8px; color:#8fd3ff; letter-spacing:.12em;}
+.unit.own{cursor:pointer;}
+.unit.own:hover{transform:translateY(-4px);}
+.unit.own.selected{border-color:var(--yellow); box-shadow:0 0 0 2px var(--yellow), 0 12px 30px rgba(242,194,48,.25); transform:translateY(-6px);}
+.unit.targetable{cursor:crosshair; border-color:#5aa2ff; box-shadow:0 0 0 2px #5aa2ff; animation:pulse 1.1s infinite;}
+.unit.dead{animation:unitDie .5s forwards;}
+@keyframes unitDie{to{opacity:0; transform:scale(.7) rotate(-6deg); filter:blur(4px);}}
+.unit.summoned{animation:unitIn .35s cubic-bezier(.2,1.6,.4,1);}
+@keyframes unitIn{from{opacity:0; transform:translateY(26px) scale(.7);}}
+
+.game-bottom{flex:0 0 232px; display:flex; gap:10px; padding:0 14px 12px;}
+.hand-panel{flex:1.6; display:flex; flex-direction:column; padding:8px 10px;}
+.hand-title{font-size:9.5px; letter-spacing:.3em; color:var(--muted); margin-bottom:6px;}
+.hand{flex:1; display:flex; gap:10px; overflow-x:auto; padding:4px 2px 8px; scrollbar-width:thin;}
+.card{
+  flex:0 0 118px; background:linear-gradient(180deg,#222633 0%, #181b23 55%, #141620 100%);
+  border:1px solid var(--edge); border-radius:9px; padding:6px 7px; display:flex; flex-direction:column;
+  cursor:pointer; transition:transform .15s, box-shadow .15s; position:relative; overflow:hidden;
+}
+.card:hover{transform:translateY(-10px) scale(1.04); box-shadow:0 18px 44px rgba(0,0,0,.6), 0 0 0 1px #4d5568; z-index:5;}
+.card.unaffordable{opacity:.45; filter:grayscale(.6); cursor:not-allowed;}
+.card .cost{
+  position:absolute; top:4px; left:4px; width:22px; height:22px; border-radius:50%;
+  background:#0e0f13; border:1px solid var(--yellow); color:var(--yellow);
+  font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center;
+}
+.card .type-tag{position:absolute; top:7px; right:6px; font-size:9px; color:#6f7688;}
+.card .c-name{font-size:10px; font-weight:800; line-height:1.25; margin:24px 0 3px; min-height:38px;}
+.card .stripe{height:3px; background:#5b6478; border-radius:2px; margin-bottom:4px;}
+.card .stripe.keter{background:var(--keter);} .card .stripe.euclid{background:var(--euclid);} .card .stripe.safe{background:var(--safe);}
+.card .c-stats{font-size:12px; font-weight:800; color:#ffd34d; margin-bottom:3px;}
+.card .c-text{font-size:8.5px; color:#a9a89e; line-height:1.3; margin-top:auto;}
+
+.side-panel{flex:0.82; display:flex; flex-direction:column; gap:8px; padding:10px 12px;}
+.ap-row{display:flex; align-items:center; justify-content:space-between;}
+.ap-label{font-size:10px; letter-spacing:.25em; color:var(--muted);}
+.ap-pips{font-size:22px; letter-spacing:.18em; color:var(--yellow); text-shadow:0 0 12px rgba(242,194,48,.5);}
+.ap-pips .off{color:#33363f; text-shadow:none;}
+.btn-endturn{
+  background:linear-gradient(180deg,#ff5347,#c62f22); color:#fff5ee; font-size:15px; padding:14px 8px;
+  border-radius:8px; letter-spacing:.2em; box-shadow:0 10px 30px rgba(227,59,46,.35), inset 0 -3px 0 rgba(0,0,0,.3);
+}
+.btn-endturn:disabled{opacity:.4; cursor:default; transform:none;}
+.hint{font-size:9.5px; color:#6d7078; line-height:1.45; min-height:28px;}
+.log{flex:1; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:2px; border-top:1px solid #22252e; padding-top:6px;}
+.log-line{font-size:9.5px; color:#9aa0ab; line-height:1.35; border-left:2px solid #2a2e38; padding-left:6px; animation:logIn .3s;}
+@keyframes logIn{from{opacity:0; transform:translateX(12px);}}
+.log-line.hot{color:#ffd34d; border-color:var(--yellow);}
+
+/* ============ оверлей конца игры ============ */
+.overlay{
+  position:absolute; inset:0; background:rgba(4,5,8,.78); backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center; z-index:20;
+}
+.overlay.active{display:flex; animation:logIn .4s;}
+.result-card{
+  background:var(--panel); border:1px solid var(--edge); border-radius:14px; padding:34px 44px;
+  text-align:center; max-width:460px; box-shadow:0 40px 120px rgba(0,0,0,.7);
+}
+.result-title{font-size:30px; font-weight:900; letter-spacing:.1em; margin-bottom:6px;}
+.result-title.win{color:var(--green); text-shadow:0 0 40px rgba(53,199,89,.4);}
+.result-title.lose{color:var(--red); text-shadow:0 0 40px rgba(227,59,46,.45);}
+.result-title.draw{color:var(--yellow);}
+.result-stamp{font-size:10px; letter-spacing:.4em; color:var(--muted); margin-bottom:18px;}
+.result-stats{font-size:13px; color:#c8c6bb; line-height:1.9; margin-bottom:20px;}
+.result-stats b{color:var(--yellow);}
+.result-btns{display:flex; gap:12px; justify-content:center;}
+
+/* ============ модалка правил ============ */
+.modal{position:absolute; inset:0; background:rgba(4,5,8,.75); display:none; align-items:center; justify-content:center; z-index:30;}
+.modal.active{display:flex;}
+.modal-card{background:var(--panel); border:1px solid var(--edge); border-radius:12px; width:min(680px, 92vw); max-height:84vh; overflow-y:auto; padding:22px 26px;}
+.modal-card h2{color:var(--yellow); letter-spacing:.2em; font-size:18px; margin-bottom:12px;}
+.modal-card p, .modal-card li{font-size:12.5px; line-height:1.6; color:#c8c6bb;}
+.modal-card ul{padding-left:18px; margin:8px 0;}
+.modal-card b{color:var(--text);}
+.modal-card table{width:100%; border-collapse:collapse; margin:8px 0 4px; font-size:11px;}
+.modal-card td,.modal-card th{border-bottom:1px solid #22252e; padding:4px 6px; text-align:left;}
+.modal-card th{color:var(--yellow); letter-spacing:.1em; font-size:10px;}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+
+<!-- ============ МЕНЮ ============ -->
+<div id="menu" class="screen active">
+  <img class="card-back-float" src="../assets/art/card_back.jpg" alt="Рубашка карты Фонда" onerror="this.style.display='none'">
+  <div class="zone-tag">З О Н А - 1 9 · У Р О В Е Н Ь 5</div>
+  <h1 class="title">ИСИПИ</h1>
+  <div class="subtitle">П Р О Т О К О Л&nbsp;&nbsp;У Д Е Р Ж А Н И Я</div>
+  <p class="tagline">Карточная дуэль во вселенной SCP. Вы — дежурный специалист Фонда.
+    Ядро Разлома только что вскрыло все семь камер Кетер-класса.
+    Время содержания истекло. Время боя — наступило.</p>
+
+  <div class="menu-block">
+    <div class="diff-row" id="diffRow">
+      <button class="diff-btn" data-diff="1">СОТРУДНИК<small>Ядро играет на 2 ОД в ход</small></button>
+      <button class="diff-btn sel" data-diff="2">СПЕЦИАЛИСТ<small>Честный бой · 3 ОД</small></button>
+      <button class="diff-btn keter" data-diff="3">КЕТЕР<small>Ядро играет на 4 ОД</small></button>
+    </div>
+    <button class="btn btn-primary" id="startBtn">НАЧАТЬ ОПЕРАЦИЮ</button>
+    <button class="btn btn-ghost" id="rulesBtn">ПРОТОКОЛ ИГРЫ · ПРАВИЛА</button>
+  </div>
+
+  <div class="menu-footer">
+    <span>ИСИПИ · ПРОТОКОЛ УДЕРЖАНИЯ · v1.0</span>
+    <span class="stats-chip" id="menuStats">Статистика: —</span>
+    <span>C++ ДВИЖОК · KIVY · OPENGL 3</span>
+  </div>
+</div>
+
+<!-- ============ СТОЛ ============ -->
+<div id="game" class="screen">
+  <div class="game-top">
+    <div class="core-panel panel" id="corePanel">
+      <div class="core-name">Я Д Р О &nbsp;Р А З Л О М А</div>
+      <div class="hpbar" id="aiBar"><div style="width:100%"></div></div>
+      <div class="core-sub" id="aiInfo">Колода: —</div>
+      <div class="hp-num" id="aiHpNum">30/30</div>
+    </div>
+    <div class="mid-panel panel">
+      <div class="turn-num" id="turnNum">ХОД 1</div>
+      <div class="turn-phase" id="turnPhase">В А Ш &nbsp;Х О Д</div>
+    </div>
+    <div class="menu-exit panel">
+      <button class="btn btn-exit" id="exitBtn">✕ В МЕНЮ</button>
+      <div class="difficulty-chip" id="diffChip">УГРОЗА: СПЕЦИАЛИСТ</div>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-caption">А Н О М А Л И И</div>
+    <div class="units" id="aiUnits"></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-caption">Ф О Н Д</div>
+    <div class="units" id="playerUnits"></div>
+  </div>
+
+  <div class="game-bottom">
+    <div class="hand-panel panel">
+      <div class="hand-title">В А Ш А &nbsp;Р У К А</div>
+      <div class="hand" id="hand"></div>
+    </div>
+    <div class="side-panel panel">
+      <div class="ap-row">
+        <span class="ap-label">О Д</span>
+        <span class="ap-pips" id="apPips">●●●</span>
+      </div>
+      <div class="ap-row" style="margin-top:-4px;">
+        <span class="ap-label" style="font-size:9px;">ЗОНА-19</span>
+        <span style="font-size:12px; font-weight:800;" id="pHpNum">30/30</span>
+      </div>
+      <div class="hpbar" id="pBar" style="height:12px;"><div style="width:100%"></div></div>
+      <button class="btn btn-endturn" id="endTurnBtn">КОНЕЦ ХОДА</button>
+      <div class="hint" id="hint">Тап по карте — сыграть · тап по сотруднику — выбрать атакующего, затем цель.</div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- оверлей конца -->
+  <div class="overlay" id="gameOverOverlay">
+    <div class="result-card">
+      <div class="result-title win" id="resultTitle">ЗОНА-19 УСТОЯЛА</div>
+      <div class="result-stamp">У В Е Д О М Л Е Н И Е &nbsp;F O N D &nbsp;I N T E R N A L</div>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="result-btns">
+        <button class="btn btn-primary" id="rematchBtn" style="font-size:14px; padding:12px 22px;">РЕВАНШ</button>
+        <button class="btn btn-ghost" id="toMenuBtn" style="padding:12px 22px;">В МЕНЮ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ПРАВИЛА ============ -->
+<div class="modal" id="rulesModal">
+  <div class="modal-card">
+    <h2>П Р О Т О К О Л &nbsp;И Г Р Ы</h2>
+    <p><b>Цель.</b> Сведите HP Ядра Разлома к нулю. Если к 30-му ходу никто не пал — побеждает больший запас HP; равный — ничья.</p>
+    <p><b>Ход.</b> В начале хода вы добираете карту и восполняете <b>3 ОД</b>. Карты тратят ОД. Юниты выходят на поле (максимум 4) и могут атаковать в этот же ход. Протоколы применяются немедленно.</p>
+    <p><b>Бой.</b> Атака по юниту: урон равен АТК атакующего, защитник отвечает своим АТК. Атака по Ядру/Зоне безответна.</p>
+    <p><b>Управление.</b></p>
+    <ul>
+      <li>Тап по карте в руке — сыграть её.</li>
+      <li>Тап по сотруднику — выбрать атакующего; повторный тап — отменить.</li>
+      <li>Затем тап по аномалии — удар по ней, либо тап по панели «ЯДРО РАЗЛОМА» сверху — удар по базе.</li>
+      <li><b>Esc</b> — отмена выбора.</li>
+    </ul>
+    <p><b>Ключевые карты.</b></p>
+    <table>
+      <tr><th>КАРТА</th><th>ЭФФЕКТ</th></tr>
+      <tr><td>Доктор Клейн (2 ОД)</td><td>1/3, Зона +4 HP при выходе</td></tr>
+      <tr><td>Протокол Ё (1 ОД)</td><td>Добор 2 карт</td></tr>
+      <tr><td>Амнезиаки (2 ОД)</td><td>Зона +8 HP</td></tr>
+      <tr><td>Тревога (2 ОД)</td><td>2 урона всем аномалиям</td></tr>
+      <tr><td>Стазис-поле (2 ОД)</td><td>Аномалии обездвижены до своего хода</td></tr>
+    </table>
+    <p><b>Колода Разлома.</b> SCP-173, SCP-049, SCP-087-1, SCP-3008, SCP-096, SCP-106, SCP-682, а также «Нестабильность реальности» и «Шёпот из-за барьера».</p>
+    <p>Если колода пуста — добор бьёт усталостью (1, 2, 3…). Уничтоженные аномалии идут в счётчик «Сдержано».</p>
+    <button class="btn btn-primary" id="closeRulesBtn" style="margin-top:14px; font-size:13px; padding:12px 24px;">ПОНЯТНО, ДОКТОР</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================
+   ИСИПИ · ПРОТОКОЛ УДЕРЖАНИЯ — веб-движок (паритет с C++)
+   ===================================================== */
+const DEFS = [
+  {id:1, code:"d_class", name:"Сотрудник класса D", text:"1/1. Расходный персонал Зоны-19.", type:"personnel", cost:1, atk:1, hp:1, effect:null},
+  {id:2, code:"researcher", name:"Исследователь", text:"1/2. Знает слишком много.", type:"personnel", cost:2, atk:1, hp:2, effect:null},
+  {id:3, code:"mog_officer", name:"Офицер МОГ", text:"2/2. Отряд «Омега-7» на страже Зоны.", type:"personnel", cost:2, atk:2, hp:2, effect:null},
+  {id:4, code:"omega7", name:"Оперативник «Омега-7»", text:"3/2. Отстреливает аномалии на подходе.", type:"personnel", cost:3, atk:3, hp:2, effect:null},
+  {id:5, code:"containment_spec", name:"Специалист по содержанию", text:"2/3. Знает каждый болт в камерах.", type:"personnel", cost:3, atk:2, hp:3, effect:null},
+  {id:6, code:"dr_klein", name:"Доктор Клейн", text:"1/3. При розыгрыше: Зона +4 HP.", type:"personnel", cost:2, atk:1, hp:3, effect:"healOnPlay", value:4},
+  {id:7, code:"amnestics", name:"Амнезиаки", text:"Протокол: Зона восстанавливает 8 HP.", type:"protocol", cost:2, atk:0, hp:0, effect:"healFacility", value:8},
+  {id:8, code:"protocol_yo", name:"Протокол Ё", text:"Протокол: возьмите 2 карты.", type:"protocol", cost:1, atk:0, hp:0, effect:"draw", value:2},
+  {id:9, code:"alarm", name:"Тревога", text:"Протокол: 2 урона всем аномалиям.", type:"protocol", cost:2, atk:0, hp:0, effect:"aoeEnemy", value:2},
+  {id:10, code:"stasis", name:"Стазис-поле", text:"Протокол: враги обездвижены до своего хода.", type:"protocol", cost:2, atk:0, hp:0, effect:"stunEnemy", value:0},
+  {id:11, code:"scp173", name:"SCP-173 «Скульптура»", text:"Keter. 2/1. Неподвижен, пока вы смотрите.", type:"anomaly", cost:1, atk:2, hp:1, scpClass:"Keter"},
+  {id:12, code:"scp049", name:"SCP-049 «Чумной Доктор»", text:"Euclid. 2/2. Лечит всех. Навечно.", type:"anomaly", cost:2, atk:2, hp:2, scpClass:"Euclid"},
+  {id:13, code:"scp3008", name:"SCP-3008 «Гигант IKEA»", text:"Keter. 3/3. Сборка обязательна.", type:"anomaly", cost:3, atk:3, hp:3, scpClass:"Keter"},
+  {id:14, code:"scp087", name:"SCP-087-1 «Существо лестницы»", text:"Euclid. 3/2. Не смотрите вниз.", type:"anomaly", cost:3, atk:3, hp:2, scpClass:"Euclid"},
+  {id:15, code:"scp096", name:"SCP-096 «Скромник»", text:"Keter. 4/3. Не показывайте ему лицо.", type:"anomaly", cost:4, atk:4, hp:3, scpClass:"Keter"},
+  {id:16, code:"scp106", name:"SCP-106 «Старик»", text:"Keter. 4/4. Приходит сквозь стены.", type:"anomaly", cost:5, atk:4, hp:4, scpClass:"Keter"},
+  {id:17, code:"scp682", name:"SCP-682 «Жёсткий Низверженец»", text:"Keter. 6/6. Ненавидит всё живое.", type:"anomaly", cost:6, atk:6, hp:6, scpClass:"Keter"},
+  {id:18, code:"instability", name:"Нестабильность реальности", text:"Событие Разлома: 1 урон всем вашим юнитам.", type:"protocol", cost:2, atk:0, hp:0, effect:"aoeEnemy", value:1},
+  {id:19, code:"whisper", name:"Шёпот из-за барьера", text:"Событие Разлома: 3 урона по Зоне-19.", type:"protocol", cost:2, atk:0, hp:0, effect:"damageFace", value:3},
+];
+const DEF_BY_ID = Object.fromEntries(DEFS.map(d => [d.id, d]));
+const PLAYER_DECK = [[1,3],[2,3],[3,3],[4,2],[5,3],[6,2],[7,2],[8,2],[9,3],[10,2]];
+const AI_DECK = [[11,3],[12,3],[13,2],[14,3],[15,2],[16,2],[17,1],[18,4],[19,4]];
+
+const $ = sel => document.querySelector(sel);
+const state = {};
+let selectedUid = null;
+const logBuffer = [];
+
+function buildDeck(table){ const d=[]; for(const [id,n] of table) for(let i=0;i<n;i++) d.push(id); return d; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function newGame(difficulty){
+  Object.assign(state, {
+    difficulty, turn:1, winner:0, nextUid:1, selectedUid:null,
+    player:{hp:30,maxHp:30,ap:3,apMax:3,fatigue:0,contained:0,lostUnits:0,
+            deck:shuffle(buildDeck(PLAYER_DECK)),hand:[],field:[]},
+    ai:{hp:30,maxHp:30,ap:0,apMax:difficulty===1?2:difficulty===3?4:3,fatigue:0,contained:0,lostUnits:0,
+        deck:shuffle(buildDeck(AI_DECK)),hand:[],field:[]},
+  });
+  selectedUid = null; logBuffer.length = 0;
+  for(let i=0;i<4;i++){ drawCard(state.player); drawCard(state.ai); }
+  startPlayerTurn(true);
+  pushLog("Зона-19. Условия содержания в норме. Пока что.", true);
+  renderAll();
+}
+
+function drawCard(side){
+  if(side.deck.length === 0){
+    side.fatigue += 1; side.hp -= side.fatigue;
+    pushLog(`Колода пуста — усталость: −${side.fatigue} HP`, true);
+    checkWinner(); return;
+  }
+  side.hand.push(side.deck.pop());
+}
+
+function startPlayerTurn(first){
+  const p = state.player;
+  p.apMax = 3; p.ap = p.apMax;
+  for(const u of p.field){ u.canAttack = !u.stunned; u.stunned = false; }
+  if(!first) drawCard(p);
+}
+function startAiTurn(){
+  const a = state.ai;
+  a.ap = a.apMax;
+  for(const u of a.field){ u.canAttack = !u.stunned; u.stunned = false; }
+  drawCard(a);
+}
+
+function pushLog(msg, hot){
+  logBuffer.push({msg, hot: !!hot});
+  if(logBuffer.length > 5) logBuffer.shift();
+  const log = $('#log');
+  if(log) log.innerHTML = logBuffer.map(l => `<div class="log-line${l.hot?' hot':''}">${escapeHtml(l.msg)}</div>`).join("");
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function cleanupDead(){
+  for(const [side,isPlayer] of [[state.player,true],[state.ai,false]]){
+    const before = side.field.length;
+    side.field = side.field.filter(u => u.hp > 0);
+    const killed = before - side.field.length;
+    if(killed > 0){
+      side.lostUnits += killed;
+      if(isPlayer) state.ai.contained += killed; else state.player.contained += killed;
+      pushLog(isPlayer ? `${killed} сотрудник(а) пали` : `${killed} аномали(й) сдержано`, true);
+    }
+  }
+  checkWinner();
+}
+
+function checkWinner(){
+  if(state.winner) return;
+  const pDead = state.player.hp <= 0, aDead = state.ai.hp <= 0;
+  if(pDead && aDead) state.winner = 3;
+  else if(aDead) state.winner = 1;
+  else if(pDead) state.winner = 2;
+  else if(state.turn > 30) state.winner = state.player.hp === state.ai.hp ? 3 : (state.player.hp > state.ai.hp ? 1 : 2);
+}
+
+function summon(side, def, isAi){
+  if(side.field.length >= 4) return false;
+  side.field.push({uid: state.nextUid++, defId: def.id, atk: def.atk, hp: def.hp, maxHp: def.hp,
+                   canAttack: true, stunned: false, fresh: true});
+  return true;
+}
+
+function resolveProtocol(side, def, isAi){
+  const enemy = isAi ? state.player : state.ai;
+  switch(def.effect){
+    case "healFacility": case "healOnPlay":
+      side.hp = Math.min(side.maxHp, side.hp + (def.value||0));
+      pushLog(`${def.name}: +${def.value} HP Зоне-19`);
+      break;
+    case "aoeEnemy":
+      for(const u of enemy.field) u.hp -= def.value;
+      pushLog(`${def.name}: ${def.value} урона по полю противника`, true);
+      cleanupDead();
+      break;
+    case "damageFace":
+      enemy.hp -= def.value;
+      pushLog(`${def.name}: ${def.value} урона по ${isAi ? "Зоне-19" : "Ядру"}`, true);
+      checkWinner();
+      break;
+    case "draw":
+      for(let i=0;i<def.value;i++) drawCard(side);
+      pushLog(`${def.name}: добор ${def.value} карт`);
+      break;
+    case "stunEnemy":
+      for(const u of enemy.field){ u.stunned = true; u.canAttack = false; }
+      pushLog(`${def.name}: враги обездвижены`, true);
+      break;
+  }
+}
+
+function playCard(handIndex){
+  if(state.winner) return false;
+  const p = state.player;
+  if(handIndex < 0 || handIndex >= p.hand.length) return false;
+  const def = DEF_BY_ID[p.hand[handIndex]];
+  if(p.ap < def.cost){ pushLog("Не хватает ОД"); return false; }
+  if(def.type !== "protocol" && p.field.length >= 4){ pushLog("Поле заполнено (макс. 4)"); return false; }
+  p.ap -= def.cost;
+  p.hand.splice(handIndex, 1);
+  if(def.type === "protocol"){
+    resolveProtocol(p, def, false);
+  } else {
+    summon(p, def, false);
+    if(def.effect === "healOnPlay"){
+      p.hp = Math.min(p.maxHp, p.hp + (def.value||0));
+      pushLog(`${def.name}: Зона +${def.value} HP`);
+    } else {
+      pushLog(`В игру вступает: ${def.name}`, true);
+    }
+  }
+  sfx("play");
+  checkWinner();
+  return true;
+}
+
+function attackWith(attackerUid, targetUid){
+  if(state.winner) return false;
+  const p = state.player, a = state.ai;
+  const me = p.field.find(u => u.uid === attackerUid);
+  if(!me || !me.canAttack) return false;
+  if(targetUid === -1){
+    a.hp -= me.atk;
+    pushLog(`Удар по Ядру Разлома: −${me.atk} HP`, true);
+    sfx("hit");
+  } else {
+    const tgt = a.field.find(u => u.uid === targetUid);
+    if(!tgt) return false;
+    const myAtk = me.atk, dAtk = tgt.atk;
+    me.hp -= dAtk; tgt.hp -= myAtk;
+    pushLog(`${DEF_BY_ID[me.defId].name} ↔ ${DEF_BY_ID[tgt.defId].name}`, true);
+    sfx("hit");
+    cleanupDead();
+  }
+  me.canAttack = false;
+  checkWinner();
+  return true;
+}
+
+/* ---------- ход ИИ (зеркалит aiTakeTurn из C++ движка) ---------- */
+function aiTurn(){
+  startAiTurn();
+  if(state.winner) return;
+  const a = state.ai;
+  for(let guard=0; guard<12 && !state.winner; guard++){
+    if(!aiPlayOne()) break;
+  }
+  aiDeclareAttacks();
+}
+function aiPlayOne(){
+  const a = state.ai;
+  if(a.hand.length === 0) return false;
+  let bestIdx=-1, bestScore=-1;
+  a.hand.forEach((id, i) => {
+    const def = DEF_BY_ID[id];
+    if(def.cost > a.ap) return;
+    if(def.type !== "protocol" && a.field.length >= 4) return;
+    let score = def.cost*10;
+    if(def.type !== "protocol") score += def.atk + def.hp + 6; else score += 14;
+    if(def.effect === "aoeEnemy") score += state.player.field.length*4;
+    if(def.effect === "damageFace" && state.player.field.length === 0) score += 6;
+    if(score > bestScore){ bestScore = score; bestIdx = i; }
+  });
+  if(bestIdx < 0) return false;
+  const def = DEF_BY_ID[a.hand[bestIdx]];
+  a.ap -= def.cost;
+  a.hand.splice(bestIdx, 1);
+  if(def.type === "protocol"){ resolveProtocol(a, def, true); }
+  else {
+    summon(a, def, true);
+    pushLog(`Разлом выпускает: ${def.name}`, true);
+  }
+  return true;
+}
+function aiDeclareAttacks(){
+  const a = state.ai;
+  for(const unit of [...a.field]){
+    if(state.winner) return;
+    const me = a.field.find(u => u.uid === unit.uid);
+    if(!me || !me.canAttack || me.atk <= 0) continue;
+    if(state.player.field.length > 0){
+      const tgt = state.player.field.reduce((m,u) => u.hp < m.hp ? u : m);
+      me.hp -= tgt.atk; tgt.hp -= me.atk;
+      pushLog(`${DEF_BY_ID[me.defId].name} атакует сотрудника`, true);
+      cleanupDead();
+    } else {
+      state.player.hp -= me.atk;
+      pushLog(`${DEF_BY_ID[me.defId].name} бьёт Зону-19: −${me.atk} HP`, true);
+      sfx("hit");
+    }
+    me.canAttack = false;
+    checkWinner();
+  }
+}
+
+function endTurn(){
+  if(state.winner) return;
+  selectedUid = null;
+  $('#endTurnBtn').disabled = true;
+  $('#turnPhase').textContent = "Р А З Л О М   Д В И Ж Е Т С Я …";
+  pushLog("Ход Разлома…");
+  setTimeout(() => {
+    aiTurn();
+    if(!state.winner){
+      state.turn += 1;
+      startPlayerTurn(false);
+      pushLog("Ваш ход, Доктор.", true);
+    }
+    $('#endTurnBtn').disabled = !!state.winner;
+    renderAll();
+    if(state.winner) showGameOver();
+  }, 650);
+}
+
+/* ---------- рендер ---------- */
+function renderAll(){
+  const p = state.player, a = state.ai;
+  // полосы HP
+  const aiBar = $('#aiBar'), pBar = $('#pBar');
+  const aiFrac = Math.max(0, a.hp) / a.maxHp, pFrac = Math.max(0, p.hp) / p.maxHp;
+  aiBar.querySelector('div').style.width = (aiFrac*100) + "%";
+  pBar.querySelector('div').style.width = (pFrac*100) + "%";
+  aiBar.classList.toggle('low', aiFrac < 0.35); aiBar.classList.toggle('mid', aiFrac >= 0.35 && aiFrac < 0.7);
+  pBar.classList.toggle('low', pFrac < 0.35); pBar.classList.toggle('mid', pFrac >= 0.35 && pFrac < 0.7);
+  $('#aiHpNum').textContent = `${Math.max(0,a.hp)}/${a.maxHp}`;
+  $('#pHpNum').textContent = `${Math.max(0,p.hp)}/${p.maxHp}`;
+  $('#aiInfo').textContent = `Аномалий в колоде: ${a.deck.length} · На руке: ${a.hand.length} · Сдержано вами: ${p.contained}`;
+  $('#turnNum').textContent = "ХОД " + state.turn;
+  $('#turnPhase').textContent = state.winner ? "О П Е Р А Ц И Я   О К О Н Ч Е Н А" : "В А Ш   Х О Д";
+  // ОД-пипсы
+  let pips = "";
+  for(let i=0;i<p.apMax;i++) pips += i < p.ap ? "●" : `<span class="off">●</span>`;
+  $('#apPips').innerHTML = pips;
+  renderField($('#aiUnits'), a.field, 'ai');
+  renderField($('#playerUnits'), p.field, 'player');
+  renderHand(p.hand);
+  $('#corePanel').classList.toggle('targetable', selectedUid !== null);
+  $('#hint').textContent = selectedUid !== null
+    ? "Цель выбрана: тапните по аномалии — или по Ядру (верхняя панель). Esc — отмена."
+    : "Тап по карте — сыграть · тап по сотруднику — выбрать атакующего, затем цель.";
+}
+
+function renderField(container, field, side){
+  container.innerHTML = "";
+  if(field.length === 0){
+    container.innerHTML = `<div class="field-empty">${side === 'ai' ? 'П О Л Е   Ч И С Т О' : 'Н Е К О Г О   В Ы С Т А В И Т Ь'}</div>`;
+    return;
+  }
+  for(const u of field){
+    const def = DEF_BY_ID[u.defId];
+    const el = document.createElement('div');
+    const cls = (def.scpClass || 'personnel').toLowerCase();
+    el.className = `unit ${side === 'ai' ? 'anomaly' : 'personnel'}` +
+      (u.stunned ? " stunned" : "") +
+      (side === 'player' ? " own" : "") +
+      (side === 'player' && selectedUid === u.uid ? " selected" : "") +
+      (side === 'ai' && selectedUid !== null ? " targetable" : "");
+    const stripeColor = def.scpClass ? ({Keter:'var(--keter)',Euclid:'var(--euclid)',Safe:'var(--safe)'}[def.scpClass]) : '#4d6378';
+    el.innerHTML = `
+      <div class="u-class">${def.scpClass ? "■ " + def.scpClass.toUpperCase() : "Ф О Н Д"}</div>
+      <div class="stripe" style="background:${stripeColor}"></div>
+      <div class="u-name">${escapeHtml(def.name)}</div>
+      <div class="u-stats"><span class="atk">⚔ ${u.atk}</span><span class="hp">✚ ${u.hp}/${u.maxHp}</span></div>`;
+    el.addEventListener('click', () => onUnitClick(u, side));
+    container.appendChild(el);
+  }
+}
+
+function renderHand(hand){
+  const box = $('#hand');
+  box.innerHTML = "";
+  hand.forEach((id, i) => {
+    const def = DEF_BY_ID[id];
+    const affordable = state.player.ap >= def.cost;
+    const el = document.createElement('div');
+    el.className = "card" + (affordable ? "" : " unaffordable");
+    const stripeClass = def.scpClass ? def.scpClass.toLowerCase() : "";
+    const stats = (def.type !== "protocol") ? `<div class="c-stats">⚔ ${def.atk} · ✚ ${def.hp}</div>` : "";
+    const typeTag = {personnel:"ЛЮДИ", anomaly:"SCP", protocol:"ПРОТ"}[def.type];
+    el.innerHTML = `
+      <div class="cost">${def.cost}</div>
+      <div class="type-tag">${typeTag}</div>
+      <div class="stripe ${stripeClass}"></div>
+      <div class="c-name">${escapeHtml(def.name)}</div>
+      ${stats}
+      <div class="c-text">${escapeHtml(def.text)}</div>`;
+    el.addEventListener('click', () => {
+      if(state.winner) return;
+      const wasSelected = selectedUid;
+      if(playCard(i)){ selectedUid = null; renderAll(); if(state.winner) showGameOver(); }
+      else renderAll();
+      void wasSelected;
+    });
+    box.appendChild(el);
+  });
+}
+
+function onUnitClick(unit, side){
+  if(state.winner) return;
+  if(side === 'player'){
+    if(!unit.canAttack){ pushLog("Этот юнит не может атаковать сейчас"); renderAll(); return; }
+    selectedUid = (selectedUid === unit.uid) ? null : unit.uid;
+    sfx("select");
+    renderAll();
+    return;
+  }
+  if(selectedUid === null){ pushLog("Сначала выберите атакующего"); renderAll(); return; }
+  const ok = attackWith(selectedUid, unit.uid);
+  if(ok) selectedUid = null;
+  renderAll();
+  if(state.winner) showGameOver();
+}
+
+function showGameOver(){
+  const w = state.winner;
+  const title = $('#resultTitle');
+  title.className = "result-title " + (w === 1 ? "win" : w === 2 ? "lose" : "draw");
+  title.textContent = w === 1 ? "ЗОНА-19 УСТОЯЛА" : w === 2 ? "РАЗЛОМ ВЫШЕЛ НАРУЖУ" : "ВЗАИМНОЕ УНИЧТОЖЕНИЕ";
+  const p = state.player, a = state.ai;
+  $('#resultStats').innerHTML =
+    `Ходов: <b>${state.turn}</b> · Аномалий сдержано: <b>${p.contained}</b><br>` +
+    `Потеряно оперативников: <b>${p.lostUnits}</b><br>` +
+    `HP: Зона-19 <b>${Math.max(0,p.hp)}</b> · Ядро <b>${Math.max(0,a.hp)}</b>`;
+  $('#gameOverOverlay').classList.add('active');
+  // статистика
+  const stats = readStats();
+  if(w === 1) stats.w++; else if(w === 2) stats.l++; else stats.d++;
+  localStorage.setItem('isipi_stats', JSON.stringify(stats));
+  renderMenuStats();
+  sfx(w === 1 ? "win" : "lose");
+}
+
+function readStats(){
+  try{ return Object.assign({w:0,l:0,d:0}, JSON.parse(localStorage.getItem('isipi_stats') || "{}")); }
+  catch{ return {w:0,l:0,d:0}; }
+}
+function renderMenuStats(){
+  const s = readStats();
+  $('#menuStats').innerHTML = `ФОНД: <b>${s.w}</b> побед · <b>${s.l}</b> поражений · <b>${s.d}</b> ничьих`;
+}
+
+/* ---------- звук (WebAudio) ---------- */
+let audioCtx = null;
+function sfx(kind){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime;
+    const note = (freq, dur, type, gain, when) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t + when);
+      g.gain.exponentialRampToValueAtTime(gain, t + when + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + when + dur);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t + when); o.stop(t + when + dur + 0.02);
+    };
+    if(kind === "play"){ note(520, .12, "square", .05, 0); note(780, .1, "square", .04, .07); }
+    else if(kind === "hit"){ note(140, .16, "sawtooth", .09, 0); note(90, .22, "sawtooth", .08, .08); }
+    else if(kind === "select"){ note(660, .06, "sine", .05, 0); }
+    else if(kind === "win"){ [523,659,784,1046].forEach((f,i) => note(f, .34, "triangle", .07, i*.16)); }
+    else if(kind === "lose"){ [392,330,262,196].forEach((f,i) => note(f, .4, "sawtooth", .06, i*.2)); }
+  }catch(e){ /* звук недоступен — не страшно */ }
+}
+
+/* ---------- навигация ---------- */
+function show(screenId){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === screenId));
+}
+
+let currentDifficulty = 2;
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentDifficulty = +btn.dataset.diff;
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('sel', b === btn));
+    sfx("select");
+  });
+});
+$('#startBtn').addEventListener('click', () => {
+  $('#diffChip').textContent = "УГРОЗА: " + ({1:"СОТРУДНИК",2:"СПЕЦИАЛИСТ",3:"КЕТЕР"}[currentDifficulty]);
+  $('#gameOverOverlay').classList.remove('active');
+  show('game');
+  newGame(currentDifficulty);
+});
+$('#rulesBtn').addEventListener('click', () => $('#rulesModal').classList.add('active'));
+$('#closeRulesBtn').addEventListener('click', () => $('#rulesModal').classList.remove('active'));
+$('#rulesModal').addEventListener('click', e => { if(e.target.id === 'rulesModal') $('#rulesModal').classList.remove('active'); });
+$('#exitBtn').addEventListener('click', () => show('menu'));
+$('#toMenuBtn').addEventListener('click', () => { $('#gameOverOverlay').classList.remove('active'); show('menu'); });
+$('#rematchBtn').addEventListener('click', () => { $('#gameOverOverlay').classList.remove('active'); newGame(currentDifficulty); });
+$('#endTurnBtn').addEventListener('click', endTurn);
+$('#corePanel').addEventListener('click', () => {
+  if(selectedUid !== null && !state.winner){
+    attackWith(selectedUid, -1);
+    selectedUid = null;
+    renderAll();
+    if(state.winner) showGameOver();
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ selectedUid = null; renderAll(); }
+});
+
+renderMenuStats();
+</script>
+</body>
+</html>

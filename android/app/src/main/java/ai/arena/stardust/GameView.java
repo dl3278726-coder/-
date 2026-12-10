@@ -1,0 +1,281 @@
+package ai.arena.stardust;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.view.MotionEvent;
+import android.view.View;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+
+/** Native Java game view. No WebView or JavaScript is used. */
+public final class GameView extends View {
+    private static final float W = 1080f, H = 720f;
+    private static final int TITLE=0, SELECT=1, WORLD=2, DIALOGUE=3, MENU=4,
+            ATTACK=5, DODGE=6, UPGRADE=7, GAME_OVER=8, END=9;
+
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Random random = new Random();
+    private final SharedPreferences prefs;
+    private final List<Bullet> bullets = new ArrayList<>();
+    private final List<MiniMob> mobs = new ArrayList<>();
+
+    private int state=TITLE, enemyIndex=0, enemyHp=450, hp=40, maxHp=40;
+    private int characterIndex=0, upgradePoints=0, vitality=0, power=0, speed=0, defense=0;
+    private int zone=0, dialogueStep=0, patternCounter=0, heldX=0, heldY=0;
+    private float playerX=110, playerY=600, goalX=520, goalY=590, cameraX=0, cameraY=0;
+    private float soulX=470, soulY=520, stateTimer=0, spawnTimer=0, attackCursor=0, attackDirection=1;
+    private float worldAttackTimer=0, invulnerable=0, touchTargetX=-1, touchTargetY=-1;
+    private long lastFrame=System.nanoTime();
+    private boolean draggingSoul=false, itemAvailable=true, standUsed=false;
+
+    private static final String[] ENEMY_NAMES = {
+        "НОРИАКИ КАКЁИН","ГРЭЙ ФЛАЙ","КАПИТАН ТЕННИЛЬ","ФОРЕВЕР","ДЕВО ПРОКЛЯТЫЙ",
+        "РАББЕР СОУЛ","ДЖЕЙ ГЕЙЛ","ХОЛ ХОРС","НЕНА","ЗИ-ЗИ","ЭНЬЯ","СТИЛИ ДЭН",
+        "АРАБИЯ ФЭТС","МЭННИШ БОЙ","КАМЕО","МИДЛЕР","Н’ДУЛ","ОИНГО","БОИНГО",
+        "ЧАКА И АНУБИС","МАРАЯ","АЛЕССИ","ДАНИЭЛЬ Д’АРБИ","ПЕТ ШОП",
+        "ТЕЛЕНС Д’АРБИ","КЕННИ ДЖИ","ВАНИЛЛА АЙС","НУКЕСАКУ","ДИО"
+    };
+    private static final String[] STANDS = {
+        "HIEROPHANT GREEN","TOWER OF GRAY","DARK BLUE MOON","STRENGTH","EBONY DEVIL",
+        "YELLOW TEMPERANCE","HANGED MAN","EMPEROR","EMPRESS","WHEEL OF FORTUNE","JUSTICE",
+        "LOVERS","THE SUN","DEATH THIRTEEN","JUDGEMENT","HIGH PRIESTESS","GEB","KHNUM",
+        "TOHTH","ANUBIS","BASTET","SETHAN","OSIRIS","HORUS","ATUM","TENORE SAX",
+        "CREAM","VAMPIRE","THE WORLD"
+    };
+    private static final String[] PLACES = {
+        "ШКОЛА ДЖОТАРО","САМОЛЁТ В ГОНКОНГ","ЮЖНО-КИТАЙСКОЕ МОРЕ","КОРАБЛЬ STRENGTH",
+        "ОТЕЛЬ СИНГАПУРА","КАНАТНАЯ ДОРОГА","ПЕРЕУЛКИ КАЛЬКУТТЫ","ПЛОЩАДЬ КАЛЬКУТТЫ",
+        "БОЛЬНИЦА ВАРАНАСИ","ГОРНАЯ ДОРОГА","ГОРОД-ПРИЗРАК","РЫНОК КАРАЧИ",
+        "АРАВИЙСКАЯ ПУСТЫНЯ","МИР СНОВ","ОСТРОВ В КРАСНОМ МОРЕ","ДНО КРАСНОГО МОРЯ",
+        "ЕГИПЕТСКАЯ ПУСТЫНЯ","КАФЕ АСУАНА","ВОКЗАЛ АСУАНА","БЕРЕГ НИЛА","УЛИЦЫ ЛУКСОРА",
+        "ПЕРЕУЛОК ЛУКСОРА","КАЗИНО Д’АРБИ","ВОРОТА ОСОБНЯКА","ИГРОВОЙ ЗАЛ",
+        "ИЛЛЮЗОРНЫЙ ЛАБИРИНТ","ОСОБНЯК ДИО","ЛЕСТНИЦА К ГРОБУ","МОСТ КАИРА"
+    };
+    private static final String[][] MOVES = {
+        {"ИЗУМРУДНАЯ СЕТЬ","НИТИ HIEROPHANT"},{"БАШЕННАЯ ИГЛА","СВЕРХЗВУКОВОЙ РОЙ"},
+        {"ПАНЦИРНЫЕ РЕЗАКИ","ПОДВОДНЫЙ ВОДОВОРОТ"},{"СТАЛЬНАЯ КЛЕТКА","КОРАБЕЛЬНЫЕ КРЮКИ"},
+        {"ПРОКЛЯТАЯ КУКЛА","СКРЫТЫЕ ЛЕЗВИЯ"},{"ПОГЛОЩЕНИЕ МАТЕРИИ","ЖЁЛТАЯ КОПИЯ"},
+        {"ПРЫЖОК ПО ОТРАЖЕНИЯМ","СТЕКЛЯННЫЙ РАЗРЕЗ"},{"ИЗОГНУТАЯ ПУЛЯ","РИКОШЕТ EMPEROR"},
+        {"ПАРАЗИТИЧЕСКИЙ НАРОСТ","КРОВАВЫЙ ЗАХВАТ"},{"ТАРАН WHEEL OF FORTUNE","БЕНЗИНОВЫЙ ЗАЛП"},
+        {"АРМИЯ МЕРТВЕЦОВ","НИТИ ИЗ РАН"},{"ВТОРЖЕНИЕ LOVERS","ОТРАЖЕНИЕ БОЛИ"},
+        {"СОЛНЕЧНЫЙ ЛУЧ","ТЕПЛОВОЙ МИРАЖ"},{"КОСА МИРА СНОВ","КОЛЕСО КОШМАРОВ"},
+        {"ГЛИНЯНЫЕ ДВОЙНИКИ","ТРИ ЖЕЛАНИЯ"},{"МИНЕРАЛЬНЫЕ КЛЫКИ","СЖАТИЕ ГЛУБИНЫ"},
+        {"ВОДЯНОЙ КЛИНОК","УДАР ИЗ-ПОД ПЕСКА"},{"ВЗРЫВНОЙ АПЕЛЬСИН","ЛОЖНЫЙ ДВОЙНИК"},
+        {"СТРАНИЦА СУДЬБЫ","ПРЕДСКАЗАННАЯ ЛОВУШКА"},{"ЗАПОМИНАЮЩИЙ КЛИНОК","ОДЕРЖИМОСТЬ ANUBIS"},
+        {"МАГНИТНОЕ СТОЛКНОВЕНИЕ","ЛИВЕНЬ МЕТАЛЛА"},{"ОМОЛАЖИВАЮЩАЯ ТЕНЬ","ДЕТСКАЯ ЛОВУШКА"},
+        {"СТАВКА ДУШОЙ","ПОКЕРНЫЙ ШКВАЛ"},{"БУРЯ СОСУЛЕК","ЛЕДЯНАЯ ТЮРЬМА"},
+        {"ЧТЕНИЕ ДУШИ","GAME OVER"},{"ИЛЛЮЗОРНЫЙ КОРИДОР","ЗВУКОВОЙ ЛАБИРИНТ"},
+        {"СФЕРА ПУСТОТЫ","СПИРАЛЬНОЕ СТИРАНИЕ"},{"ПРЫЖОК ВАМПИРА","УКУС ЧЕТЫРЁХ ЛИЦ"},
+        {"ОСТАНОВКА ВРЕМЕНИ: НОЖИ","ROAD ROLLER!"}
+    };
+
+    private static final CharacterData[] CHARACTERS = {
+        new CharacterData("ДЖОТАРО КУДЖО","STAR PLATINUM",Color.rgb(255,54,91),0,.10f,0,0),
+        new CharacterData("ДЖОЗЕФ ДЖОСТАР","HERMIT PURPLE",Color.rgb(182,108,255),18,0,0,0),
+        new CharacterData("МОХАММЕД АВДОЛ","MAGICIAN’S RED",Color.rgb(255,122,40),6,.05f,0,1),
+        new CharacterData("ИГГИ","THE FOOL",Color.rgb(232,198,144),-4,0,.22f,0),
+        new CharacterData("ПОЛЬНАРЕФФ","SILVER CHARIOT",Color.rgb(185,232,255),0,.18f,.06f,0),
+        new CharacterData("КАКЁИН","HIEROPHANT GREEN",Color.rgb(68,223,154),4,.06f,.10f,0)
+    };
+
+    public GameView(Context context) {
+        super(context);
+        setFocusable(true);
+        prefs=context.getSharedPreferences("stardust_java_save",Context.MODE_PRIVATE);
+        p.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));
+    }
+
+    @Override protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        float sx=getWidth()/W, sy=getHeight()/H;
+        canvas.save(); canvas.scale(sx,sy);
+        long now=System.nanoTime(); float dt=Math.min(.034f,(now-lastFrame)/1_000_000_000f); lastFrame=now;
+        update(dt);
+        if(state==TITLE) drawTitle(canvas);
+        else if(state==SELECT) drawSelect(canvas);
+        else if(state==WORLD) drawWorld(canvas);
+        else drawBattle(canvas);
+        canvas.restore();
+        postInvalidateOnAnimation();
+    }
+
+    private void update(float dt) {
+        stateTimer+=dt; if(invulnerable>0)invulnerable-=dt; if(worldAttackTimer>0)worldAttackTimer-=dt;
+        if(state==WORLD) updateWorld(dt);
+        if(state==DODGE) updateDodge(dt);
+        if(state==ATTACK){attackCursor+=attackDirection*680*dt;if(attackCursor>690){attackCursor=690;attackDirection=-1;}if(attackCursor<0){attackCursor=0;attackDirection=1;}}
+    }
+
+    private void drawTitle(Canvas c) {
+        fill(c,Color.rgb(10,6,15));
+        p.setColor(Color.rgb(67,31,84));c.drawCircle(820,180,290,p);
+        text(c,"STARDUST",70,190,92,Color.WHITE);
+        text(c,"ПОСЛЕДНЯЯ ОСТАНОВКА",82,252,27,Color.rgb(247,197,59));
+        text(c,"НАТИВНАЯ JAVA-ВЕРСИЯ ДЛЯ ANDROID",80,305,16,Color.rgb(166,145,178));
+        button(c,rect(80,430,410,500),prefs.contains("enemy" )?"ПРОДОЛЖИТЬ":"НАЧАТЬ ИГРУ",Color.rgb(247,197,59));
+        if(prefs.contains("enemy")) button(c,rect(440,430,680,500),"НОВАЯ ИГРА",Color.rgb(85,63,96));
+        text(c,"29 БОССОВ · МИНИ-ВРАГИ · УЛУЧШЕНИЯ",82,555,14,Color.rgb(139,119,151));
+    }
+
+    private void drawSelect(Canvas c) {
+        fill(c,Color.rgb(13,8,19));text(c,"ВЫБЕРИ КРЕСТОНОСЦА",55,70,42,Color.WHITE);
+        for(int i=0;i<CHARACTERS.length;i++){
+            int col=i%3,row=i/3;float x=55+col*340,y=115+row*260;
+            CharacterData ch=CHARACTERS[i];
+            p.setStyle(Paint.Style.FILL);p.setColor(Color.rgb(24,16,31));c.drawRoundRect(rect(x,y,x+310,y+230),12,12,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(4);p.setColor(ch.color);c.drawRoundRect(rect(x,y,x+310,y+230),12,12,p);p.setStyle(Paint.Style.FILL);
+            drawHero(c,x+55,y+98,ch,i,1.5f);
+            text(c,ch.name,x+115,y+55,18,Color.WHITE);text(c,ch.stand,x+115,y+85,12,ch.color);
+            String bonus=i==0?"УРОН +10%":i==1?"+18 ОЗ":i==2?"ЗАЩИТА +1":i==3?"СКОРОСТЬ +22%":i==4?"УРОН +18%":"СИЛА И СКОРОСТЬ";
+            text(c,bonus,x+115,y+130,12,Color.rgb(184,163,197));
+        }
+    }
+
+    private void drawWorld(Canvas c) {
+        int chapter=enemyIndex<2?0:enemyIndex<16?1:enemyIndex<22?2:3;
+        int[] colors={Color.rgb(48,54,79),Color.rgb(79,55,61),Color.rgb(132,91,52),Color.rgb(59,29,58)};
+        fill(c,colors[chapter]);c.save();c.translate(-cameraX,-cameraY);
+        p.setColor(Color.rgb(184,143,96));c.drawRect(0,520,1800,680,p);c.drawRect(500,0,650,1100,p);c.drawRect(1250,0,1390,1100,p);
+        drawLocationLandmark(c);
+        int[][] buildings={{0,0,360,220},{650,0,1000,180},{1350,0,1800,230},{0,850,360,1100},{720,850,1070,1100},{1450,820,1800,1100},{430,350,670,500},{980,320,1200,470},{1450,380,1710,530}};
+        for(int[] b:buildings){p.setColor(Color.rgb(25,17,31));c.drawRect(b[0],b[1],b[2],b[3],p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(5);p.setColor(Color.rgb(103,77,105));c.drawRect(b[0],b[1],b[2],b[3],p);p.setStyle(Paint.Style.FILL);}
+        for(MiniMob mob:mobs) if(mob.hp>0) drawMini(c,mob);
+        drawGoal(c);drawHero(c,playerX,playerY,CHARACTERS[characterIndex],characterIndex,1f);
+        c.restore();
+        p.setColor(Color.argb(220,8,5,12));c.drawRect(18,15,1062,52,p);
+        text(c,PLACES[enemyIndex],30,42,15,Color.WHITE);textRight(c,CHARACTERS[characterIndex].name+" · ОЗ "+hp+"/"+maxHp,1045,42,14,CHARACTERS[characterIndex].color);
+        p.setColor(Color.argb(220,8,5,12));c.drawRect(18,65,520,148,p);
+        text(c,"ЦЕЛЬ: "+ENEMY_NAMES[enemyIndex],32,91,16,Color.rgb(247,197,59));
+        text(c,"ЗОНА "+(zone+1)+" / 3 · "+(zone==2?"НАЙДИ ВРАГА":"ДОБЕРИСЬ ДО ПЕРЕХОДА"),32,122,12,Color.rgb(188,170,198));
+        drawWorldControls(c);
+        if(worldAttackTimer>0){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(9);p.setColor(CHARACTERS[characterIndex].color);c.drawCircle(540,360,worldAttackTimer*240,p);p.setStyle(Paint.Style.FILL);}
+    }
+
+    private void drawLocationLandmark(Canvas c){
+        int mode=enemyIndex%10;p.setColor(mode==2?Color.rgb(40,105,130):Color.rgb(45,27,54));
+        if(mode==1){Path plane=new Path();plane.moveTo(850,245);plane.lineTo(1550,280);plane.lineTo(950,330);plane.close();c.drawPath(plane,p);}
+        else if(mode==2){p.setColor(Color.rgb(31,91,112));c.drawRect(0,250,1800,510,p);}
+        else if(mode==3){Path ship=new Path();ship.moveTo(830,300);ship.lineTo(1500,300);ship.lineTo(1350,450);ship.lineTo(900,450);ship.close();c.drawPath(ship,p);}
+        else if(mode==8){p.setColor(Color.rgb(247,197,59));c.drawCircle(1050,210,95,p);}
+        else {c.drawRect(820,160,1160,310,p);p.setColor(Color.rgb(247,197,59));for(int i=0;i<5;i++)c.drawRect(850+i*58,190,875+i*58,230,p);}
+        text(c,PLACES[enemyIndex],820,480,17,Color.rgb(247,197,59));
+    }
+
+    private void drawWorldControls(Canvas c){
+        button(c,rect(90,540,160,610),"▲",Color.rgb(42,26,54));button(c,rect(20,610,90,680),"◀",Color.rgb(42,26,54));
+        button(c,rect(90,610,160,680),"▼",Color.rgb(42,26,54));button(c,rect(160,610,230,680),"▶",Color.rgb(42,26,54));
+        button(c,rect(890,575,1050,680),"✦ АТАКА",worldAttackTimer>0?Color.rgb(247,197,59):Color.rgb(42,26,54));
+    }
+
+    private void updateWorld(float dt){
+        float heroSpeed=205*(1+speed*.05f+CHARACTERS[characterIndex].speedBonus);float dx=heldX,dy=heldY;
+        if(dx==0&&dy==0&&touchTargetX>=0){float vx=touchTargetX-playerX,vy=touchTargetY-playerY,d=(float)Math.hypot(vx,vy);if(d>8){dx=vx/d;dy=vy/d;}else{touchTargetX=-1;touchTargetY=-1;}}
+        if(dx!=0&&dy!=0){dx*=.707f;dy*=.707f;}playerX=clamp(playerX+dx*heroSpeed*dt,25,1775);playerY=clamp(playerY+dy*heroSpeed*dt,70,1065);
+        for(MiniMob mob:mobs){if(mob.hp<=0)continue;float vx=playerX-mob.x,vy=playerY-mob.y,d=(float)Math.hypot(vx,vy);if(d<250&&d>30){mob.x+=vx/d*34*dt;mob.y+=vy/d*34*dt;}if(d<32&&invulnerable<=0){hp=Math.max(1,hp-Math.max(1,2-defense-CHARACTERS[characterIndex].defense));invulnerable=1;}}
+        cameraX=clamp(playerX-W/2,0,720);cameraY=clamp(playerY-H/2,0,380);
+        if(Math.hypot(playerX-goalX,playerY-goalY)<55){zone++;if(zone>=3)startEncounter();else setGoal();}
+    }
+
+    private void setGoal(){int route=enemyIndex%3;if(route==0){goalX=zone==0?520:zone==1?980:1640;goalY=zone==1?620:690;}else if(route==1){goalX=zone==0?390:zone==1?930:1580;goalY=zone==2?310:290;}else{goalX=zone==0?390:zone==1?930:1640;goalY=zone==1?280:680;}}
+
+    private void spawnMobs(){mobs.clear();float[][] pos={{300,340},{780,730},{1120,700},{1390,290},{1510,720}};for(int i=0;i<pos.length;i++)mobs.add(new MiniMob(pos[i][0],pos[i][1],2+(enemyIndex+i)%3,(enemyIndex+i)%6));}
+
+    private void worldAttack(){if(worldAttackTimer>0)return;worldAttackTimer=.5f;float radius=characterIndex==5?175:characterIndex==2?150:120;int damage=(characterIndex==0||characterIndex==4)?2:1;for(MiniMob mob:mobs)if(mob.hp>0&&Math.hypot(mob.x-playerX,mob.y-playerY)<radius){mob.hp-=damage;if(mob.hp<=0)hp=Math.min(maxHp,hp+2);}}
+
+    private void drawGoal(Canvas c){p.setColor(zone==2?Color.rgb(255,54,91):Color.rgb(247,197,59));c.drawCircle(goalX,goalY,30,p);textCentered(c,zone==2?ENEMY_NAMES[enemyIndex]:"ПЕРЕХОД",goalX,goalY+58,11,Color.WHITE);if(zone==2)drawEnemyModel(c,goalX,goalY-20,.45f);}
+
+    private void drawMini(Canvas c,MiniMob m){int[] cs={0xff76916c,0xffd74b76,0xffac62dd,0xff633047,0xffa87653,0xffb9b5c6};p.setColor(cs[m.type]);c.drawCircle(m.x,m.y-20,15,p);c.drawRect(m.x-18,m.y-7,m.x+18,m.y+30,p);textCentered(c,""+m.hp,m.x,m.y-40,11,Color.WHITE);}
+
+    private void startEncounter(){zone=0;touchTargetX=-1;enemyHp=450;itemAvailable=true;standUsed=false;dialogueStep=0;state=DIALOGUE;save();}
+
+    private void drawBattle(Canvas c){
+        fill(c,Color.rgb(11,7,15));drawStandAndEnemy(c);
+        text(c,CHARACTERS[characterIndex].name,35,350,18,CHARACTERS[characterIndex].color);text(c,"ОЗ "+hp+" / "+maxHp,35,380,13,Color.WHITE);
+        p.setColor(Color.rgb(45,27,49));c.drawRect(205,360,520,378,p);p.setColor(0xffff365b);c.drawRect(205,360,205+315f*hp/maxHp,378,p);
+        textRight(c,ENEMY_NAMES[enemyIndex]+" · "+enemyHp+"/450",1040,365,14,Color.rgb(190,170,200));
+        if(state==DIALOGUE)drawDialogue(c);else if(state==MENU)drawMenu(c);else if(state==ATTACK)drawAttack(c);else if(state==DODGE)drawDodge(c);else if(state==UPGRADE)drawUpgrade(c);else if(state==GAME_OVER)drawGameOver(c);else if(state==END)drawEnd(c);
+    }
+
+    private void drawStandAndEnemy(Canvas c){
+        int color=Color.HSVToColor(new float[]{(enemyIndex*43)%360, .55f, .9f});p.setColor(Color.argb(90,Color.red(color),Color.green(color),Color.blue(color)));
+        c.drawCircle(540,155,120,p);c.drawRect(450,130,630,300,p);textCentered(c,STANDS[enemyIndex],540,42,14,color);drawEnemyModel(c,540,245,1f);
+    }
+
+    private void drawEnemyModel(Canvas c,float x,float y,float scale){
+        c.save();c.translate(x,y);c.scale(scale,scale);int body=Color.HSVToColor(new float[]{(enemyIndex*47)%360,.55f,.75f});
+        p.setColor(body);c.drawRoundRect(rect(-70,-75,70,90),24,24,p);p.setColor(0xffc58d73);c.drawCircle(0,-105,45,p);p.setColor(Color.HSVToColor(new float[]{(enemyIndex*37+40)%360,.6f,.9f}));c.drawRect(-48,-152,48,-110,p);
+        p.setColor(body);c.drawRect(-62,70,-15,145,p);c.drawRect(15,70,62,145,p);c.drawRect(-100,-55,-65,75,p);c.drawRect(65,-55,100,75,p);c.restore();
+    }
+
+    private void drawDialogue(Canvas c){p.setColor(Color.rgb(5,3,8));c.drawRect(45,400,1035,650,p);strokeRect(c,rect(45,400,1035,650),Color.WHITE,5);String line=dialogueStep==0?PLACES[enemyIndex]+". На пути появляется "+ENEMY_NAMES[enemyIndex]+".":dialogueStep==1?"СТЕНД: "+STANDS[enemyIndex]+". Приготовься к бою!":"Твой герой вызывает "+CHARACTERS[characterIndex].stand+".";textWrap(c,line,80,455,880,23,Color.WHITE);text(c,"КОСНИСЬ, ЧТОБЫ ПРОДОЛЖИТЬ ▼",700,620,11,Color.rgb(247,197,59));}
+
+    private void drawMenu(Canvas c){p.setColor(Color.rgb(5,3,8));c.drawRect(45,405,1035,545,p);strokeRect(c,rect(45,405,1035,545),Color.WHITE,5);text(c,enemyHp<225?STANDS[enemyIndex]+" ПЕРЕХОДИТ ВО ВТОРУЮ ФАЗУ!":"Выбери действие.",75,458,18,Color.WHITE);String[] a={"БИТВА","СТЕНД","ПРЕДМЕТ","ПОЩАДА"};for(int i=0;i<4;i++)button(c,rect(45+i*250,570,235+i*250,650),a[i],Color.rgb(42,26,54));}
+
+    private void drawAttack(Canvas c){p.setColor(Color.rgb(5,3,8));c.drawRect(155,430,925,620,p);strokeRect(c,rect(155,430,925,620),Color.WHITE,5);p.setColor(Color.WHITE);c.drawRect(190,520,890,528,p);p.setColor(Color.rgb(247,197,59));c.drawRect(535,490,545,558,p);p.setColor(CHARACTERS[characterIndex].color);c.drawRect(190+attackCursor,480,198+attackCursor,566,p);text(c,"КОСНИСЬ В НУЖНЫЙ МОМЕНТ",330,595,13,Color.WHITE);}
+
+    private void beginDodge(){state=DODGE;stateTimer=0;spawnTimer=0;patternCounter=0;bullets.clear();soulX=500;soulY=520;}
+
+    private void drawDodge(Canvas c){p.setColor(Color.rgb(3,2,5));c.drawRect(150,405,830,660,p);strokeRect(c,rect(150,405,830,660),Color.WHITE,5);textCentered(c,MOVES[enemyIndex][(patternCounter/4)%2],490,430,12,Color.rgb(247,197,59));p.setColor(CHARACTERS[characterIndex].color);Path heart=new Path();heart.moveTo(soulX,soulY+18);heart.cubicTo(soulX-30,soulY-3,soulX-18,soulY-25,soulX,soulY-10);heart.cubicTo(soulX+18,soulY-25,soulX+30,soulY-3,soulX,soulY+18);c.drawPath(heart,p);for(Bullet b:bullets){p.setColor(b.color);if(b.shape%3==0)c.drawCircle(b.x,b.y,b.radius,p);else if(b.shape%3==1)c.drawRect(b.x-b.radius/2,b.y-b.radius,b.x+b.radius/2,b.y+b.radius,p);else{Path d=new Path();d.moveTo(b.x,b.y-b.radius);d.lineTo(b.x+b.radius,b.y);d.lineTo(b.x,b.y+b.radius);d.lineTo(b.x-b.radius,b.y);d.close();c.drawPath(d,p);}}button(c,rect(875,445,940,510),"▲",0xff2a1a36);button(c,rect(810,510,875,575),"◀",0xff2a1a36);button(c,rect(875,510,940,575),"▼",0xff2a1a36);button(c,rect(940,510,1005,575),"▶",0xff2a1a36);text(c,"ВЕДИ ДУШУ ПАЛЬЦЕМ",820,625,10,Color.WHITE);}
+
+    private void updateDodge(float dt){
+        float s=145*(1+speed*.07f+CHARACTERS[characterIndex].speedBonus);soulX=clamp(soulX+heldX*s*dt,170,810);soulY=clamp(soulY+heldY*s*dt,445,640);spawnTimer-=dt;
+        if(spawnTimer<=0){spawnTimer=Math.max(.20f,.52f-enemyIndex*.008f);spawnPattern();}
+        Iterator<Bullet> it=bullets.iterator();while(it.hasNext()){Bullet b=it.next();if(b.homing){float a=(float)Math.atan2(soulY-b.y,soulX-b.x);b.vx+=(Math.cos(a)*b.speed-b.vx)*dt*.8f;b.vy+=(Math.sin(a)*b.speed-b.vy)*dt*.8f;}b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.wave)b.y+=Math.sin(stateTimer*9)*70*dt;if(Math.hypot(b.x-soulX,b.y-soulY)<b.radius+11&&invulnerable<=0){takeDamage(3+enemyIndex/10);invulnerable=.55f;}if(b.x<110||b.x>870||b.y<365||b.y>700)it.remove();}
+        if(hp<=0){state=GAME_OVER;bullets.clear();}else if(stateTimer>5.2f){state=MENU;bullets.clear();}
+    }
+
+    private void spawnPattern(){patternCounter++;int mode=enemyIndex%10,count=1+(patternCounter%4==0?3:0);for(int i=0;i<count;i++){Bullet b=new Bullet();b.color=Color.HSVToColor(new float[]{(enemyIndex*43+i*35)%360,.72f,1});b.radius=8+enemyIndex%7;b.shape=enemyIndex%3;b.speed=105+enemyIndex*2;float lane=430+random.nextFloat()*210;if(mode==0||mode==7){b.x=840;b.y=lane;aim(b,soulX,soulY);b.homing=mode==7;}else if(mode==1){b.x=140;b.y=lane;b.vx=b.speed;b.wave=true;}else if(mode==2){b.x=180+random.nextFloat()*620;b.y=390;b.vy=b.speed;}else if(mode==3){float a=(float)(patternCounter*.7+i*Math.PI*2/count);b.x=490;b.y=530;b.vx=(float)Math.cos(a)*b.speed;b.vy=(float)Math.sin(a)*b.speed;}else if(mode==4){b.x=i%2==0?140:840;b.y=lane;aim(b,soulX,soulY);}else if(mode==5){b.x=180+random.nextFloat()*620;b.y=650;b.vy=-b.speed;b.wave=true;}else if(mode==6){b.x=840;b.y=430+i*55;b.vx=-b.speed;}else if(mode==8){b.x=180+random.nextFloat()*620;b.y=390;b.vy=b.speed;b.homing=true;}else{b.x=i%2==0?140:840;b.y=i%2==0?420:640;aim(b,soulX,soulY);b.wave=true;}bullets.add(b);}}
+    private void aim(Bullet b,float x,float y){float a=(float)Math.atan2(y-b.y,x-b.x);b.vx=(float)Math.cos(a)*b.speed;b.vy=(float)Math.sin(a)*b.speed;}
+
+    private void takeDamage(int amount){hp=Math.max(0,hp-Math.max(1,amount-defense-CHARACTERS[characterIndex].defense));}
+
+    private void drawUpgrade(Canvas c){p.setColor(Color.rgb(5,3,8));c.drawRect(90,390,990,675,p);strokeRect(c,rect(90,390,990,675),Color.rgb(247,197,59),5);text(c,"ОЧКО УЛУЧШЕНИЯ: "+upgradePoints,120,430,20,Color.rgb(247,197,59));String[] n={"ЖИВУЧЕСТЬ","СИЛА","СКОРОСТЬ","ЗАЩИТА"};int[] lv={vitality,power,speed,defense};for(int i=0;i<4;i++){float x=115+i*220;button(c,rect(x,470,x+190,620),n[i]+"\nУР. "+lv[i],Color.rgb(42,26,54));}}
+    private void drawGameOver(Canvas c){fill(c,Color.rgb(10,3,8));textCentered(c,"ТВОЯ ДУША РАЗБИТА",540,290,45,Color.rgb(255,54,91));button(c,rect(390,400,690,490),"ПОВТОРИТЬ",Color.rgb(247,197,59));}
+    private void drawEnd(Canvas c){fill(c,Color.rgb(18,10,24));textCentered(c,"РАССВЕТ ПОБЕЖДАЕТ ТЬМУ",540,260,40,Color.rgb(247,197,59));textCentered(c,"ПУТЬ ИЗ ЯПОНИИ В ЕГИПЕТ ЗАВЕРШЁН",540,330,18,Color.WHITE);button(c,rect(390,420,690,510),"НОВАЯ ИГРА",Color.rgb(247,197,59));}
+
+    @Override public boolean onTouchEvent(MotionEvent e){float x=e.getX()*W/getWidth(),y=e.getY()*H/getHeight();int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){handleDown(x,y);return true;}if(a==MotionEvent.ACTION_MOVE){if(state==DODGE&&draggingSoul){soulX=clamp(x,170,810);soulY=clamp(y,445,640);}return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){heldX=heldY=0;draggingSoul=false;return true;}return true;}
+
+    private void handleDown(float x,float y){
+        if(state==TITLE){if(hit(x,y,80,430,410,500)){if(prefs.contains("enemy"))load();else state=SELECT;}else if(hit(x,y,440,430,680,500)){prefs.edit().clear().apply();state=SELECT;}return;}
+        if(state==SELECT){for(int i=0;i<6;i++){int col=i%3,row=i/3;if(hit(x,y,55+col*340,115+row*260,365+col*340,345+row*260)){newGame(i);return;}}return;}
+        if(state==WORLD){if(setDirection(x,y,90,540))return;if(hit(x,y,890,575,1050,680)){worldAttack();return;}touchTargetX=x+cameraX;touchTargetY=y+cameraY;return;}
+        if(state==DIALOGUE){dialogueStep++;if(dialogueStep>2)state=MENU;return;}
+        if(state==MENU){if(y>570&&y<660){int i=(int)(x/250);if(i==0){state=ATTACK;attackCursor=0;attackDirection=1;}else if(i==1){if(!standUsed){hp=Math.min(maxHp,hp+7);standUsed=true;}beginDodge();}else if(i==2){if(itemAvailable){hp=Math.min(maxHp,hp+14);itemAvailable=false;}beginDodge();}else beginDodge();}return;}
+        if(state==ATTACK){float accuracy=1-Math.abs(attackCursor-350)/350;int damage=Math.round((45+55*accuracy)*(1+power*.08f+CHARACTERS[characterIndex].power));enemyHp=Math.max(0,enemyHp-damage);if(enemyHp<=0)winBoss();else beginDodge();return;}
+        if(state==DODGE){if(setDirection(x,y,875,445))return;if(hit(x,y,150,405,830,660)){draggingSoul=true;soulX=x;soulY=y;}return;}
+        if(state==UPGRADE){if(y>470&&y<630){int i=(int)((x-115)/220);if(i>=0&&i<4)applyUpgrade(i);}return;}
+        if(state==GAME_OVER&&hit(x,y,390,400,690,500)){hp=maxHp;startWorld();return;}
+        if(state==END&&hit(x,y,390,420,690,520)){prefs.edit().clear().apply();state=SELECT;}
+    }
+
+    private boolean setDirection(float x,float y,float baseX,float baseY){if(hit(x,y,baseX,baseY,baseX+70,baseY+70)){heldY=-1;return true;}if(hit(x,y,baseX-70,baseY+70,baseX,baseY+140)){heldX=-1;return true;}if(hit(x,y,baseX,baseY+70,baseX+70,baseY+140)){heldY=1;return true;}if(hit(x,y,baseX+70,baseY+70,baseX+140,baseY+140)){heldX=1;return true;}return false;}
+
+    private void winBoss(){if(enemyIndex==ENEMY_NAMES.length-1){prefs.edit().clear().apply();state=END;return;}enemyIndex++;upgradePoints++;hp=Math.min(maxHp,hp+10);save();state=UPGRADE;}
+    private void applyUpgrade(int i){if(upgradePoints<1)return;if(i==0){vitality++;maxHp+=6;hp=Math.min(maxHp,hp+6);}if(i==1)power++;if(i==2)speed++;if(i==3)defense++;upgradePoints--;save();if(upgradePoints==0)startWorld();}
+    private void newGame(int selected){characterIndex=selected;enemyIndex=0;vitality=power=speed=defense=upgradePoints=0;maxHp=40+CHARACTERS[selected].hp;hp=maxHp;save();startWorld();}
+    private void startWorld(){state=WORLD;zone=0;playerX=110;playerY=enemyIndex%2==0?690:290;setGoal();spawnMobs();stateTimer=0;}
+
+    private void save(){prefs.edit().putInt("enemy",enemyIndex).putInt("character",characterIndex).putInt("hp",hp).putInt("vitality",vitality).putInt("power",power).putInt("speed",speed).putInt("defense",defense).putInt("points",upgradePoints).apply();}
+    private void load(){enemyIndex=clampInt(prefs.getInt("enemy",0),0,ENEMY_NAMES.length-1);characterIndex=clampInt(prefs.getInt("character",0),0,5);vitality=prefs.getInt("vitality",0);power=prefs.getInt("power",0);speed=prefs.getInt("speed",0);defense=prefs.getInt("defense",0);upgradePoints=prefs.getInt("points",0);maxHp=40+CHARACTERS[characterIndex].hp+vitality*6;hp=clampInt(prefs.getInt("hp",maxHp),1,maxHp);if(upgradePoints>0)state=UPGRADE;else startWorld();}
+
+    private void drawHero(Canvas c,float x,float y,CharacterData ch,int idx,float scale){c.save();c.translate(x,y);c.scale(scale,scale);p.setColor(ch.color);if(idx==3){c.drawOval(rect(-25,-15,25,15),p);p.setColor(0xffc89a72);c.drawCircle(22,-12,14,p);}else{c.drawRoundRect(rect(-22,-38,22,25),8,8,p);p.setColor(0xffc58d73);c.drawCircle(0,-56,22,p);p.setColor(idx==4?0xffdce7ed:idx==5?0xffa9385c:0xff211827);c.drawRect(-24,-80,24,-58,p);}c.restore();}
+    private void button(Canvas c,RectF r,String label,int color){p.setColor(color);c.drawRoundRect(r,9,9,p);strokeRect(c,r,Color.argb(180,255,255,255),2);String[] lines=label.split("\\n");for(int i=0;i<lines.length;i++)textCentered(c,lines[i],r.centerX(),r.centerY()+5+(i-(lines.length-1)/2f)*24,13,color==Color.rgb(247,197,59)?Color.rgb(8,5,10):Color.WHITE);}
+    private void fill(Canvas c,int color){c.drawColor(color);}private RectF rect(float a,float b,float d,float e){return new RectF(a,b,d,e);}private boolean hit(float x,float y,float a,float b,float d,float e){return x>=a&&x<=d&&y>=b&&y<=e;}
+    private void strokeRect(Canvas c,RectF r,int color,float width){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(width);p.setColor(color);c.drawRect(r,p);p.setStyle(Paint.Style.FILL);}
+    private void text(Canvas c,String s,float x,float y,float size,int color){p.setTextSize(size);p.setColor(color);p.setTextAlign(Paint.Align.LEFT);c.drawText(s,x,y,p);}private void textRight(Canvas c,String s,float x,float y,float size,int color){p.setTextSize(size);p.setColor(color);p.setTextAlign(Paint.Align.RIGHT);c.drawText(s,x,y,p);p.setTextAlign(Paint.Align.LEFT);}private void textCentered(Canvas c,String s,float x,float y,float size,int color){p.setTextSize(size);p.setColor(color);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);p.setTextAlign(Paint.Align.LEFT);}
+    private void textWrap(Canvas c,String s,float x,float y,float max,float size,int color){String[] words=s.split(" ");String line="";float yy=y;for(String word:words){String test=line.length()==0?word:line+" "+word;p.setTextSize(size);if(p.measureText(test)>max){text(c,line,x,yy,size,color);line=word;yy+=size*1.5f;}else line=test;}text(c,line,x,yy,size,color);}
+    private float clamp(float v,float lo,float hi){return Math.max(lo,Math.min(hi,v));}private int clampInt(int v,int lo,int hi){return Math.max(lo,Math.min(hi,v));}
+
+    private static final class CharacterData{final String name,stand;final int color,hp,defense;final float power,speedBonus;CharacterData(String n,String s,int c,int h,float p,float sp,int d){name=n;stand=s;color=c;hp=h;power=p;speedBonus=sp;defense=d;}}
+    private static final class MiniMob{float x,y;int hp,type;MiniMob(float xx,float yy,int h,int t){x=xx;y=yy;hp=h;type=t;}}
+    private static final class Bullet{float x,y,vx,vy,speed,radius;int color,shape;boolean homing,wave;}
+}

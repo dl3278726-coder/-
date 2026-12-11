@@ -33,6 +33,11 @@ from kivy.uix.widget import Widget
 
 from isipi import engine_bridge as bridge
 
+ATTR_HEX = {"PYRUS": "#FF6B35", "AQUOS": "#3FA7FF", "VENTUS": "#7EE0D4",
+            "SUBTERRA": "#B8987A", "HAOS": "#FFD34D", "DARKUS": "#B06BFF"}
+GATE_HEX = {"silver": "#DFE6F2", "gold": "#FFD34D", "void": "#C490FF"}
+GATE_RU = {"silver": "СЕРЕБРО", "gold": "ЗОЛОТО", "void": "ПУСТОТА"}
+
 # Ресурсы: сначала kivy_app/assets (самодостаточная APK), затем repo/assets/art (dev)
 _KIVY_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _REPO_ROOT = os.path.dirname(_KIVY_DIR)
@@ -135,9 +140,19 @@ class UnitView(Button):
         stripe = {"SAFE": "9CFF57", "EUCLID": "FFD34D", "KETER": "FF5147"}.get(cls, "9DB8D6")
         name = unit["name"].replace("\n", " ")
         cls_line = f"[size=9][color=#{stripe}]■ {cls}[/color][/size]\n" if cls else ""
+        attr = (unit.get("attr") or "").upper()
+        attr_line = f"[size=8][color={ATTR_HEX.get(attr, '#888888')}]◆ {attr}[/color][/size]\n" if attr else ""
+        gate = unit.get("gate") or ""
+        if gate:
+            if unit.get("gateRevealed"):
+                gate_line = f"[size=8][color={GATE_HEX.get(gate, '#AAAAAA')}]◎ {GATE_RU.get(gate, gate)}[/color][/size]\n"
+            else:
+                gate_line = "[size=8][color=#565A64]◎ ВРАТА: ?[/color][/size]\n"
+        else:
+            gate_line = ""
         stun = "\n[size=9][color=#8FD3FF]✦ СТАЗИС[/color][/size]" if unit.get("stunned") else ""
         self.text = (
-            f"{cls_line}[b]{name}[/b]{stun}\n"
+            f"{cls_line}[b]{name}[/b]\n{attr_line}{gate_line}{stun}"
             f"[size=13]⚔{unit['atk']}   [color=#7CFFB2]✚{unit['hp']}/{unit['maxHp']}[/color][/size]"
         )
         self.bind(pos=self._redraw, size=self._redraw, on_release=lambda *_: on_pick(self))
@@ -189,9 +204,11 @@ class HandCard(Button):
         stats = (f"\n[size=12][b]⚔{card['atk']}  ✚{card['hp']}[/b][/size]"
                  if card["atk"] or card["hp"] else "")
         cls_line = f"[color={stripe}]■ {cls}[/color]\n" if cls else ""
+        attr = (card.get("attr") or "").upper()
+        attr_line = f"[color={ATTR_HEX.get(attr, '#888888')}]◆ {attr}[/color]\n" if attr else ""
         self.text = (
             f"[b][size=15]{card['cost']}[/size][/b]  {icon}\n"
-            f"{cls_line}[b]{card['name']}[/b]{stats}\n"
+            f"{cls_line}{attr_line}[b]{card['name']}[/b]{stats}\n"
             f"[size=9][color=#B9B7AC]{card['text']}[/color][/size]"
         )
         self.bind(pos=self._redraw, size=self._redraw,
@@ -317,7 +334,19 @@ RULES_TEXT = """[b]ИСИПИ · ПРОТОКОЛ УДЕРЖАНИЯ[/b]
 
 [b]Ход.[/b] В начале вашего хода: +1 карта, ОД восполняются до 3. Карты стоят ОД. Юниты выходят на поле (максимум 4) и могут атаковать сразу. Протоколы применяются немедленно.
 
-[b]Урон и бой.[/b] Атака по юниту — урон равен АТК атакующего; защитник отвечает своим АТК. Атака по Ядру/Зоне — безответна.
+[b]Только SCP.[/b] Все карты персонажей — реальные SCP; люди Фонда в бою не участвуют. У каждого SCP есть [b]атрибут[/b].
+
+[b]Атрибуты (Бакуган).[/b] Pyrus (пламя) · Aquos (вода) · Ventus (ветер) · Subterra (земля) · Haos (свет) · Darkus (тьма).
+Круг силы (+2 в схватке): Pyrus > Ventus > Subterra > Pyrus; Aquos бьёт Pyrus; Haos и Darkus усиливают друг друга. Атака по базе атрибутом не усиливается.
+
+[b]Врата Бакуган.[/b] Каждый призыв открывает следующие врата по порядку: Серебро → Золото → Пустота. До первой схватки врата скрыты («◎ ВРАТА: ?»).
+• Серебро — +2 силы в любой схватке.
+• Золото — +3 силы, если ваш атрибут сильнее атрибута цели.
+• Пустота — владелец добирает 1 карту за убийство соперника в схватке.
+
+[b]Бакт-ядро.[/b] Победитель схватки (выживший юнит) бросает Бакт-ядро: +1 сила или +1 HP.
+
+[b]Урон и бой.[/b] В схватке урон = АТК + бонус атрибута + бонус врат; защитник отвечает своим АТК (тоже с бонусами). Атака по Ядру/Зоне — безответна.
 
 [b]Управление.[/b]
 • Тап по карте в руке — сыграть.

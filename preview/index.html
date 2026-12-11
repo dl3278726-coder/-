@@ -114,6 +114,12 @@ h1.title{
 .unit .stripe{height:4px; border-radius:2px; margin:2px 0 4px; background:#5b6478;}
 .unit .u-name{font-size:10.5px; font-weight:700; line-height:1.25; min-height:26px;}
 .unit .u-class{font-size:8.5px; letter-spacing:.2em; color:var(--muted);}
+.unit .u-attr{font-size:8px; letter-spacing:.18em; margin-top:1px; font-weight:700;}
+.gate-chip{display:inline-block; font-size:8px; letter-spacing:.14em; font-weight:700; border:1px solid; border-radius:3px; padding:1px 5px; margin-top:2px; width:max-content;}
+.gate-silver{color:#dfe6f2; border-color:#8e99ad; background:rgba(223,230,242,.08);}
+.gate-gold{color:#ffd34d; border-color:#b8860b; background:rgba(255,211,77,.1);}
+.gate-void{color:#c490ff; border-color:#7b3fd4; background:rgba(196,144,255,.12);}
+.gate-hidden{color:#565a64; border-color:#33363f; background:transparent;}
 .unit .u-stats{margin-top:auto; display:flex; justify-content:space-between; font-size:14px; font-weight:800;}
 .unit .atk{color:#ffd34d;}
 .unit .hp{color:#7cffb2;}
@@ -273,7 +279,7 @@ h1.title{
       </div>
       <div class="hpbar" id="pBar" style="height:12px;"><div style="width:100%"></div></div>
       <button class="btn btn-endturn" id="endTurnBtn">КОНЕЦ ХОДА</button>
-      <div class="hint" id="hint">Тап по карте — сыграть · тап по сотруднику — выбрать атакующего, затем цель.</div>
+      <div class="hint" id="hint">Тап по карте — сыграть · тап по своему SCP — выбрать атакующего, затем цель.</div>
       <div class="log" id="log"></div>
     </div>
   </div>
@@ -297,25 +303,36 @@ h1.title{
   <div class="modal-card">
     <h2>П Р О Т О К О Л &nbsp;И Г Р Ы</h2>
     <p><b>Цель.</b> Сведите HP Ядра Разлома к нулю. Если к 30-му ходу никто не пал — побеждает больший запас HP; равный — ничья.</p>
+    <p><b>Только SCP.</b> Все карты персонажей — реальные SCP Фонда и Разлома: никакого «просто персонала». Любой юнит на поле — это SCP со своей классификацией и <b>атрибутом</b>.</p>
+    <p><b>Атрибуты (как в Бакуган).</b> Шесть стихий: <b style="color:#ff6b35">PYRUS</b> (пламя), <b style="color:#3fa7ff">AQUOS</b> (вода), <b style="color:#7ee0d4">VENTUS</b> (ветер), <b style="color:#b8987a">SUBTERRA</b> (земля), <b style="color:#ffd34d">HAOS</b> (свет), <b style="color:#b06bff">DARKUS</b> (тьма).</p>
+    <p><b>Круг силы (+2 в схватке):</b> Pyrus &gt; Ventus &gt; Subterra &gt; Pyrus; Aquos бьёт Pyrus; Haos и Darkus усиливают друг друга. Атака базы (Ядро/Зона) атрибутом не усиливается.</p>
+    <p><b>Врата Бакуган.</b> Каждый призыв открывает следующие врата по порядку: <b>Серебро</b> → <b>Золото</b> → <b>Пустота</b>. Врата скрыты соперником до первой схватки юнита.</p>
+    <ul>
+      <li><b>Серебряные врата:</b> +2 силы в любой схватке.</li>
+      <li><b>Золотые врата:</b> +3 силы, если атрибут юнита сильнее атрибута цели.</li>
+      <li><b>Врата Пустоты:</b> владелец добирает 1 карту за убийство соперника в схватке.</li>
+    </ul>
+    <p><b>Бакт-ядро.</b> Победитель схватки (выживший юнит) переворачивает Бакт-ядро: <b>+1 сила</b> или <b>+1 HP</b>.</p>
     <p><b>Ход.</b> В начале хода вы добираете карту и восполняете <b>3 ОД</b>. Карты тратят ОД. Юниты выходят на поле (максимум 4) и могут атаковать в этот же ход. Протоколы применяются немедленно.</p>
-    <p><b>Бой.</b> Атака по юниту: урон равен АТК атакующего, защитник отвечает своим АТК. Атака по Ядру/Зоне безответна.</p>
+    <p><b>Бой.</b> В схватке урон равен АТК + бонус атрибута + бонус врат. Защитник отвечает своим АТК (тоже с бонусами). Атака по Ядру/Зоне безответна и не зависит от атрибутов и врат.</p>
     <p><b>Управление.</b></p>
     <ul>
       <li>Тап по карте в руке — сыграть её.</li>
-      <li>Тап по сотруднику — выбрать атакующего; повторный тап — отменить.</li>
+      <li>Тап по своему SCP — выбрать атакующего; повторный тап — отменить.</li>
       <li>Затем тап по аномалии — удар по ней, либо тап по панели «ЯДРО РАЗЛОМА» сверху — удар по базе.</li>
       <li><b>Esc</b> — отмена выбора.</li>
     </ul>
     <p><b>Ключевые карты.</b></p>
     <table>
       <tr><th>КАРТА</th><th>ЭФФЕКТ</th></tr>
-      <tr><td>Доктор Клейн (2 ОД)</td><td>1/3, Зона +4 HP при выходе</td></tr>
+      <tr><td>SCP-999 (1 ОД)</td><td>1/2 · Aquos · при выходе Зона +2 HP</td></tr>
+      <tr><td>SCP-343 (6 ОД)</td><td>5/5 · Haos · всемогущ, добр</td></tr>
       <tr><td>Протокол Ё (1 ОД)</td><td>Добор 2 карт</td></tr>
       <tr><td>Амнезиаки (2 ОД)</td><td>Зона +8 HP</td></tr>
       <tr><td>Тревога (2 ОД)</td><td>2 урона всем аномалиям</td></tr>
       <tr><td>Стазис-поле (2 ОД)</td><td>Аномалии обездвижены до своего хода</td></tr>
     </table>
-    <p><b>Колода Разлома.</b> SCP-173, SCP-049, SCP-087-1, SCP-3008, SCP-096, SCP-106, SCP-682, а также «Нестабильность реальности» и «Шёпот из-за барьера».</p>
+    <p><b>Колода Разлома.</b> SCP-173, SCP-049, SCP-087-1, SCP-3008, SCP-096, SCP-106, SCP-682 — все с атрибутами — а также «Нестабильность реальности» и «Шёпот из-за барьера».</p>
     <p>Если колода пуста — добор бьёт усталостью (1, 2, 3…). Уничтоженные аномалии идут в счётчик «Сдержано».</p>
     <button class="btn btn-primary" id="closeRulesBtn" style="margin-top:14px; font-size:13px; padding:12px 24px;">ПОНЯТНО, ДОКТОР</button>
   </div>
@@ -327,29 +344,69 @@ h1.title{
    ИСИПИ · ПРОТОКОЛ УДЕРЖАНИЯ — веб-движок (паритет с C++)
    ===================================================== */
 const DEFS = [
-  {id:1, code:"d_class", name:"Сотрудник класса D", text:"1/1. Расходный персонал Зоны-19.", type:"personnel", cost:1, atk:1, hp:1, effect:null},
-  {id:2, code:"researcher", name:"Исследователь", text:"1/2. Знает слишком много.", type:"personnel", cost:2, atk:1, hp:2, effect:null},
-  {id:3, code:"mog_officer", name:"Офицер МОГ", text:"2/2. Отряд «Омега-7» на страже Зоны.", type:"personnel", cost:2, atk:2, hp:2, effect:null},
-  {id:4, code:"omega7", name:"Оперативник «Омега-7»", text:"3/2. Отстреливает аномалии на подходе.", type:"personnel", cost:3, atk:3, hp:2, effect:null},
-  {id:5, code:"containment_spec", name:"Специалист по содержанию", text:"2/3. Знает каждый болт в камерах.", type:"personnel", cost:3, atk:2, hp:3, effect:null},
-  {id:6, code:"dr_klein", name:"Доктор Клейн", text:"1/3. При розыгрыше: Зона +4 HP.", type:"personnel", cost:2, atk:1, hp:3, effect:"healOnPlay", value:4},
-  {id:7, code:"amnestics", name:"Амнезиаки", text:"Протокол: Зона восстанавливает 8 HP.", type:"protocol", cost:2, atk:0, hp:0, effect:"healFacility", value:8},
-  {id:8, code:"protocol_yo", name:"Протокол Ё", text:"Протокол: возьмите 2 карты.", type:"protocol", cost:1, atk:0, hp:0, effect:"draw", value:2},
-  {id:9, code:"alarm", name:"Тревога", text:"Протокол: 2 урона всем аномалиям.", type:"protocol", cost:2, atk:0, hp:0, effect:"aoeEnemy", value:2},
-  {id:10, code:"stasis", name:"Стазис-поле", text:"Протокол: враги обездвижены до своего хода.", type:"protocol", cost:2, atk:0, hp:0, effect:"stunEnemy", value:0},
-  {id:11, code:"scp173", name:"SCP-173 «Скульптура»", text:"Keter. 2/1. Неподвижен, пока вы смотрите.", type:"anomaly", cost:1, atk:2, hp:1, scpClass:"Keter"},
-  {id:12, code:"scp049", name:"SCP-049 «Чумной Доктор»", text:"Euclid. 2/2. Лечит всех. Навечно.", type:"anomaly", cost:2, atk:2, hp:2, scpClass:"Euclid"},
-  {id:13, code:"scp3008", name:"SCP-3008 «Гигант IKEA»", text:"Keter. 3/3. Сборка обязательна.", type:"anomaly", cost:3, atk:3, hp:3, scpClass:"Keter"},
-  {id:14, code:"scp087", name:"SCP-087-1 «Существо лестницы»", text:"Euclid. 3/2. Не смотрите вниз.", type:"anomaly", cost:3, atk:3, hp:2, scpClass:"Euclid"},
-  {id:15, code:"scp096", name:"SCP-096 «Скромник»", text:"Keter. 4/3. Не показывайте ему лицо.", type:"anomaly", cost:4, atk:4, hp:3, scpClass:"Keter"},
-  {id:16, code:"scp106", name:"SCP-106 «Старик»", text:"Keter. 4/4. Приходит сквозь стены.", type:"anomaly", cost:5, atk:4, hp:4, scpClass:"Keter"},
-  {id:17, code:"scp682", name:"SCP-682 «Жёсткий Низверженец»", text:"Keter. 6/6. Ненавидит всё живое.", type:"anomaly", cost:6, atk:6, hp:6, scpClass:"Keter"},
-  {id:18, code:"instability", name:"Нестабильность реальности", text:"Событие Разлома: 1 урон всем вашим юнитам.", type:"protocol", cost:2, atk:0, hp:0, effect:"aoeEnemy", value:1},
-  {id:19, code:"whisper", name:"Шёпот из-за барьера", text:"Событие Разлома: 3 урона по Зоне-19.", type:"protocol", cost:2, atk:0, hp:0, effect:"damageFace", value:3},
-];
-const DEF_BY_ID = Object.fromEntries(DEFS.map(d => [d.id, d]));
-const PLAYER_DECK = [[1,3],[2,3],[3,3],[4,2],[5,3],[6,2],[7,2],[8,2],[9,3],[10,2]];
-const AI_DECK = [[11,3],[12,3],[13,2],[14,3],[15,2],[16,2],[17,1],[18,4],[19,4]];
+  {id:1, code:"scp999", name:"SCP-999 «Тыквенный джек»", text:"Safe · Aquos. 1/2. Дружелюбная слизь. При розыгрыше: Зона +2 HP.", type:"personnel", cost:1, atk:1, hp:2, effect:"healOnPlay", value:2, scpClass:"Safe", attr:"Aquos"},
+  {id:2, code:"scp055", name:"SCP-055 «Несуществующий»", text:"Euclid · Ventus. 1/2. Объект, которого не существует. Оттого страшно.", type:"personnel", cost:1, atk:1, hp:2, effect:null, value:0, scpClass:"Euclid", attr:"Ventus"},
+  {id:3, code:"scp1471", name:"SCP-1471 «Мишка Тедди»", text:"Euclid · Darkus. 1/3. Врагам снится один и тот же сон.", type:"personnel", cost:2, atk:1, hp:3, effect:null, value:0, scpClass:"Euclid", attr:"Darkus"},
+  {id:4, code:"scp073", name:"SCP-073 «Каин»", text:"Safe · Pyrus. 3/2. Проклятие братьев: он говорит с Богом.", type:"personnel", cost:2, atk:3, hp:2, effect:null, value:0, scpClass:"Safe", attr:"Pyrus"},
+  {id:5, code:"scp372", name:"SCP-372 «Невидимка»", text:"Safe · Haos. 2/2. Гладкие чешуйки отражают всё.", type:"personnel", cost:2, atk:2, hp:2, effect:null, value:0, scpClass:"Safe", attr:"Haos"},
+  {id:6, code:"scp079", name:"SCP-079 «Разум»", text:"Keter · Ventus. 2/3. Знает каждый порт Зоны.", type:"personnel", cost:3, atk:2, hp:3, effect:null, value:0, scpClass:"Keter", attr:"Ventus"},
+  {id:7, code:"scp343", name:"SCP-343 «Бог»", text:"Keter · Haos. 5/5. Всемогущ. Добр. «Пациент Б».", type:"personnel", cost:6, atk:5, hp:5, effect:null, value:0, scpClass:"Keter", attr:"Haos"},
+  {id:8, code:"amnestics", name:"Амнезиаки", text:"Протокол: Зона восстанавливает 8 HP.", type:"protocol", cost:2, atk:0, hp:0, effect:"healFacility", value:8, scpClass:"", attr:""},
+  {id:9, code:"protocol_yo", name:"Протокол Ё", text:"Протокол: возьмите 2 карты.", type:"protocol", cost:1, atk:0, hp:0, effect:"draw", value:2, scpClass:"", attr:""},
+  {id:10, code:"alarm", name:"Тревога", text:"Протокол: 2 урона всем аномалиям Разлома.", type:"protocol", cost:2, atk:0, hp:0, effect:"aoeEnemy", value:2, scpClass:"", attr:""},
+  {id:11, code:"stasis", name:"Стазис-поле", text:"Протокол: аномалии обездвижены до своего следующего хода.", type:"protocol", cost:2, atk:0, hp:0, effect:"stunEnemy", value:0, scpClass:"", attr:""},
+  {id:20, code:"scp173", name:"SCP-173 «Скульптура»", text:"Keter · Subterra. 2/1. Неподвижен, пока вы смотрите.", type:"anomaly", cost:1, atk:2, hp:1, effect:null, value:0, scpClass:"Keter", attr:"Subterra"},
+  {id:21, code:"scp049", name:"SCP-049 «Чумной Доктор»", text:"Euclid · Darkus. 2/2. Лечит всех. Навечно.", type:"anomaly", cost:2, atk:2, hp:2, effect:null, value:0, scpClass:"Euclid", attr:"Darkus"},
+  {id:22, code:"scp3008", name:"SCP-3008 «Гигант IKEA»", text:"Keter · Subterra. 3/3. Сборка обязательна.", type:"anomaly", cost:3, atk:3, hp:3, effect:null, value:0, scpClass:"Keter", attr:"Subterra"},
+  {id:23, code:"scp087", name:"SCP-087-1 «Существо лестницы»", text:"Euclid · Ventus. 3/2. Не смотрите вниз.", type:"anomaly", cost:3, atk:3, hp:2, effect:null, value:0, scpClass:"Euclid", attr:"Ventus"},
+  {id:24, code:"scp096", name:"SCP-096 «Скромник»", text:"Keter · Haos. 4/3. Не показывайте ему лицо.", type:"anomaly", cost:4, atk:4, hp:3, effect:null, value:0, scpClass:"Keter", attr:"Haos"},
+  {id:25, code:"scp106", name:"SCP-106 «Старик»", text:"Keter · Aquos. 4/4. Приходит сквозь стены и лужи слизи.", type:"anomaly", cost:5, atk:4, hp:4, effect:null, value:0, scpClass:"Keter", attr:"Aquos"},
+  {id:26, code:"scp682", name:"SCP-682 «Жёсткий Низверженец»", text:"Keter · Pyrus. 6/6. Ненавидит всё живое.", type:"anomaly", cost:6, atk:6, hp:6, effect:null, value:0, scpClass:"Keter", attr:"Pyrus"},
+  {id:27, code:"instability", name:"Нестабильность реальности", text:"Событие Разлома: 1 урон всем юнитам Фонда.", type:"protocol", cost:2, atk:0, hp:0, effect:"aoeEnemy", value:1, scpClass:"", attr:""},
+  {id:28, code:"whisper", name:"Шёпот из-за барьера", text:"Событие Разлома: 3 урона по Зоне-19.", type:"protocol", cost:2, atk:0, hp:0, effect:"damageFace", value:3, scpClass:"", attr:""},
+];const DEF_BY_ID = Object.fromEntries(DEFS.map(d => [d.id, d]));
+const PLAYER_DECK = [[1,3],[2,3],[3,3],[4,2],[5,3],[6,1],[7,1],[8,2],[9,2],[10,3],[11,2]];
+const AI_DECK = [[20,3],[21,3],[22,2],[23,3],[24,2],[25,2],[26,1],[27,4],[28,4]];
+
+const GATE_ORDER = ["silver","gold","void"];
+const GATE_LABEL = {silver:"СЕРЕБРО", gold:"ЗОЛОТО", void:"ПУСТОТА"};
+const ATTR_COLORS = {Pyrus:"#ff6b35", Aquos:"#3fa7ff", Ventus:"#7ee0d4", Subterra:"#b8987a", Haos:"#ffd34d", Darkus:"#b06bff"};
+const ATTR_ADV = {"Pyrus>Ventus":2, "Ventus>Subterra":2, "Subterra>Pyrus":2, "Aquos>Pyrus":2, "Haos>Darkus":2, "Darkus>Haos":2};
+function attrPowerBonus(mine, theirs){
+  if(!mine || !theirs) return 0;
+  return ATTR_ADV[mine + ">" + theirs] || 0;
+}
+function gateBonus(u, defenderAttr){
+  if(u.gate === "silver") return 2;
+  if(u.gate === "gold") return attrPowerBonus(DEF_BY_ID[u.defId].attr, defenderAttr) > 0 ? 3 : 0;
+  return 0;
+}
+function bakuCoreFlip(side, unitUid){
+  const u = side.field.find(x => x.uid === unitUid);
+  if(!u) return;
+  if(Math.random() < 0.5){ u.atk += 1; pushLog(`Бакт-ядро: ${DEF_BY_ID[u.defId].name} +1 сила`, true); }
+  else { u.hp += 1; u.maxHp += 1; pushLog(`Бакт-ядро: ${DEF_BY_ID[u.defId].name} +1 HP`, true); }
+}
+function revealGate(u){
+  if(!u.gateRevealed && u.gate){ u.gateRevealed = true; pushLog(`Раскрыты врата: ${DEF_BY_ID[u.defId].name} (${GATE_LABEL[u.gate]})`); }
+}
+function unitCombat(me, tgt, meSide, tgtSide){
+  const meAttr = DEF_BY_ID[me.defId].attr, tgtAttr = DEF_BY_ID[tgt.defId].attr;
+  const myDmg = me.atk + attrPowerBonus(meAttr, tgtAttr) + gateBonus(me, tgtAttr);
+  const foeDmg = tgt.atk + attrPowerBonus(tgtAttr, meAttr) + gateBonus(tgt, meAttr);
+  revealGate(me); revealGate(tgt);
+  const meUid = me.uid, tgtUid = tgt.uid;
+  me.hp -= foeDmg; tgt.hp -= myDmg;
+  const meDied = me.hp <= 0, foeDied = tgt.hp <= 0;
+  const meVoid = me.gate === "void" && foeDied && !meDied;
+  const foeVoid = tgt.gate === "void" && meDied && !foeDied;
+  pushLog(`${DEF_BY_ID[me.defId].name} ↔ ${DEF_BY_ID[tgt.defId].name}: ${myDmg} : ${foeDmg}`, true);
+  sfx("hit");
+  cleanupDead();
+  if(!meDied && foeDied) bakuCoreFlip(meSide, meUid);
+  else if(meDied && !foeDied) bakuCoreFlip(tgtSide, tgtUid);
+  if(meVoid) drawCard(meSide); else if(foeVoid) drawCard(tgtSide);
+}
 
 const $ = sel => document.querySelector(sel);
 const state = {};
@@ -362,9 +419,9 @@ function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.rand
 function newGame(difficulty){
   Object.assign(state, {
     difficulty, turn:1, winner:0, nextUid:1, selectedUid:null,
-    player:{hp:30,maxHp:30,ap:3,apMax:3,fatigue:0,contained:0,lostUnits:0,
+    player:{hp:30,maxHp:30,ap:3,apMax:3,fatigue:0,contained:0,lostUnits:0,gateIndex:0,
             deck:shuffle(buildDeck(PLAYER_DECK)),hand:[],field:[]},
-    ai:{hp:30,maxHp:30,ap:0,apMax:difficulty===1?2:difficulty===3?4:3,fatigue:0,contained:0,lostUnits:0,
+    ai:{hp:30,maxHp:30,ap:0,apMax:difficulty===1?2:difficulty===3?4:3,fatigue:0,contained:0,lostUnits:0,gateIndex:0,
         deck:shuffle(buildDeck(AI_DECK)),hand:[],field:[]},
   });
   selectedUid = null; logBuffer.length = 0;
@@ -412,7 +469,7 @@ function cleanupDead(){
     if(killed > 0){
       side.lostUnits += killed;
       if(isPlayer) state.ai.contained += killed; else state.player.contained += killed;
-      pushLog(isPlayer ? `${killed} сотрудник(а) пали` : `${killed} аномали(й) сдержано`, true);
+      pushLog(isPlayer ? `${killed} SCP Фонда вырвалось в Разлом` : `${killed} аномали(й) сдержано`, true);
     }
   }
   checkWinner();
@@ -429,8 +486,10 @@ function checkWinner(){
 
 function summon(side, def, isAi){
   if(side.field.length >= 4) return false;
-  side.field.push({uid: state.nextUid++, defId: def.id, atk: def.atk, hp: def.hp, maxHp: def.hp,
-                   canAttack: true, stunned: false, fresh: true});
+  const u = {uid: state.nextUid++, defId: def.id, atk: def.atk, hp: def.hp, maxHp: def.hp,
+             canAttack: true, stunned: false, fresh: true, gate: "", gateRevealed: false};
+  if(side.gateIndex < GATE_ORDER.length){ u.gate = GATE_ORDER[side.gateIndex]; side.gateIndex += 1; }
+  side.field.push(u);
   return true;
 }
 
@@ -499,11 +558,7 @@ function attackWith(attackerUid, targetUid){
   } else {
     const tgt = a.field.find(u => u.uid === targetUid);
     if(!tgt) return false;
-    const myAtk = me.atk, dAtk = tgt.atk;
-    me.hp -= dAtk; tgt.hp -= myAtk;
-    pushLog(`${DEF_BY_ID[me.defId].name} ↔ ${DEF_BY_ID[tgt.defId].name}`, true);
-    sfx("hit");
-    cleanupDead();
+    unitCombat(me, tgt, p, a);
   }
   me.canAttack = false;
   checkWinner();
@@ -553,9 +608,7 @@ function aiDeclareAttacks(){
     if(!me || !me.canAttack || me.atk <= 0) continue;
     if(state.player.field.length > 0){
       const tgt = state.player.field.reduce((m,u) => u.hp < m.hp ? u : m);
-      me.hp -= tgt.atk; tgt.hp -= me.atk;
-      pushLog(`${DEF_BY_ID[me.defId].name} атакует сотрудника`, true);
-      cleanupDead();
+      unitCombat(me, tgt, a, state.player);
     } else {
       state.player.hp -= me.atk;
       pushLog(`${DEF_BY_ID[me.defId].name} бьёт Зону-19: −${me.atk} HP`, true);
@@ -610,7 +663,7 @@ function renderAll(){
   $('#corePanel').classList.toggle('targetable', selectedUid !== null);
   $('#hint').textContent = selectedUid !== null
     ? "Цель выбрана: тапните по аномалии — или по Ядру (верхняя панель). Esc — отмена."
-    : "Тап по карте — сыграть · тап по сотруднику — выбрать атакующего, затем цель.";
+    : "Тап по карте — сыграть · тап по своему SCP — выбрать атакующего, затем цель.";
 }
 
 function renderField(container, field, side){
@@ -629,10 +682,17 @@ function renderField(container, field, side){
       (side === 'player' && selectedUid === u.uid ? " selected" : "") +
       (side === 'ai' && selectedUid !== null ? " targetable" : "");
     const stripeColor = def.scpClass ? ({Keter:'var(--keter)',Euclid:'var(--euclid)',Safe:'var(--safe)'}[def.scpClass]) : '#4d6378';
+    const attrLine = def.attr ? `<div class="u-attr" style="color:${ATTR_COLORS[def.attr] || '#888'}">◆ ${def.attr.toUpperCase()}</div>` : "";
+    const gateChip = u.gate
+      ? (u.gateRevealed
+          ? `<div class="gate-chip gate-${u.gate}">◎ ${GATE_LABEL[u.gate]}</div>`
+          : `<div class="gate-chip gate-hidden">◎ ВРАТА: ?</div>`)
+      : "";
     el.innerHTML = `
-      <div class="u-class">${def.scpClass ? "■ " + def.scpClass.toUpperCase() : "Ф О Н Д"}</div>
+      <div class="u-class">${def.scpClass ? "■ " + def.scpClass.toUpperCase() : "SCP"}</div>
       <div class="stripe" style="background:${stripeColor}"></div>
       <div class="u-name">${escapeHtml(def.name)}</div>
+      ${attrLine}${gateChip}
       <div class="u-stats"><span class="atk">⚔ ${u.atk}</span><span class="hp">✚ ${u.hp}/${u.maxHp}</span></div>`;
     el.addEventListener('click', () => onUnitClick(u, side));
     container.appendChild(el);
@@ -649,7 +709,7 @@ function renderHand(hand){
     el.className = "card" + (affordable ? "" : " unaffordable");
     const stripeClass = def.scpClass ? def.scpClass.toLowerCase() : "";
     const stats = (def.type !== "protocol") ? `<div class="c-stats">⚔ ${def.atk} · ✚ ${def.hp}</div>` : "";
-    const typeTag = {personnel:"ЛЮДИ", anomaly:"SCP", protocol:"ПРОТ"}[def.type];
+    const typeTag = def.type === "protocol" ? "ПРОТОКОЛ" : ("SCP" + (def.attr ? " · " + def.attr.toUpperCase() : ""));
     el.innerHTML = `
       <div class="cost">${def.cost}</div>
       <div class="type-tag">${typeTag}</div>
@@ -692,7 +752,7 @@ function showGameOver(){
   const p = state.player, a = state.ai;
   $('#resultStats').innerHTML =
     `Ходов: <b>${state.turn}</b> · Аномалий сдержано: <b>${p.contained}</b><br>` +
-    `Потеряно оперативников: <b>${p.lostUnits}</b><br>` +
+    `Потеряно SCP: <b>${p.lostUnits}</b><br>` +
     `HP: Зона-19 <b>${Math.max(0,p.hp)}</b> · Ядро <b>${Math.max(0,a.hp)}</b>`;
   $('#gameOverOverlay').classList.add('active');
   // статистика

@@ -73,7 +73,7 @@ ISIPI_API void isipi_free_string(char* s) {
 }
 
 ISIPI_API const char* isipi_engine_version(void) {
-    return "isipi-protocol/1.0.0";
+    return "isipi-protocol/2.0.0";
 }
 
 } // extern "C"

@@ -191,7 +191,7 @@ class Engine:
             v = lib.isipi_engine_version()
             return v.decode("utf-8") if v else "unknown"
         except EngineUnavailable:
-            return "isipi-protocol-python/1.0.0 (fallback)"
+            return "isipi-protocol-python/2.0.0 (fallback)"
 
     # ---------- действия игрока ----------
     def play_card(self, hand_index: int) -> bool:

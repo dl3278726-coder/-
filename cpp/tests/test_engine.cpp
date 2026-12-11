@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include <string>
+#include <cstring>
 #include <vector>
 #include <cstdlib>
 
@@ -117,6 +118,69 @@ static void test_events_polled_once() {
     CHECK(second == "[]");
 }
 
+static void test_attr_advantage_triangle() {
+    CHECK(attrPowerBonus("Pyrus", "Ventus") == 2);
+    CHECK(attrPowerBonus("Ventus", "Subterra") == 2);
+    CHECK(attrPowerBonus("Subterra", "Pyrus") == 2);
+    CHECK(attrPowerBonus("Aquos", "Pyrus") == 2);
+    CHECK(attrPowerBonus("Haos", "Darkus") == 2);
+    CHECK(attrPowerBonus("Darkus", "Haos") == 2);   // взаимный бонус
+    CHECK(attrPowerBonus("Pyrus", "Aquos") == 0);
+    CHECK(attrPowerBonus("Subterra", "Ventus") == 0);
+    CHECK(attrPowerBonus("Haos", "Pyrus") == 0);
+    CHECK(attrPowerBonus("", "Pyrus") == 0);
+}
+
+static void test_gate_assignment_order() {
+    // Порядок врат: Silver → Gold → Void. Играем персонажа из руки (или дожидаемся нового через endTurn).
+    Engine e = makeEngine(1, 1);
+    Gate expect[3] = {Gate::Silver, Gate::Gold, Gate::Void};
+    int summoned = 0;
+    for (int guard = 0; guard < 120 && summoned < 3; ++guard) {
+        const auto& p = e.player();
+        bool played = false;
+        for (int i = 0; i < static_cast<int>(p.hand.size()); ++i) {
+            const CardDef& d = cardDef(p.hand[i]);
+            if (d.type == CardType::Personnel && e.playCard(i)) { played = true; break; }
+        }
+        if (played) {
+            const auto& f = e.player().field;
+            CHECK(f.back().gate == expect[summoned]);
+            ++summoned;
+            continue;
+        }
+        e.endTurn();
+    }
+    CHECK(summoned == 3);
+    CHECK(e.player().gateIndex == 3);
+}
+
+static void test_gates_serialize_to_json() {
+    Engine e = makeEngine(31);
+    for (int guard = 0; guard < 30; ++guard) {
+        const auto& p = e.player();
+        if (!p.field.empty()) break;
+        bool played = false;
+        for (int i = 0; i < static_cast<int>(p.hand.size()); ++i) {
+            if (cardDef(p.hand[i]).type == CardType::Personnel && e.playCard(i)) { played = true; break; }
+        }
+        if (!played) break;
+    }
+    std::string js = e.stateJson();
+    CHECK(js.find("\"attr\":") != std::string::npos);
+    CHECK(js.find("\"gate\":") != std::string::npos);
+    CHECK(js.find("\"gatesUsed\":") != std::string::npos);
+}
+
+static void test_only_scp_character_cards() {
+    // карты персонажей — только SCP; людей Фонда не осталось
+    for (const auto& d : allCardDefs()) {
+        if (d.type == CardType::Personnel || d.type == CardType::Anomaly) {
+            CHECK(std::string(d.name).find("SCP-") == 0);
+        }
+    }
+}
+
 static void test_winner_codes() {
     Engine e = makeEngine(2024, 3); // «Кетер» — должен проигрываться или заканчиваться
     int guard = 0;
@@ -134,6 +198,10 @@ int main() {
     test_determinism_same_seed();
     test_autoplay_terminates_and_someone_wins_or_draw();
     test_events_polled_once();
+    test_attr_advantage_triangle();
+    test_gate_assignment_order();
+    test_gates_serialize_to_json();
+    test_only_scp_character_cards();
     test_winner_codes();
 
     std::printf("\n%d проверок, %d ошибок\n", g_checks, g_failures);

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <random>
 #include <sstream>
 
@@ -12,47 +13,49 @@ namespace isipi {
 //  Каталог карт
 // ============================================================
 static const std::vector<CardDef> kCards = {
-    // ---- Фонд SCP (колода игрока) ----
-    {1,  "d_class",   "Сотрудник класса D", "1/1. Расходный персонал Зоны-19.",
-     CardType::Personnel, 1, 1, 1, Effect::None, 0, ""},
-    {2,  "researcher","Исследователь", "1/2. Знает слишком много.",
-     CardType::Personnel, 2, 1, 2, Effect::None, 0, ""},
-    {3,  "mog_officer","Офицер МОГ", "2/2. Отряд «Омега-7» на страже Зоны.",
-     CardType::Personnel, 2, 2, 2, Effect::None, 0, ""},
-    {4,  "omega7",    "Оперативник «Омега-7»", "3/2. Отстреливает аномалии на подходе.",
-     CardType::Personnel, 3, 3, 2, Effect::None, 0, ""},
-    {5,  "containment_spec","Специалист по содержанию", "2/3. Знает каждый болт в камерах.",
-     CardType::Personnel, 3, 2, 3, Effect::None, 0, ""},
-    {6,  "dr_klein",  "Доктор Клейн", "1/3. При розыгрыше: Зона восстанавливает 4 HP.",
-     CardType::Personnel, 2, 1, 3, Effect::HealSelfOnPlay, 4, ""},
-    {7,  "amnestics", "Амнезиаки", "Протокол: Зона восстанавливает 8 HP.",
-     CardType::Protocol, 2, 0, 0, Effect::HealFacility, 8, ""},
-    {8,  "protocol_yo","Протокол Ё", "Протокол: возьмите 2 карты.",
-     CardType::Protocol, 1, 0, 0, Effect::DrawCards, 2, ""},
-    {9,  "alarm",     "Тревога", "Протокол: 2 урона всем аномалиям.",
-     CardType::Protocol, 2, 0, 0, Effect::DamageAllEnemyUnits, 2, ""},
-    {10, "stasis",    "Стазис-поле", "Протокол: вражеские юниты обездвижены до своего следующего хода.",
-     CardType::Protocol, 2, 0, 0, Effect::StunEnemyUnits, 0, ""},
+    // ---- Сдерживаемые SCP Фонда (колода игрока) ----
+    {1,  "scp999",   "SCP-999 «Тыквенный джек»", "Safe · Aquos. 1/2. Дружелюбная слизь. При розыгрыше: Зона +2 HP.",
+     CardType::Personnel, 1, 1, 2, Effect::HealSelfOnPlay, 2, "Safe", "Aquos"},
+    {2,  "scp055",   "SCP-055 «Несуществующий»", "Euclid · Ventus. 1/2. Объект, которого не существует. Оттого страшно.",
+     CardType::Personnel, 1, 1, 2, Effect::None, 0, "Euclid", "Ventus"},
+    {3,  "scp1471",  "SCP-1471 «Мишка Тедди»", "Euclid · Darkus. 1/3. Врагам снится один и тот же сон.",
+     CardType::Personnel, 2, 1, 3, Effect::None, 0, "Euclid", "Darkus"},
+    {4,  "scp073",   "SCP-073 «Каин»", "Safe · Pyrus. 3/2. Проклятие братьев: он говорит с Богом. И отдаёт приказы.",
+     CardType::Personnel, 2, 3, 2, Effect::None, 0, "Safe", "Pyrus"},
+    {5,  "scp372",   "SCP-372 «Невидимка»", "Safe · Haos. 2/2. Гладкие чешуйки отражают всё: свет, взгляд, судьбу.",
+     CardType::Personnel, 2, 2, 2, Effect::None, 0, "Safe", "Haos"},
+    {6,  "scp079",   "SCP-079 «Разум»", "Keter · Ventus. 2/3. Знает каждый порт Зоны. И недолюбливает вас.",
+     CardType::Personnel, 3, 2, 3, Effect::None, 0, "Keter", "Ventus"},
+    {7,  "scp343",   "SCP-343 «Бог»", "Keter · Haos. 5/5. Всемогущ. Добр. Записывается в журнал как «Пациент Б».",
+     CardType::Personnel, 6, 5, 5, Effect::None, 0, "Keter", "Haos"},
+    {8,  "amnestics","Амнезиаки", "Протокол: Зона восстанавливает 8 HP.",
+     CardType::Protocol, 2, 0, 0, Effect::HealFacility, 8, "", ""},
+    {9,  "protocol_yo","Протокол Ё", "Протокол: возьмите 2 карты.",
+     CardType::Protocol, 1, 0, 0, Effect::DrawCards, 2, "", ""},
+    {10, "alarm",    "Тревога", "Протокол: 2 урона всем аномалиям Разлома.",
+     CardType::Protocol, 2, 0, 0, Effect::DamageAllEnemyUnits, 2, "", ""},
+    {11, "stasis",   "Стазис-поле", "Протокол: аномалии обездвижены до своего следующего хода.",
+     CardType::Protocol, 2, 0, 0, Effect::StunEnemyUnits, 0, "", ""},
 
     // ---- Разлом (колода ИИ) ----
-    {11, "scp173",    "SCP-173 «Скульптура»", "Keter. 2/1. Неподвижен, пока вы смотрите.",
-     CardType::Anomaly, 1, 2, 1, Effect::None, 0, "Keter"},
-    {12, "scp049",    "SCP-049 «Чумной Доктор»", "Euclid. 2/2. Лечит всех. Навечно.",
-     CardType::Anomaly, 2, 2, 2, Effect::None, 0, "Euclid"},
-    {13, "scp3008",   "SCP-3008 «Гигант IKEA»", "Keter. 3/3. Сборка обязательна.",
-     CardType::Anomaly, 3, 3, 3, Effect::None, 0, "Keter"},
-    {14, "scp087",    "SCP-087-1 «Существо лестницы»", "Euclid. 3/2. Не смотрите вниз.",
-     CardType::Anomaly, 3, 3, 2, Effect::None, 0, "Euclid"},
-    {15, "scp096",    "SCP-096 «Скромник»", "Keter. 4/3. Не показывайте ему лицо.",
-     CardType::Anomaly, 4, 4, 3, Effect::None, 0, "Keter"},
-    {16, "scp106",    "SCP-106 «Старик»", "Keter. 4/4. Приходит сквозь стены.",
-     CardType::Anomaly, 5, 4, 4, Effect::None, 0, "Keter"},
-    {17, "scp682",    "SCP-682 «Жёсткий Низверженец»", "Keter. 6/6. Ненавидит всё живое.",
-     CardType::Anomaly, 6, 6, 6, Effect::None, 0, "Keter"},
-    {18, "instability","Нестабильность реальности", "Событие Разлома: 1 урон всем юнитам противника.",
-     CardType::Protocol, 2, 0, 0, Effect::DamageAllEnemyUnits, 1, ""},
-    {19, "whisper",   "Шёпот из-за барьера", "Событие Разлома: 3 урона по Зоне-19.",
-     CardType::Protocol, 2, 0, 0, Effect::DamageFace, 3, ""},
+    {20, "scp173",    "SCP-173 «Скульптура»", "Keter · Subterra. 2/1. Неподвижен, пока вы смотрите.",
+     CardType::Anomaly, 1, 2, 1, Effect::None, 0, "Keter", "Subterra"},
+    {21, "scp049",    "SCP-049 «Чумной Доктор»", "Euclid · Darkus. 2/2. Лечит всех. Навечно.",
+     CardType::Anomaly, 2, 2, 2, Effect::None, 0, "Euclid", "Darkus"},
+    {22, "scp3008",   "SCP-3008 «Гигант IKEA»", "Keter · Subterra. 3/3. Сборка обязательна.",
+     CardType::Anomaly, 3, 3, 3, Effect::None, 0, "Keter", "Subterra"},
+    {23, "scp087",    "SCP-087-1 «Существо лестницы»", "Euclid · Ventus. 3/2. Не смотрите вниз.",
+     CardType::Anomaly, 3, 3, 2, Effect::None, 0, "Euclid", "Ventus"},
+    {24, "scp096",    "SCP-096 «Скромник»", "Keter · Haos. 4/3. Не показывайте ему лицо.",
+     CardType::Anomaly, 4, 4, 3, Effect::None, 0, "Keter", "Haos"},
+    {25, "scp106",    "SCP-106 «Старик»", "Keter · Aquos. 4/4. Приходит сквозь стены и лужи слизи.",
+     CardType::Anomaly, 5, 4, 4, Effect::None, 0, "Keter", "Aquos"},
+    {26, "scp682",    "SCP-682 «Жёсткий Низверженец»", "Keter · Pyrus. 6/6. Ненавидит всё живое. Сгорает за двоих.",
+     CardType::Anomaly, 6, 6, 6, Effect::None, 0, "Keter", "Pyrus"},
+    {27, "instability","Нестабильность реальности", "Событие Разлома: 1 урон всем юнитам Фонда.",
+     CardType::Protocol, 2, 0, 0, Effect::DamageAllEnemyUnits, 1, "", ""},
+    {28, "whisper",   "Шёпот из-за барьера", "Событие Разлома: 3 урона по Зоне-19.",
+     CardType::Protocol, 2, 0, 0, Effect::DamageFace, 3, "", ""},
 };
 
 const std::vector<CardDef>& allCardDefs() { return kCards; }
@@ -60,6 +63,21 @@ const std::vector<CardDef>& allCardDefs() { return kCards; }
 const CardDef& cardDef(int id) {
     for (const auto& c : kCards) if (c.id == id) return c;
     return kCards.front(); // некорректный id не должен ронять движок
+}
+
+int attrPowerBonus(const char* mine, const char* theirs) {
+    if (!mine || !theirs || !*mine || !*theirs) return 0;
+    auto eq = [](const char* a, const char* b) { return std::strcmp(a, b) == 0; };
+    // природный треугольник
+    if (eq(mine, "Pyrus")    && eq(theirs, "Ventus"))   return 2;
+    if (eq(mine, "Ventus")   && eq(theirs, "Subterra")) return 2;
+    if (eq(mine, "Subterra") && eq(theirs, "Pyrus"))    return 2;
+    // вода против огня
+    if (eq(mine, "Aquos")    && eq(theirs, "Pyrus"))    return 2;
+    // тьма и свет — взаимный бонус
+    if (eq(mine, "Haos")     && eq(theirs, "Darkus"))   return 2;
+    if (eq(mine, "Darkus")   && eq(theirs, "Haos"))     return 2;
+    return 0;
 }
 
 static const char* cardTypeName(CardType t) {
@@ -103,12 +121,12 @@ std::string jsonEscape(const std::string& s) {
 std::vector<int> Engine::buildDeck(bool forPlayer) {
     struct Entry { int id; int count; };
     static const Entry kPlayerDeck[] = {
-        {1,3},{2,3},{3,3},{4,2},{5,3},{6,2}, // юниты, 16
-        {7,2},{8,2},{9,3},{10,2}             // протоколы, 9  → 25
+        {1,3},{2,3},{3,3},{4,2},{5,3},{6,1},{7,1}, // SCP Фонда, 16
+        {8,2},{9,2},{10,3},{11,2}                   // протоколы, 9  → 25
     };
     static const Entry kAiDeck[] = {
-        {11,3},{12,3},{13,2},{14,3},{15,2},{16,2},{17,1}, // аномалии, 16
-        {18,4},{19,4}                                     // события, 8 → 24
+        {20,3},{21,3},{22,2},{23,3},{24,2},{25,2},{26,1}, // SCP Разлома, 16
+        {27,4},{28,4}                                     // события, 8 → 24
     };
     std::vector<int> deck;
     const Entry* table = forPlayer ? kPlayerDeck : kAiDeck;
@@ -122,10 +140,7 @@ std::vector<int> Engine::buildDeck(bool forPlayer) {
 void Engine::shuffle(std::vector<int>& deck) {
     // xorshift32 — детерминированный при заданном seed
     for (size_t i = deck.size(); i-- > 1;) {
-        rngState_ ^= rngState_ << 13;
-        rngState_ ^= rngState_ >> 17;
-        rngState_ ^= rngState_ << 5;
-        size_t j = rngState_ % (i + 1);
+        size_t j = nextRandom() % (i + 1);
         std::swap(deck[i], deck[j]);
     }
 }
@@ -187,6 +202,49 @@ void Engine::drawCard(SideState& side, bool isPlayer) {
     side.hand.push_back(id);
 }
 
+// ---------- Врата Бакуган ----------
+// Каждая сторона получает 3 врата в фиксированном порядке: серебро → золото → пустота.
+// Призванный юнит занимает следующие врата (Sliver/Gold/Void).
+//   Silver — +2 B-Power в любой схватке.
+//   Gold   — +3 B-Power в схватке, если атрибут юнита сильнее атрибута цели.
+//   Void   — после уничтожения юнита в схватке владелец добирает 1 карту.
+// Против базы (Ядро/Зона) врата не действуют.
+uint32_t Engine::nextRandom() {
+    rngState_ ^= rngState_ << 13;
+    rngState_ ^= rngState_ >> 17;
+    rngState_ ^= rngState_ << 5;
+    return rngState_;
+}
+
+int Engine::gateBonus(const Unit& u, const char* defenderAttr) const {
+    switch (u.gate) {
+        case Gate::Silver: return 2;
+        case Gate::Gold: {
+            const char* myAttr = cardDef(u.defId).attr;
+            return attrPowerBonus(myAttr, defenderAttr) > 0 ? 3 : 0;
+        }
+        case Gate::Void:  return 0;
+        default: return 0;
+    }
+}
+
+void Engine::bakuCoreFlip(SideState& side, int unitUid) {
+    // Бросок Бакт-ядра: победитель схватки (выживший юнит) усиливается.
+    for (auto& u : side.field) {
+        if (u.uid != unitUid) continue;
+        if (nextRandom() % 2 == 0) {
+            u.atk += 1;
+            pushEvent("core", std::string("Бакт-ядро: ") + cardDef(u.defId).name + " +1 B-Power");
+            log("Бакт-ядро: +1 B-Power");
+        } else {
+            u.hp += 1; u.maxHp += 1;
+            pushEvent("core", std::string("Бакт-ядро: ") + cardDef(u.defId).name + " +1 HP");
+            log("Бакт-ядро: +1 HP");
+        }
+        return;
+    }
+}
+
 bool Engine::summon(SideState& side, const CardDef& def) {
     if (static_cast<int>(side.field.size()) >= SideState::kMaxField) return false;
     Unit u;
@@ -198,6 +256,9 @@ bool Engine::summon(SideState& side, const CardDef& def) {
     u.canAttack = true;      // без болезни призыва — партия идёт быстрее
     u.stunned = false;
     u.justSummoned = true;
+    if (side.gateIndex < 3) {
+        u.gate = SideState::kGateOrder[side.gateIndex++];
+    }
     side.field.push_back(u);
     return true;
 }
@@ -256,8 +317,8 @@ void Engine::cleanupDead() {
         if (killed) {
             side.lostUnits += static_cast<int>(killed);
             if (isPlayer) ai_.contained += static_cast<int>(killed); else player_.contained += static_cast<int>(killed);
-            pushEvent("unit_destroyed", std::to_string(killed) + (isPlayer ? " сотрудник(а) пали" : " аномали(й) сдержано"));
-            log(isPlayer ? std::to_string(killed) + " сотрудников потеряно"
+            pushEvent("unit_destroyed", std::to_string(killed) + (isPlayer ? " SCP Фонда вырвалось в Разлом" : " аномали(й) сдержано"));
+            log(isPlayer ? std::to_string(killed) + " SCP потеряно"
                          : std::to_string(killed) + " аномалий сдержано");
         }
     };
@@ -323,12 +384,7 @@ bool Engine::playCard(int handIndex) {
     p.hand.erase(p.hand.begin() + handIndex);
 
     if (def.type == CardType::Personnel) {
-        Unit u;
-        u.uid = nextUid_++;
-        u.defId = def.id; u.atk = def.atk; u.hp = def.hp; u.maxHp = def.hp;
-        u.canAttack = true;      // быстрый темп: вышел — бьёт
-        u.stunned = false; u.justSummoned = true;
-        p.field.push_back(u);
+        summon(p, def); // врата назначаются внутри summon()
         if (def.effect == Effect::HealSelfOnPlay) {
             p.hp = std::min(p.maxHp, p.hp + def.effectValue);
             pushEvent("heal", std::string(def.name) + ": Зона +" + std::to_string(def.effectValue) + " HP");
@@ -361,12 +417,34 @@ bool Engine::attackWith(int attackerUid, int targetUid) {
         auto tid = std::find_if(a.field.begin(), a.field.end(),
                                 [&](const Unit& u) { return u.uid == targetUid; });
         if (tid == a.field.end()) return false;
-        int aAtk = it->atk, dAtk = tid->atk;
-        it->hp -= dAtk;
-        tid->hp -= aAtk;
-        pushEvent("attack", "Юнит игрока атакует вражеский юнит");
-        log(std::string("Бой: ") + std::to_string(aAtk) + " против " + std::to_string(dAtk));
+        const char* myAttr = cardDef(it->defId).attr;
+        const char* foeAttr = cardDef(tid->defId).attr;
+        int myDmg = it->atk + attrPowerBonus(myAttr, foeAttr) + gateBonus(*it, foeAttr);
+        int foeDmg = tid->atk + attrPowerBonus(foeAttr, myAttr) + gateBonus(*tid, myAttr);
+        // раскрытие врат — первая схватка с их участием
+        if (!it->gateRevealed && it->gate != Gate::None) {
+            it->gateRevealed = true;
+            pushEvent("gate", std::string("Раскрыты врата: ") + cardDef(it->defId).name);
+        }
+        if (!tid->gateRevealed && tid->gate != Gate::None) {
+            tid->gateRevealed = true;
+            pushEvent("gate", std::string("Раскрыты врата: ") + cardDef(tid->defId).name);
+        }
+        it->hp -= foeDmg;
+        tid->hp -= myDmg;
+        bool meDied  = it->hp <= 0;
+        bool foeDied = tid->hp <= 0;
+        bool meVoid  = (it->gate == Gate::Void) && foeDied && !meDied;
+        bool foeVoid = (tid->gate == Gate::Void) && meDied && !foeDied;
+        pushEvent("attack", std::string("Схватка: ") + std::to_string(myDmg) + " против " + std::to_string(foeDmg));
+        log(std::string("Схватка: ") + std::to_string(myDmg) + " против " + std::to_string(foeDmg));
         cleanupDead();
+        // Бакт-ядро: у выжившего при гибели соперника в схватке
+        if (!meDied && foeDied) bakuCoreFlip(p, attackerUid);
+        else if (meDied && !foeDied) bakuCoreFlip(a, tid->uid);
+        // Пустота: добор за убийство в схватке
+        if (meVoid) drawCard(p, true);
+        if (foeVoid) drawCard(a, false);
     }
     auto it2 = std::find_if(p.field.begin(), p.field.end(),
                             [&](const Unit& u) { return u.uid == attackerUid; });
@@ -419,11 +497,7 @@ bool Engine::aiPlayOne(int& aiAp) {
     a.hand.erase(a.hand.begin() + bestIdx);
 
     if (def.type == CardType::Anomaly) {
-        Unit u;
-        u.uid = nextUid_++;
-        u.defId = def.id; u.atk = def.atk; u.hp = def.hp; u.maxHp = def.hp;
-        u.canAttack = true; u.stunned = false; u.justSummoned = true;
-        a.field.push_back(u);
+        summon(a, def); // врата назначаются внутри summon()
         pushEvent("ai_summon", std::string("Разлом выпускает: ") + def.name);
         log(std::string("Разлом выпускает ") + def.name);
     } else {
@@ -448,12 +522,35 @@ void Engine::aiDeclareAttacks() {
             // целимся в самого хилого юнита; если можем добить его насмерть — отлично
             auto target = std::min_element(player_.field.begin(), player_.field.end(),
                 [](const Unit& x, const Unit& y) { return x.hp < y.hp; });
-            int dAtk = target->atk;
-            it->hp -= dAtk;
-            target->hp -= it->atk;
-            pushEvent("ai_attack", std::string(cardDef(it->defId).name) + " атакует сотрудника");
-            log(std::string(cardDef(it->defId).name) + " атакует сотрудника Зоны");
+            const char* myAttr = cardDef(it->defId).attr;
+            const char* foeAttr = cardDef(target->defId).attr;
+            int myDmg = it->atk + attrPowerBonus(myAttr, foeAttr) + gateBonus(*it, foeAttr);
+            int foeDmg = target->atk + attrPowerBonus(foeAttr, myAttr) + gateBonus(*target, myAttr);
+            if (!it->gateRevealed && it->gate != Gate::None) {
+                it->gateRevealed = true;
+                pushEvent("gate", std::string("Врата раскрыты: ") + cardDef(it->defId).name);
+            }
+            if (!target->gateRevealed && target->gate != Gate::None) {
+                target->gateRevealed = true;
+                pushEvent("gate", std::string("Врата раскрыты: ") + cardDef(target->defId).name);
+            }
+            int targetUid = target->uid;
+            it->hp -= foeDmg;
+            target->hp -= myDmg;
+            bool meDied  = it->hp <= 0;
+            bool foeDied = target->hp <= 0;
+            bool foeVoid = (target->gate == Gate::Void) && meDied && !foeDied;
+            bool meVoid  = (it->gate == Gate::Void) && foeDied && !meDied;
+            pushEvent("ai_attack", std::string(cardDef(it->defId).name) +
+                      " сталкивается с " + cardDef(target->defId).name +
+                      ": " + std::to_string(myDmg) + " против " + std::to_string(foeDmg));
+            log(std::string(cardDef(it->defId).name) + ": схватка " + std::to_string(myDmg) +
+                " против " + std::to_string(foeDmg));
             cleanupDead();
+            if (!meDied && foeDied) bakuCoreFlip(a, uid);
+            else if (meDied && !foeDied) bakuCoreFlip(player_, targetUid);
+            if (meVoid) drawCard(a, false);
+            if (foeVoid) drawCard(player_, true);
         } else {
             player_.hp -= it->atk;
             pushEvent("ai_attack_face", std::string(cardDef(it->defId).name) +
@@ -491,6 +588,9 @@ static std::string unitToJson(const Unit& u) {
        << ",\"name\":\"" << jsonEscape(def.name) << "\""
        << ",\"type\":\"" << cardTypeName(def.type) << "\""
        << ",\"scpClass\":\"" << jsonEscape(def.scpClass) << "\""
+       << ",\"attr\":\"" << jsonEscape(def.attr) << "\""
+       << ",\"gate\":\"" << (u.gate == Gate::Silver ? "silver" : u.gate == Gate::Gold ? "gold" : u.gate == Gate::Void ? "void" : "") << "\""
+       << ",\"gateRevealed\":" << (u.gateRevealed ? "true" : "false")
        << ",\"atk\":" << u.atk
        << ",\"hp\":" << u.hp
        << ",\"maxHp\":" << u.maxHp
@@ -512,6 +612,7 @@ static std::string cardToJson(int defId) {
        << ",\"atk\":" << def.atk
        << ",\"hp\":" << def.hp
        << ",\"scpClass\":\"" << jsonEscape(def.scpClass) << "\""
+       << ",\"attr\":\"" << jsonEscape(def.attr) << "\""
        << "}";
     return os.str();
 }
@@ -551,6 +652,7 @@ std::string Engine::stateJson() const {
        << ",\"contained\":" << player_.contained
        << ",\"lostUnits\":" << player_.lostUnits
        << ",\"deckCount\":" << player_.deck.size()
+       << ",\"gatesUsed\":" << player_.gateIndex
        << ",\"hand\":" << handToJson(player_.hand)
        << ",\"field\":" << fieldToJson(player_.field)
        << "},";
@@ -561,6 +663,7 @@ std::string Engine::stateJson() const {
        << ",\"contained\":" << ai_.contained
        << ",\"lostUnits\":" << ai_.lostUnits
        << ",\"deckCount\":" << ai_.deck.size()
+       << ",\"gatesUsed\":" << ai_.gateIndex
        << ",\"handCount\":" << ai_.hand.size()
        << ",\"field\":" << fieldToJson(ai_.field)
        << "}";

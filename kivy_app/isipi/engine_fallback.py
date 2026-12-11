@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """ИСИПИ · Протокол Удержания — чистый Python-движок (fallback для Android).
 
-Точный порт правил из cpp/src/engine.cpp. Используется, когда libisipi (.so)
-недоступна — например, на Android, где C++ пришлось бы кросс-компилировать.
+Точный порт правил из cpp/src/engine.cpp (SCP-персонажи + правила Бакуган).
+Используется, когда libisipi (.so) недоступна — например, на Android.
 Сигнатуры совпадают с engine_bridge.Engine, поэтому UI не замечает разницы.
 """
 from __future__ import annotations
@@ -13,31 +13,76 @@ from typing import Any, Dict, List, Optional
 # ---------- каталог карт ----------
 PERSONNEL, ANOMALY, PROTOCOL = "personnel", "anomaly", "protocol"
 
+GATE_NONE, GATE_SILVER, GATE_GOLD, GATE_VOID = "", "silver", "gold", "void"
+GATE_ORDER = [GATE_SILVER, GATE_GOLD, GATE_VOID]
+
+ATTR_ADVANTAGE = {
+    # природный треугольник
+    ("Pyrus", "Ventus"): 2,
+    ("Ventus", "Subterra"): 2,
+    ("Subterra", "Pyrus"): 2,
+    # вода против огня
+    ("Aquos", "Pyrus"): 2,
+    # тьма и свет — взаимный бонус
+    ("Haos", "Darkus"): 2,
+    ("Darkus", "Haos"): 2,
+}
+
+
+def attr_power_bonus(mine: Optional[str], theirs: Optional[str]) -> int:
+    if not mine or not theirs:
+        return 0
+    return ATTR_ADVANTAGE.get((mine, theirs), 0)
+
+
 CARDS: List[Dict[str, Any]] = [
-    dict(id=1,  code="d_class", name="Сотрудник класса D", text="1/1. Расходный персонал Зоны-19.", type=PERSONNEL, cost=1, atk=1, hp=1, effect=None, effectValue=0, scpClass=""),
-    dict(id=2,  code="researcher", name="Исследователь", text="1/2. Знает слишком много.", type=PERSONNEL, cost=2, atk=1, hp=2, effect=None, effectValue=0, scpClass=""),
-    dict(id=3,  code="mog_officer", name="Офицер МОГ", text="2/2. Отряд «Омега-7» на страже Зоны.", type=PERSONNEL, cost=2, atk=2, hp=2, effect=None, effectValue=0, scpClass=""),
-    dict(id=4,  code="omega7", name="Оперативник «Омега-7»", text="3/2. Отстреливает аномалии на подходе.", type=PERSONNEL, cost=3, atk=3, hp=2, effect=None, effectValue=0, scpClass=""),
-    dict(id=5,  code="containment_spec", name="Специалист по содержанию", text="2/3. Знает каждый болт в камерах.", type=PERSONNEL, cost=3, atk=2, hp=3, effect=None, effectValue=0, scpClass=""),
-    dict(id=6,  code="dr_klein", name="Доктор Клейн", text="1/3. При розыгрыше: Зона восстанавливает 4 HP.", type=PERSONNEL, cost=2, atk=1, hp=3, effect="healSelfOnPlay", effectValue=4, scpClass=""),
-    dict(id=7,  code="amnestics", name="Амнезиаки", text="Протокол: Зона восстанавливает 8 HP.", type=PROTOCOL, cost=2, atk=0, hp=0, effect="healFacility", effectValue=8, scpClass=""),
-    dict(id=8,  code="protocol_yo", name="Протокол Ё", text="Протокол: возьмите 2 карты.", type=PROTOCOL, cost=1, atk=0, hp=0, effect="draw", effectValue=2, scpClass=""),
-    dict(id=9,  code="alarm", name="Тревога", text="Протокол: 2 урона всем аномалиям.", type=PROTOCOL, cost=2, atk=0, hp=0, effect="aoeEnemy", effectValue=2, scpClass=""),
-    dict(id=10, code="stasis", name="Стазис-поле", text="Протокол: вражеские юниты обездвижены до своего следующего хода.", type=PROTOCOL, cost=2, atk=0, hp=0, effect="stunEnemy", effectValue=0, scpClass=""),
-    dict(id=11, code="scp173", name="SCP-173 «Скульптура»", text="Keter. 2/1. Неподвижен, пока вы смотрите.", type=ANOMALY, cost=1, atk=2, hp=1, effect=None, effectValue=0, scpClass="Keter"),
-    dict(id=12, code="scp049", name="SCP-049 «Чумной Доктор»", text="Euclid. 2/2. Лечит всех. Навечно.", type=ANOMALY, cost=2, atk=2, hp=2, effect=None, effectValue=0, scpClass="Euclid"),
-    dict(id=13, code="scp3008", name="SCP-3008 «Гигант IKEA»", text="Keter. 3/3. Сборка обязательна.", type=ANOMALY, cost=3, atk=3, hp=3, effect=None, effectValue=0, scpClass="Keter"),
-    dict(id=14, code="scp087", name="SCP-087-1 «Существо лестницы»", text="Euclid. 3/2. Не смотрите вниз.", type=ANOMALY, cost=3, atk=3, hp=2, effect=None, effectValue=0, scpClass="Euclid"),
-    dict(id=15, code="scp096", name="SCP-096 «Скромник»", text="Keter. 4/3. Не показывайте ему лицо.", type=ANOMALY, cost=4, atk=4, hp=3, effect=None, effectValue=0, scpClass="Keter"),
-    dict(id=16, code="scp106", name="SCP-106 «Старик»", text="Keter. 4/4. Приходит сквозь стены.", type=ANOMALY, cost=5, atk=4, hp=4, effect=None, effectValue=0, scpClass="Keter"),
-    dict(id=17, code="scp682", name="SCP-682 «Жёсткий Низверженец»", text="Keter. 6/6. Ненавидит всё живое.", type=ANOMALY, cost=6, atk=6, hp=6, effect=None, effectValue=0, scpClass="Keter"),
-    dict(id=18, code="instability", name="Нестабильность реальности", text="Событие Разлома: 1 урон всем юнитам противника.", type=PROTOCOL, cost=2, atk=0, hp=0, effect="aoeEnemy", effectValue=1, scpClass=""),
-    dict(id=19, code="whisper", name="Шёпот из-за барьера", text="Событие Разлома: 3 урона по Зоне-19.", type=PROTOCOL, cost=2, atk=0, hp=0, effect="damageFace", effectValue=3, scpClass=""),
+    # ---- Сдерживаемые SCP Фонда (колода игрока) ----
+    dict(id=1,  code="scp999",   name="SCP-999 «Тыквенный джек»", text="Safe · Aquos. 1/2. Дружелюбная слизь. При розыгрыше: Зона +2 HP.",
+         type=PERSONNEL, cost=1, atk=1, hp=2, effect="healSelfOnPlay", effectValue=2, scpClass="Safe", attr="Aquos"),
+    dict(id=2,  code="scp055",   name="SCP-055 «Несуществующий»", text="Euclid · Ventus. 1/2. Объект, которого не существует. Оттого страшно.",
+         type=PERSONNEL, cost=1, atk=1, hp=2, effect=None, effectValue=0, scpClass="Euclid", attr="Ventus"),
+    dict(id=3,  code="scp1471",  name="SCP-1471 «Мишка Тедди»", text="Euclid · Darkus. 1/3. Врагам снится один и тот же сон.",
+         type=PERSONNEL, cost=2, atk=1, hp=3, effect=None, effectValue=0, scpClass="Euclid", attr="Darkus"),
+    dict(id=4,  code="scp073",   name="SCP-073 «Каин»", text="Safe · Pyrus. 3/2. Проклятие братьев: он говорит с Богом.",
+         type=PERSONNEL, cost=2, atk=3, hp=2, effect=None, effectValue=0, scpClass="Safe", attr="Pyrus"),
+    dict(id=5,  code="scp372",   name="SCP-372 «Невидимка»", text="Safe · Haos. 2/2. Гладкие чешуйки отражают всё.",
+         type=PERSONNEL, cost=2, atk=2, hp=2, effect=None, effectValue=0, scpClass="Safe", attr="Haos"),
+    dict(id=6,  code="scp079",   name="SCP-079 «Разум»", text="Keter · Ventus. 2/3. Знает каждый порт Зоны.",
+         type=PERSONNEL, cost=3, atk=2, hp=3, effect=None, effectValue=0, scpClass="Keter", attr="Ventus"),
+    dict(id=7,  code="scp343",   name="SCP-343 «Бог»", text="Keter · Haos. 5/5. Всемогущ. Добр. «Пациент Б».",
+         type=PERSONNEL, cost=6, atk=5, hp=5, effect=None, effectValue=0, scpClass="Keter", attr="Haos"),
+    dict(id=8,  code="amnestics",   name="Амнезиаки", text="Протокол: Зона восстанавливает 8 HP.",
+         type=PROTOCOL, cost=2, atk=0, hp=0, effect="healFacility", effectValue=8, scpClass="", attr=""),
+    dict(id=9,  code="protocol_yo", name="Протокол Ё", text="Протокол: возьмите 2 карты.",
+         type=PROTOCOL, cost=1, atk=0, hp=0, effect="draw", effectValue=2, scpClass="", attr=""),
+    dict(id=10, code="alarm",       name="Тревога", text="Протокол: 2 урона всем аномалиям Разлома.",
+         type=PROTOCOL, cost=2, atk=0, hp=0, effect="aoeEnemy", effectValue=2, scpClass="", attr=""),
+    dict(id=11, code="stasis",      name="Стазис-поле", text="Протокол: аномалии обездвижены до своего следующего хода.",
+         type=PROTOCOL, cost=2, atk=0, hp=0, effect="stunEnemy", effectValue=0, scpClass="", attr=""),
+    # ---- Разлом (колода ИИ) — только SCP ----
+    dict(id=20, code="scp173",    name="SCP-173 «Скульптура»", text="Keter · Subterra. 2/1. Неподвижен, пока вы смотрите.",
+         type=ANOMALY, cost=1, atk=2, hp=1, effect=None, effectValue=0, scpClass="Keter", attr="Subterra"),
+    dict(id=21, code="scp049",    name="SCP-049 «Чумной Доктор»", text="Euclid · Darkus. 2/2. Лечит всех. Навечно.",
+         type=ANOMALY, cost=2, atk=2, hp=2, effect=None, effectValue=0, scpClass="Euclid", attr="Darkus"),
+    dict(id=22, code="scp3008",   name="SCP-3008 «Гигант IKEA»", text="Keter · Subterra. 3/3. Сборка обязательна.",
+         type=ANOMALY, cost=3, atk=3, hp=3, effect=None, effectValue=0, scpClass="Keter", attr="Subterra"),
+    dict(id=23, code="scp087",    name="SCP-087-1 «Существо лестницы»", text="Euclid · Ventus. 3/2. Не смотрите вниз.",
+         type=ANOMALY, cost=3, atk=3, hp=2, effect=None, effectValue=0, scpClass="Euclid", attr="Ventus"),
+    dict(id=24, code="scp096",    name="SCP-096 «Скромник»", text="Keter · Haos. 4/3. Не показывайте ему лицо.",
+         type=ANOMALY, cost=4, atk=4, hp=3, effect=None, effectValue=0, scpClass="Keter", attr="Haos"),
+    dict(id=25, code="scp106",    name="SCP-106 «Старик»", text="Keter · Aquos. 4/4. Приходит сквозь стены и лужи слизи.",
+         type=ANOMALY, cost=5, atk=4, hp=4, effect=None, effectValue=0, scpClass="Keter", attr="Aquos"),
+    dict(id=26, code="scp682",    name="SCP-682 «Жёсткий Низверженец»", text="Keter · Pyrus. 6/6. Ненавидит всё живое.",
+         type=ANOMALY, cost=6, atk=6, hp=6, effect=None, effectValue=0, scpClass="Keter", attr="Pyrus"),
+    dict(id=27, code="instability", name="Нестабильность реальности", text="Событие Разлома: 1 урон всем юнитам Фонда.",
+         type=PROTOCOL, cost=2, atk=0, hp=0, effect="aoeEnemy", effectValue=1, scpClass="", attr=""),
+    dict(id=28, code="whisper",   name="Шёпот из-за барьера", text="Событие Разлома: 3 урона по Зоне-19.",
+         type=PROTOCOL, cost=2, atk=0, hp=0, effect="damageFace", effectValue=3, scpClass="", attr=""),
 ]
 DEF_BY_ID = {c["id"]: c for c in CARDS}
 
-PLAYER_TABLE = [(1, 3), (2, 3), (3, 3), (4, 2), (5, 3), (6, 2), (7, 2), (8, 2), (9, 3), (10, 2)]
-AI_TABLE = [(11, 3), (12, 3), (13, 2), (14, 3), (15, 2), (16, 2), (17, 1), (18, 4), (19, 4)]
+PLAYER_TABLE = [(1, 3), (2, 3), (3, 3), (4, 2), (5, 3), (6, 1), (7, 1), (8, 2), (9, 2), (10, 3), (11, 2)]
+AI_TABLE = [(20, 3), (21, 3), (22, 2), (23, 3), (24, 2), (25, 2), (26, 1), (27, 4), (28, 4)]
 
 MAX_FIELD = 4
 
@@ -54,6 +99,7 @@ def _card_view(defn):
         "defId": defn["id"], "code": defn["code"], "name": defn["name"],
         "text": defn["text"], "type": defn["type"], "cost": defn["cost"],
         "atk": defn["atk"], "hp": defn["hp"], "scpClass": defn["scpClass"],
+        "attr": defn["attr"],
     }
 
 
@@ -61,9 +107,10 @@ def _unit_view(u):
     d = DEF_BY_ID[u["defId"]]
     return {
         "uid": u["uid"], "defId": u["defId"], "code": d["code"], "name": d["name"],
-        "type": d["type"], "scpClass": d["scpClass"], "atk": u["atk"],
-        "hp": u["hp"], "maxHp": u["maxHp"],
+        "type": d["type"], "scpClass": d["scpClass"], "attr": d["attr"],
+        "atk": u["atk"], "hp": u["hp"], "maxHp": u["maxHp"],
         "canAttack": u["canAttack"], "stunned": u["stunned"],
+        "gate": u["gate"], "gateRevealed": u["gate_revealed"],
     }
 
 
@@ -79,12 +126,13 @@ class _Side:
         self.deck: List[int] = []
         self.hand: List[int] = []
         self.field: List[Dict[str, Any]] = []
+        self.gate_index = 0   # сколько врат израсходовано при призыве
 
 
 class Engine:
     """Та же семантика, что у C++ Engine (nlohmann-подобный JSON не нужен)."""
 
-    VERSION = "isipi-protocol-python/1.0.0"
+    VERSION = "isipi-protocol-python/2.0.0"
 
     def __init__(self, difficulty: int = 2, seed: int = 0):
         self.difficulty = int(difficulty)
@@ -140,7 +188,7 @@ class Engine:
                     self.player.contained += killed
                 self._log_event(
                     "unit_destroyed",
-                    f"{killed} сотрудник(а) пали" if is_player else f"{killed} аномали(й) сдержано",
+                    f"{killed} SCP Фонда вырвалось в Разлом" if is_player else f"{killed} аномали(й) сдержано",
                 )
         self._check_winner()
 
@@ -193,6 +241,81 @@ class Engine:
                 u["canAttack"] = False
             self._log_event("stun", f"{defn['name']}: вражеские юниты обездвижены")
 
+    # ---------------- врата Бакуган ----------------
+    def _gate_bonus(self, unit: Dict[str, Any], defender_attr: Optional[str]) -> int:
+        gate = unit["gate"]
+        if gate == GATE_SILVER:
+            return 2
+        if gate == GATE_GOLD:
+            my_attr = DEF_BY_ID[unit["defId"]]["attr"]
+            return 3 if attr_power_bonus(my_attr, defender_attr) > 0 else 0
+        return 0
+
+    def _baku_core_flip(self, side: _Side, unit_uid: int):
+        for u in side.field:
+            if u["uid"] != unit_uid:
+                continue
+            if self._rng.randrange(2) == 0:
+                u["atk"] += 1
+                self._log_event("core", f"Бакт-ядро: {DEF_BY_ID[u['defId']]['name']} +1 B-Power")
+            else:
+                u["hp"] += 1
+                u["maxHp"] += 1
+                self._log_event("core", f"Бакт-ядро: {DEF_BY_ID[u['defId']]['name']} +1 HP")
+            return
+
+    def _reveal_gate(self, u: Dict[str, Any]):
+        if not u["gate_revealed"] and u["gate"]:
+            u["gate_revealed"] = True
+            self._log_event("gate", f"Раскрыты врата: {DEF_BY_ID[u['defId']]['name']}")
+
+    def _summon(self, side: _Side, defn: Dict[str, Any]):
+        u = {
+            "uid": self._next_uid, "defId": defn["id"], "atk": defn["atk"],
+            "hp": defn["hp"], "maxHp": defn["hp"],
+            "canAttack": True, "stunned": False,
+            "gate": GATE_NONE, "gate_revealed": False,
+        }
+        self._next_uid += 1
+        if side.gate_index < len(GATE_ORDER):
+            u["gate"] = GATE_ORDER[side.gate_index]
+            side.gate_index += 1
+        side.field.append(u)
+        return u
+
+    def _unit_combat(self, me: Dict[str, Any], tgt: Dict[str, Any],
+                     me_side: _Side, tgt_side: _Side, me_is_player: bool) -> bool:
+        """Общая схватка с учётом атрибутов и врат. Возвращает True, если состоялась."""
+        me_attr = DEF_BY_ID[me["defId"]]["attr"]
+        tgt_attr = DEF_BY_ID[tgt["defId"]]["attr"]
+        my_dmg = me["atk"] + attr_power_bonus(me_attr, tgt_attr) + self._gate_bonus(me, tgt_attr)
+        foe_dmg = tgt["atk"] + attr_power_bonus(tgt_attr, me_attr) + self._gate_bonus(tgt, me_attr)
+        self._reveal_gate(me)
+        self._reveal_gate(tgt)
+        me_uid = me["uid"]
+        tgt_uid = tgt["uid"]
+        me["hp"] -= foe_dmg
+        tgt["hp"] -= my_dmg
+        me_died = me["hp"] <= 0
+        foe_died = tgt["hp"] <= 0
+        me_void = me["gate"] == GATE_VOID and foe_died and not me_died
+        foe_void = tgt["gate"] == GATE_VOID and me_died and not foe_died
+        who = "Схватка" if me_is_player else "Схватка Разлома"
+        self._log_event("attack" if me_is_player else "ai_attack",
+                        f"{who}: {my_dmg} против {foe_dmg}")
+        self._cleanup_dead()
+        # Бакт-ядро: у выжившего при гибели соперника в схватке
+        if not me_died and foe_died:
+            self._baku_core_flip(me_side, me_uid)
+        elif me_died and not foe_died:
+            self._baku_core_flip(tgt_side, tgt_uid)
+        # Пустота: добор за убийство в схватке
+        if me_void:
+            self._draw(me_side, me_is_player)
+        elif foe_void:
+            self._draw(tgt_side, not me_is_player)
+        return True
+
     # ---------------- фазы хода ----------------
     def _start_player_turn(self, first: bool = False):
         p = self.player
@@ -233,13 +356,7 @@ class Engine:
         if defn["type"] == PROTOCOL:
             self._resolve_protocol(p, defn, is_ai=False)
         else:
-            u = {
-                "uid": self._next_uid, "defId": defn["id"], "atk": defn["atk"],
-                "hp": defn["hp"], "maxHp": defn["hp"],
-                "canAttack": True, "stunned": False,
-            }
-            self._next_uid += 1
-            p.field.append(u)
+            self._summon(p, defn)
             if defn["effect"] == "healSelfOnPlay":
                 p.hp = min(p.max_hp, p.hp + defn["effectValue"])
                 self._log_event("heal", f"{defn['name']}: Зона +{defn['effectValue']} HP")
@@ -264,11 +381,7 @@ class Engine:
             tgt = next((u for u in a.field if u["uid"] == target_uid), None)
             if tgt is None:
                 return False
-            my_atk, d_atk = me["atk"], tgt["atk"]
-            me["hp"] -= d_atk
-            tgt["hp"] -= my_atk
-            self._log_event("attack", "Юнит игрока атакует вражеский юнит")
-            self._cleanup_dead()
+            self._unit_combat(me, tgt, p, a, me_is_player=True)
         me = next((u for u in p.field if u["uid"] == attacker_uid), None)
         if me is not None:
             me["canAttack"] = False
@@ -314,13 +427,7 @@ class Engine:
         defn = DEF_BY_ID[a.hand[best_idx]]
         a.hand.pop(best_idx)
         if defn["type"] == ANOMALY:
-            u = {
-                "uid": self._next_uid, "defId": defn["id"], "atk": defn["atk"],
-                "hp": defn["hp"], "maxHp": defn["hp"],
-                "canAttack": True, "stunned": False,
-            }
-            self._next_uid += 1
-            a.field.append(u)
+            self._summon(a, defn)
             self._log_event("ai_summon", f"Разлом выпускает: {defn['name']}")
         else:
             self._resolve_protocol(a, defn, is_ai=True)
@@ -349,11 +456,8 @@ class Engine:
                 continue
             if self.player.field:
                 tgt = min(self.player.field, key=lambda x: x["hp"])
-                me["hp"] -= tgt["atk"]
-                tgt["hp"] -= me["atk"]
                 name = DEF_BY_ID[me["defId"]]["name"]
-                self._log_event("ai_attack", f"{name} атакует сотрудника")
-                self._cleanup_dead()
+                self._unit_combat(me, tgt, self.ai, self.player, me_is_player=False)
             else:
                 self.player.hp -= me["atk"]
                 name = DEF_BY_ID[me["defId"]]["name"]
@@ -369,7 +473,7 @@ class Engine:
             d = {
                 "hp": s.hp, "maxHp": s.max_hp, "ap": s.ap, "apMax": s.ap_max,
                 "fatigue": s.fatigue, "contained": s.contained, "lostUnits": s.lost_units,
-                "deckCount": len(s.deck),
+                "deckCount": len(s.deck), "gatesUsed": s.gate_index,
                 "field": [_unit_view(u) for u in s.field],
             }
             if is_player:

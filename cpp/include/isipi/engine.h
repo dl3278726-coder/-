@@ -29,17 +29,28 @@ struct CardDef {
     const char* text = "";     // текст правила (RU)
     CardType type = CardType::Personnel;
     int cost = 0;
-    int atk = 0;               // для юнитов
+    int atk = 0;               // для юнитов (B-Power)
     int hp = 0;                // для юнитов
     Effect effect = Effect::None;
     int effectValue = 0;
     const char* scpClass = "";  // Safe / Euclid / Keter / ""
+    const char* attr = "";      // Pyrus / Aquos / Ventus / Subterra / Haos / Darkus
 };
+
+// Бонус атрибута в схватке (0 или +2):
+//  Pyrus > Ventus > Subterra > Pyrus  (природный треугольник)
+//  Aquos > Pyrus                      (вода гасит пламя)
+//  Haos <-> Darkus                    (взаимный бонус +2)
+//  Всё остальное — без бонуса.
+int attrPowerBonus(const char* mine, const char* theirs);
 
 const std::vector<CardDef>& allCardDefs();
 const CardDef& cardDef(int id);
 
 // ---------- Юниты на столе ----------
+// Боевой статус + врата Бакуган (выдаются при выходе по порядку: серебро, золото, пустота)
+enum class Gate : int { None = 0, Silver = 1, Gold = 2, Void = 3 };
+
 struct Unit {
     int uid = 0;
     int defId = 0;
@@ -49,6 +60,8 @@ struct Unit {
     bool canAttack = false;
     bool stunned = false;
     bool justSummoned = false;
+    Gate gate = Gate::None;   // врата Бакуган, назначаются при призыве
+    bool gateRevealed = false;// раскрыта при первой схватке
 };
 
 // ---------- Стороны ----------
@@ -65,7 +78,9 @@ struct SideState {
     std::vector<int> deck;  // id определений карт, вершина = back()
     std::vector<int> hand;  // id определений карт
     std::vector<Unit> field;// максимум 4
+    int gateIndex = 0;      // сколько врат израсходовано при призыве (порядок: Silver, Gold, Void)
     static constexpr int kMaxField = 4;
+    static constexpr Gate kGateOrder[3] = {Gate::Silver, Gate::Gold, Gate::Void};
 };
 
 struct GameConfig {
@@ -108,6 +123,9 @@ private:
     void cleanupDead();               // убрать умерших с полей + счётчики
     void checkWinner();
     int  aiApForTurn() const;
+    int  gateBonus(const Unit& u, const char* defenderAttr) const; // бонус врат в схватке
+    void bakuCoreFlip(SideState& side, int unitUid);  // бросок Бакт-ядра после схватки
+    uint32_t nextRandom();                            // xorshift32, общий генератор
 
     void log(const std::string& msg);
     void pushEvent(const std::string& type, const std::string& msg);

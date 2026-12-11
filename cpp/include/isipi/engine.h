@@ -1,5 +1,13 @@
-// ИСИПИ · Протокол Удержания — игровой движок Фонда SCP
-// C++17, без внешних зависимостей. Ядро общее для CLI, Kivy (ctypes) и OpenGL-клиента.
+// ИСИПИ · ПРОТОКОЛ УДЕРЖАНИЯ — «Бакуган»-формат (G0, C++17 без зависимостей)
+//
+// Правила (полные — docs/RULES.md):
+//   Каждый игрок ведёт команду из 5 Бакуган-SCP (случайная пятёрка из ростера).
+//   На поле одновременно выложены ворота (до 2). Каждое врата несут шесть
+//   кругов усиления — по одному на атрибут.
+//   Ход игрока = вывод одного Бакугана на свободную ячейку врат.
+//   Схватка на вратах: G-Power = база + бонус атрибута (+100 за превосходство) + бонус врат.
+//   Победитель забирает врата. Ничья → бросок Бакт-ядра.
+//   Первый набравший 3 врата побеждает. Типов карт и классов SCP нет.
 #pragma once
 
 #include <cstdint>
@@ -8,83 +16,61 @@
 
 namespace isipi {
 
-// ---------- Типы карт ----------
-enum class CardType { Personnel = 0, Anomaly = 1, Protocol = 2 };
+// ---------- Атрибуты ----------
+enum class Attr : int { Pyrus = 0, Aquos = 1, Ventus = 2, Subterra = 3, Haos = 4, Darkus = 5 };
+constexpr int kAttrCount = 6;
+const char* attrName(Attr a);
+int attrIndex(const char* name);   // -1, если неизвестен
 
-enum class Effect : int {
-    None = 0,
-    HealSelfOnPlay = 1,     // «Доктор Клейн»: лечит Зону при разыгрывании
-    DamageAllEnemyUnits = 2,// «Тревога» / «Нестабильность реальности»
-    DamageFace = 3,         // «Шёпот из-за барьера»: урон по Зоне/Ядру напрямую
-    HealFacility = 4,       // «Амнезиаки»
-    DrawCards = 5,          // «Протокол Ё»
-    StunEnemyUnits = 6,     // «Стазис-поле»
-    DamageAllUnitsBothSides = 7 // резерв, не используется базовыми картами
-};
-
-struct CardDef {
-    int id = 0;
-    const char* code = "";     // машинный код, напр. "scp096"
-    const char* name = "";     // отображаемое имя (RU)
-    const char* text = "";     // текст правила (RU)
-    CardType type = CardType::Personnel;
-    int cost = 0;
-    int atk = 0;               // для юнитов (B-Power)
-    int hp = 0;                // для юнитов
-    Effect effect = Effect::None;
-    int effectValue = 0;
-    const char* scpClass = "";  // Safe / Euclid / Keter / ""
-    const char* attr = "";      // Pyrus / Aquos / Ventus / Subterra / Haos / Darkus
-};
-
-// Бонус атрибута в схватке (0 или +2):
-//  Pyrus > Ventus > Subterra > Pyrus  (природный треугольник)
-//  Aquos > Pyrus                      (вода гасит пламя)
-//  Haos <-> Darkus                    (взаимный бонус +2)
-//  Всё остальное — без бонуса.
+// Превосходство по кругу Бакуган (Pyrus>Ventus>Subterra>Pyrus, Aquos>Pyrus, Haos<->Darkus).
+// Возвращает +100 (в единицах G-Power) или 0.
 int attrPowerBonus(const char* mine, const char* theirs);
 
-const std::vector<CardDef>& allCardDefs();
-const CardDef& cardDef(int id);
-
-// ---------- Юниты на столе ----------
-// Боевой статус + врата Бакуган (выдаются при выходе по порядку: серебро, золото, пустота)
-enum class Gate : int { None = 0, Silver = 1, Gold = 2, Void = 3 };
-
-struct Unit {
-    int uid = 0;
-    int defId = 0;
-    int atk = 0;
-    int hp = 0;
-    int maxHp = 0;
-    bool canAttack = false;
-    bool stunned = false;
-    bool justSummoned = false;
-    Gate gate = Gate::None;   // врата Бакуган, назначаются при призыве
-    bool gateRevealed = false;// раскрыта при первой схватке
+// ---------- Бакуган-карты (единственный тип карты) ----------
+struct BattlerDef {
+    int id = 0;
+    const char* code = "";
+    const char* name = "";
+    const char* text = "";   // вкусовая строка (SCP-фон)
+    const char* attr = "";   // один из шести атрибутов
+    int gPower = 0;          // базовый G-Power
 };
 
-// ---------- Стороны ----------
+const std::vector<BattlerDef>& allBattlers();
+const BattlerDef& battlerDef(int id);
+
+// ---------- Вратные карты ----------
+struct GateDef {
+    const char* name = "";
+    int boost[kAttrCount] = {0, 0, 0, 0, 0, 0};  // бонус по атрибутам (порядок Pyrus, Aquos, Ventus, Subterra, Haos, Darkus)
+};
+const std::vector<GateDef>& allGates();
+const GateDef& gateDef(int index);
+
+// ---------- Состояние ----------
 enum class Winner : int { None = 0, Player = 1, Ai = 2, Draw = 3 };
 
+struct BattleCard {     // выведенный на врата Бакуган
+    int uid = 0;
+    int defId = 0;
+    int side = 0;       // 0 — Фонд, 1 — Разлом
+};
+
+struct GateInstance {
+    int defIndex = 0;   // индекс в allGates()
+    int playerUid = -1; // -1 — ячейка пуста
+    int aiUid = -1;
+};
+
 struct SideState {
-    int hp = 30;
-    int maxHp = 30;
-    int ap = 0;
-    int apMax = 3;
-    int fatigue = 0;
-    int contained = 0;      // сколько вражеских юнитов уничтожено (вкусовая статистика)
-    int lostUnits = 0;
-    std::vector<int> deck;  // id определений карт, вершина = back()
-    std::vector<int> hand;  // id определений карт
-    std::vector<Unit> field;// максимум 4
-    int gateIndex = 0;      // сколько врат израсходовано при призыве (порядок: Silver, Gold, Void)
-    static constexpr int kMaxField = 4;
-    static constexpr Gate kGateOrder[3] = {Gate::Silver, Gate::Gold, Gate::Void};
+    int gates = 0;              // захваченные врата (цель — 3)
+    std::vector<int> roster;    // defId начальной команды (5)
+    std::vector<int> remaining; // defId ещё не использованных
+    std::vector<int> used;      // defId уже отыгравших (забирались в схватке)
 };
 
 struct GameConfig {
-    int difficulty = 2;     // 1 — «Сотрудник», 2 — «Специалист», 3 — «Кетер»
+    int difficulty = 2;     // 1 — «Сотрудник» (случайно), 2 — «Специалист» (жадно), 3 — «Кетер» (жадно + берёт свободные врата)
     uint32_t seed = 0;      // 0 => случайный seed
 };
 
@@ -93,55 +79,49 @@ class Engine {
 public:
     explicit Engine(const GameConfig& cfg);
 
-    // --- Ход игрока ---
-    bool playCard(int handIndex);                     // сыграть карту с руки
-    bool attackWith(int attackerUid, int targetUid);  // targetUid == -1 => атака по Ядру/Зоне
-    void endTurn();                                   // закончить ход игрока; затем ход ИИ
+    // --- Ход игрока: вывести Бакугана (индекс в remaining игрока) на врата (индекс в field) ---
+    bool deploy(int battlerIndex, int gateFieldIndex);
 
     // --- Снимки состояния / события ---
     std::string stateJson() const;
-    std::string pollEventsJson();       // возвращает накопившиеся события и очищает их
+    std::string pollEventsJson();       // накопленные события, затем очищает очередь
     Winner winner() const { return winner_; }
     int turn() const { return turn_; }
 
     const SideState& player() const { return player_; }
     const SideState& ai() const { return ai_; }
+    const std::vector<GateInstance>& field() const { return field_; }
+    const std::vector<BattleCard>& units() const { return units_; }
 
 private:
-    // ходовые фазы
-    void startPlayerTurn();
-    void startAiTurn();
-    void aiTakeTurn();
-    bool aiPlayOne(int& aiAp);
-    void aiDeclareAttacks();
-
-    // прикладная логика
-    void drawCard(SideState& side, bool isPlayer);
-    bool summon(SideState& side, const CardDef& def);
-    bool resolveProtocol(SideState& side, const CardDef& def);
-    void damageUnit(SideState& side, Unit& u, int amount);
-    void cleanupDead();               // убрать умерших с полей + счётчики
+    // внутреннее
+    void spawnGateIfNeeded();
+    void maybeResolveGate(int fieldIndex);
+    int  battlerFinalPower(const BattlerDef& def, const GateDef& gate, const char* opposingAttr) const;
+    struct AiCandidate { int battlerDefId = 0; int gateDefIndex = 0; int score = 0; };
+    struct AiPick { std::vector<AiCandidate> candidates; bool valid = false; };
+    AiPick chooseAiMove();      // слепой выбор (до раскрытия хода игрока)
+    void executeAiMove(const AiPick& pick);  // исполняет ПЕРВЫЙ всё ещё валидный слепой кандидат
     void checkWinner();
-    int  aiApForTurn() const;
-    int  gateBonus(const Unit& u, const char* defenderAttr) const; // бонус врат в схватке
-    void bakuCoreFlip(SideState& side, int unitUid);  // бросок Бакт-ядра после схватки
-    uint32_t nextRandom();                            // xorshift32, общий генератор
+    uint32_t nextRandom();
 
     void log(const std::string& msg);
     void pushEvent(const std::string& type, const std::string& msg);
 
-    static std::vector<int> buildDeck(bool forPlayer);
-    void shuffle(std::vector<int>& deck);
+    static std::vector<int> buildRoster(bool forPlayer);
+    void shuffle(std::vector<int>& v);
 
     GameConfig cfg_;
     SideState player_;
     SideState ai_;
-    int turn_ = 0;          // номер хода игрока, начинается с 1
+    std::vector<BattleCard> units_;          // все выведенные экземпляры (для uid)
+    std::vector<GateInstance> field_;        // до 2 врат
+    int turn_ = 1;
     int nextUid_ = 1;
     Winner winner_ = Winner::None;
     bool playerTurn_ = true;
     std::vector<std::string> log_;
-    std::vector<std::string> events_;  // json-фрагменты событий
+    std::vector<std::string> events_;
     uint32_t rngState_ = 0;
 };
 

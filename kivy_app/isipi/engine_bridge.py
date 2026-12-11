@@ -5,7 +5,8 @@
   1. переменная окружения ISIPI_ENGINE (полный путь к .so/.dylib/.dll)
   2. ../cpp/build/libisipi.so относительно этого файла
   3. libisipi в системных путях (ldconfig)
-Если библиотека не найдена — поднимается EngineUnavailable с подсказкой по сборке.
+Если библиотека не найдена — поднимается EngineUnavailable с подсказкой по сборке,
+либо используется чистый Python-движок (engine_fallback.py, тот же интерфейс).
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ import ctypes
 import json
 import os
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 
 class EngineUnavailable(RuntimeError):
@@ -61,11 +62,8 @@ def load_engine():
     lib.isipi_engine_state.argtypes = [ctypes.c_void_p]
     lib.isipi_engine_poll_events.restype = ctypes.c_char_p
     lib.isipi_engine_poll_events.argtypes = [ctypes.c_void_p]
-    lib.isipi_engine_play_card.restype = ctypes.c_int
-    lib.isipi_engine_play_card.argtypes = [ctypes.c_void_p, ctypes.c_int]
-    lib.isipi_engine_attack.restype = ctypes.c_int
-    lib.isipi_engine_attack.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
-    lib.isipi_engine_end_turn.argtypes = [ctypes.c_void_p]
+    lib.isipi_engine_deploy.restype = ctypes.c_int
+    lib.isipi_engine_deploy.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
     lib.isipi_engine_winner.restype = ctypes.c_int
     lib.isipi_engine_winner.argtypes = [ctypes.c_void_p]
     lib.isipi_engine_turn.restype = ctypes.c_int
@@ -94,14 +92,8 @@ class _NativeImpl:
         raw = self._lib.isipi_engine_poll_events(self._h)
         return json.loads(raw.decode("utf-8")) if raw else []
 
-    def play_card(self, hand_index: int) -> bool:
-        return bool(self._lib.isipi_engine_play_card(self._h, int(hand_index)))
-
-    def attack(self, attacker_uid: int, target_uid: int = -1) -> bool:
-        return bool(self._lib.isipi_engine_attack(self._h, int(attacker_uid), int(target_uid)))
-
-    def end_turn(self) -> None:
-        self._lib.isipi_engine_end_turn(self._h)
+    def deploy(self, battler_index: int, gate_field_index: int) -> bool:
+        return bool(self._lib.isipi_engine_deploy(self._h, int(battler_index), int(gate_field_index)))
 
     def winner(self) -> int:
         return int(self._lib.isipi_engine_winner(self._h))
@@ -137,14 +129,8 @@ class _PythonImpl:
     def poll_events(self):
         return self._e.poll_events()
 
-    def play_card(self, hand_index: int):
-        return self._e.play_card(hand_index)
-
-    def attack(self, attacker_uid: int, target_uid: int = -1):
-        return self._e.attack(attacker_uid, target_uid)
-
-    def end_turn(self):
-        self._e.end_turn()
+    def deploy(self, battler_index: int, gate_field_index: int):
+        return self._e.deploy(int(battler_index), int(gate_field_index))
 
     def winner(self):
         return self._e.winner()
@@ -191,17 +177,11 @@ class Engine:
             v = lib.isipi_engine_version()
             return v.decode("utf-8") if v else "unknown"
         except EngineUnavailable:
-            return "isipi-protocol-python/2.0.0 (fallback)"
+            return "isipi-protocol-python/3.0.0 (fallback)"
 
     # ---------- действия игрока ----------
-    def play_card(self, hand_index: int) -> bool:
-        return self._impl.play_card(hand_index)
-
-    def attack(self, attacker_uid: int, target_uid: int = -1) -> bool:
-        return self._impl.attack(attacker_uid, target_uid)
-
-    def end_turn(self) -> None:
-        self._impl.end_turn()
+    def deploy(self, battler_index: int, gate_field_index: int) -> bool:
+        return self._impl.deploy(battler_index, gate_field_index)
 
     # ---------- уборка ----------
     def close(self) -> None:
@@ -219,5 +199,5 @@ class Engine:
     def __enter__(self) -> "Engine":
         return self
 
-    def __exit__(self, *exc) -> None:
+    def __exit__(self, *_) -> None:
         self.close()

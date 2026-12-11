@@ -1,4 +1,4 @@
-// ИСИПИ · Протокол Удержания — реализация движка
+// ИСИПИ · ПРОТОКОЛ УДЕРЖАНИЯ — «Бакуган»-формат, реализация движка
 #include "isipi/engine.h"
 
 #include <algorithm>
@@ -10,84 +10,92 @@
 namespace isipi {
 
 // ============================================================
-//  Каталог карт
+//  Атрибуты
 // ============================================================
-static const std::vector<CardDef> kCards = {
-    // ---- Сдерживаемые SCP Фонда (колода игрока) ----
-    {1,  "scp999",   "SCP-999 «Тыквенный джек»", "Safe · Aquos. 1/2. Дружелюбная слизь. При розыгрыше: Зона +2 HP.",
-     CardType::Personnel, 1, 1, 2, Effect::HealSelfOnPlay, 2, "Safe", "Aquos"},
-    {2,  "scp055",   "SCP-055 «Несуществующий»", "Euclid · Ventus. 1/2. Объект, которого не существует. Оттого страшно.",
-     CardType::Personnel, 1, 1, 2, Effect::None, 0, "Euclid", "Ventus"},
-    {3,  "scp1471",  "SCP-1471 «Мишка Тедди»", "Euclid · Darkus. 1/3. Врагам снится один и тот же сон.",
-     CardType::Personnel, 2, 1, 3, Effect::None, 0, "Euclid", "Darkus"},
-    {4,  "scp073",   "SCP-073 «Каин»", "Safe · Pyrus. 3/2. Проклятие братьев: он говорит с Богом. И отдаёт приказы.",
-     CardType::Personnel, 2, 3, 2, Effect::None, 0, "Safe", "Pyrus"},
-    {5,  "scp372",   "SCP-372 «Невидимка»", "Safe · Haos. 2/2. Гладкие чешуйки отражают всё: свет, взгляд, судьбу.",
-     CardType::Personnel, 2, 2, 2, Effect::None, 0, "Safe", "Haos"},
-    {6,  "scp079",   "SCP-079 «Разум»", "Keter · Ventus. 2/3. Знает каждый порт Зоны. И недолюбливает вас.",
-     CardType::Personnel, 3, 2, 3, Effect::None, 0, "Keter", "Ventus"},
-    {7,  "scp343",   "SCP-343 «Бог»", "Keter · Haos. 5/5. Всемогущ. Добр. Записывается в журнал как «Пациент Б».",
-     CardType::Personnel, 6, 5, 5, Effect::None, 0, "Keter", "Haos"},
-    {8,  "amnestics","Амнезиаки", "Протокол: Зона восстанавливает 8 HP.",
-     CardType::Protocol, 2, 0, 0, Effect::HealFacility, 8, "", ""},
-    {9,  "protocol_yo","Протокол Ё", "Протокол: возьмите 2 карты.",
-     CardType::Protocol, 1, 0, 0, Effect::DrawCards, 2, "", ""},
-    {10, "alarm",    "Тревога", "Протокол: 2 урона всем аномалиям Разлома.",
-     CardType::Protocol, 2, 0, 0, Effect::DamageAllEnemyUnits, 2, "", ""},
-    {11, "stasis",   "Стазис-поле", "Протокол: аномалии обездвижены до своего следующего хода.",
-     CardType::Protocol, 2, 0, 0, Effect::StunEnemyUnits, 0, "", ""},
+const char* attrName(Attr a) {
+    switch (a) {
+        case Attr::Pyrus:    return "Pyrus";
+        case Attr::Aquos:    return "Aquos";
+        case Attr::Ventus:   return "Ventus";
+        case Attr::Subterra: return "Subterra";
+        case Attr::Haos:     return "Haos";
+        case Attr::Darkus:   return "Darkus";
+    }
+    return "Pyrus";
+}
 
-    // ---- Разлом (колода ИИ) ----
-    {20, "scp173",    "SCP-173 «Скульптура»", "Keter · Subterra. 2/1. Неподвижен, пока вы смотрите.",
-     CardType::Anomaly, 1, 2, 1, Effect::None, 0, "Keter", "Subterra"},
-    {21, "scp049",    "SCP-049 «Чумной Доктор»", "Euclid · Darkus. 2/2. Лечит всех. Навечно.",
-     CardType::Anomaly, 2, 2, 2, Effect::None, 0, "Euclid", "Darkus"},
-    {22, "scp3008",   "SCP-3008 «Гигант IKEA»", "Keter · Subterra. 3/3. Сборка обязательна.",
-     CardType::Anomaly, 3, 3, 3, Effect::None, 0, "Keter", "Subterra"},
-    {23, "scp087",    "SCP-087-1 «Существо лестницы»", "Euclid · Ventus. 3/2. Не смотрите вниз.",
-     CardType::Anomaly, 3, 3, 2, Effect::None, 0, "Euclid", "Ventus"},
-    {24, "scp096",    "SCP-096 «Скромник»", "Keter · Haos. 4/3. Не показывайте ему лицо.",
-     CardType::Anomaly, 4, 4, 3, Effect::None, 0, "Keter", "Haos"},
-    {25, "scp106",    "SCP-106 «Старик»", "Keter · Aquos. 4/4. Приходит сквозь стены и лужи слизи.",
-     CardType::Anomaly, 5, 4, 4, Effect::None, 0, "Keter", "Aquos"},
-    {26, "scp682",    "SCP-682 «Жёсткий Низверженец»", "Keter · Pyrus. 6/6. Ненавидит всё живое. Сгорает за двоих.",
-     CardType::Anomaly, 6, 6, 6, Effect::None, 0, "Keter", "Pyrus"},
-    {27, "instability","Нестабильность реальности", "Событие Разлома: 1 урон всем юнитам Фонда.",
-     CardType::Protocol, 2, 0, 0, Effect::DamageAllEnemyUnits, 1, "", ""},
-    {28, "whisper",   "Шёпот из-за барьера", "Событие Разлома: 3 урона по Зоне-19.",
-     CardType::Protocol, 2, 0, 0, Effect::DamageFace, 3, "", ""},
-};
-
-const std::vector<CardDef>& allCardDefs() { return kCards; }
-
-const CardDef& cardDef(int id) {
-    for (const auto& c : kCards) if (c.id == id) return c;
-    return kCards.front(); // некорректный id не должен ронять движок
+int attrIndex(const char* name) {
+    if (!name) return -1;
+    for (int i = 0; i < kAttrCount; ++i)
+        if (std::strcmp(attrName(static_cast<Attr>(i)), name) == 0) return i;
+    return -1;
 }
 
 int attrPowerBonus(const char* mine, const char* theirs) {
-    if (!mine || !theirs || !*mine || !*theirs) return 0;
+    if (!mine || !theirs) return 0;
     auto eq = [](const char* a, const char* b) { return std::strcmp(a, b) == 0; };
-    // природный треугольник
-    if (eq(mine, "Pyrus")    && eq(theirs, "Ventus"))   return 2;
-    if (eq(mine, "Ventus")   && eq(theirs, "Subterra")) return 2;
-    if (eq(mine, "Subterra") && eq(theirs, "Pyrus"))    return 2;
-    // вода против огня
-    if (eq(mine, "Aquos")    && eq(theirs, "Pyrus"))    return 2;
-    // тьма и свет — взаимный бонус
-    if (eq(mine, "Haos")     && eq(theirs, "Darkus"))   return 2;
-    if (eq(mine, "Darkus")   && eq(theirs, "Haos"))     return 2;
+    if (eq(mine, "Pyrus")    && eq(theirs, "Ventus"))   return 100;
+    if (eq(mine, "Ventus")   && eq(theirs, "Subterra")) return 100;
+    if (eq(mine, "Subterra") && eq(theirs, "Pyrus"))    return 100;
+    if (eq(mine, "Aquos")    && eq(theirs, "Pyrus"))    return 100;
+    if (eq(mine, "Haos")     && eq(theirs, "Darkus"))   return 100;
+    if (eq(mine, "Darkus")   && eq(theirs, "Haos"))     return 100;
     return 0;
 }
 
-static const char* cardTypeName(CardType t) {
-    switch (t) {
-        case CardType::Personnel: return "personnel";
-        case CardType::Anomaly:   return "anomaly";
-        case CardType::Protocol:  return "protocol";
-    }
-    return "?";
+// ============================================================
+//  Каталог Бакуган-SCP (единственный тип карты, без классов)
+// ============================================================
+static const std::vector<BattlerDef> kBattlers = {
+    // ---- Фонд (сдерживаемые) ----
+    {1,  "scp999",  "SCP-999 «Тыквенный джек»", "Дружелюбная слизь. Всегда счастлива. Наверное.", "Aquos",    500},
+    {2,  "scp055",  "SCP-055 «Несуществующий»", "Его не существует. Оттого страшно.",             "Ventus",   550},
+    {3,  "scp1471", "SCP-1471 «Мишка Тедди»",   "Врагам снится один и тот же сон.",              "Darkus",   600},
+    {4,  "scp073",  "SCP-073 «Каин»",           "Говорит с Богом. Отдаёт приказы.",              "Pyrus",    650},
+    {5,  "scp372",  "SCP-372 «Невидимка»",      "Чешуя отражает всё: свет, взгляд, судьбу.",     "Haos",     700},
+    {6,  "scp079",  "SCP-079 «Разум»",          "Знает каждый порт Зоны. И недолюбливает вас.",  "Ventus",   750},
+    {7,  "scp343",  "SCP-343 «Бог»",            "Всемогущ. Добр. Пациент Б.",                    "Haos",     900},
+    // ---- Разлом (вырвавшиеся) ----
+    {20, "scp173",  "SCP-173 «Скульптура»",     "Неподвижен, пока вы смотрите.",                 "Subterra", 500},
+    {21, "scp049",  "SCP-049 «Чумной Доктор»",  "Лечит всех. Навечно.",                          "Darkus",   550},
+    {22, "scp3008", "SCP-3008 «Гигант IKEA»",   "Сборка обязательна. Выхода нет.",               "Subterra", 650},
+    {23, "scp087",  "SCP-087-1 «Существо лестницы»", "Не смотрите вниз.",                        "Ventus",   650},
+    {24, "scp096",  "SCP-096 «Скромник»",       "Не показывайте ему лицо.",                      "Haos",     700},
+    {25, "scp106",  "SCP-106 «Старик»",         "Приходит сквозь стены и лужи слизи.",           "Aquos",    750},
+    {26, "scp682",  "SCP-682 «Жёсткий Низверженец»", "Ненавидит всё живое. Сгорает за двоих.",    "Pyrus",    900},
+};
+
+const std::vector<BattlerDef>& allBattlers() { return kBattlers; }
+
+const BattlerDef& battlerDef(int id) {
+    for (const auto& b : kBattlers) if (b.id == id) return b;
+    return kBattlers.front();
 }
+
+// ============================================================
+//  Вратные карты (6 кругов усиления, порядок: Pyrus, Aquos, Ventus, Subterra, Haos, Darkus)
+// ============================================================
+static const std::vector<GateDef> kGates = {
+    {"Врата Нулевой камеры",  {150, 100, 150, 100, 150, 100}},
+    {"Врата Тихой комнаты",   {100, 200, 100, 200, 100, 200}},
+    {"Врата Сибирского склада",{  0,   0, 150, 300,   0,   0}},
+    {"Врата Зала 035",        {100, 150, 250,  50, 150, 100}},
+    {"Врата Чёрного хода",    {200,  50,  50, 200,  50, 100}},
+    {"Врата Северного склада",{250,   0, 100,   0, 100, 150}},
+    {"Врата Барьера",         { 50, 250, 150,  50, 100, 200}},
+    {"Врата Зоны-19",         {150, 150, 150, 150, 150, 150}},
+    {"Врата К-7",             {300, 100,  50, 100, 200,  50}},
+    {"Врата Рассвета",        {100,  50, 200, 100, 300,   0}},
+};
+
+const std::vector<GateDef>& allGates() { return kGates; }
+const GateDef& gateDef(int index) {
+    if (index < 0 || index >= static_cast<int>(kGates.size())) return kGates.front();
+    return kGates[index];
+}
+
+static const int kGatesToWin = 3;
+static const int kTeamSize = 5;
 
 // ============================================================
 //  JSON
@@ -116,33 +124,30 @@ std::string jsonEscape(const std::string& s) {
 }
 
 // ============================================================
-//  Построение колод
+//  Колоды → команды
 // ============================================================
-std::vector<int> Engine::buildDeck(bool forPlayer) {
-    struct Entry { int id; int count; };
-    static const Entry kPlayerDeck[] = {
-        {1,3},{2,3},{3,3},{4,2},{5,3},{6,1},{7,1}, // SCP Фонда, 16
-        {8,2},{9,2},{10,3},{11,2}                   // протоколы, 9  → 25
-    };
-    static const Entry kAiDeck[] = {
-        {20,3},{21,3},{22,2},{23,3},{24,2},{25,2},{26,1}, // SCP Разлома, 16
-        {27,4},{28,4}                                     // события, 8 → 24
-    };
-    std::vector<int> deck;
-    const Entry* table = forPlayer ? kPlayerDeck : kAiDeck;
-    size_t count = forPlayer ? sizeof(kPlayerDeck) / sizeof(kPlayerDeck[0])
-                             : sizeof(kAiDeck) / sizeof(kAiDeck[0]);
-    for (size_t i = 0; i < count; ++i)
-        for (int j = 0; j < table[i].count; ++j) deck.push_back(table[i].id);
-    return deck;
+std::vector<int> Engine::buildRoster(bool forPlayer) {
+    static const int kPlayerRoster[] = {1, 2, 3, 4, 5, 6, 7};
+    static const int kAiRoster[]     = {20, 21, 22, 23, 24, 25, 26};
+    const int* src = forPlayer ? kPlayerRoster : kAiRoster;
+    const size_t n = forPlayer ? sizeof(kPlayerRoster) / sizeof(kPlayerRoster[0])
+                               : sizeof(kAiRoster) / sizeof(kAiRoster[0]);
+    std::vector<int> v(src, src + n);
+    return v;
 }
 
-void Engine::shuffle(std::vector<int>& deck) {
-    // xorshift32 — детерминированный при заданном seed
-    for (size_t i = deck.size(); i-- > 1;) {
+void Engine::shuffle(std::vector<int>& v) {
+    for (size_t i = v.size(); i-- > 1;) {
         size_t j = nextRandom() % (i + 1);
-        std::swap(deck[i], deck[j]);
+        std::swap(v[i], v[j]);
     }
+}
+
+uint32_t Engine::nextRandom() {
+    rngState_ ^= rngState_ << 13;
+    rngState_ ^= rngState_ >> 17;
+    rngState_ ^= rngState_ << 5;
+    return rngState_;
 }
 
 // ============================================================
@@ -152,523 +157,373 @@ Engine::Engine(const GameConfig& cfg) : cfg_(cfg) {
     rngState_ = cfg.seed ? cfg.seed : static_cast<uint32_t>(std::random_device{}());
     if (rngState_ == 0) rngState_ = 0x9E3779B9u;
 
-    player_.hp = player_.maxHp = 30;
-    ai_.hp     = ai_.maxHp     = 30;
-    player_.apMax = 3;
-    ai_.apMax     = aiApForTurn(); // выставляется по сложности
+    player_.roster = buildRoster(true);
+    ai_.roster     = buildRoster(false);
+    shuffle(player_.roster);
+    shuffle(ai_.roster);
+    // команда матча — 5 случайных Бакуган из ростера
+    player_.remaining.assign(player_.roster.begin(), player_.roster.begin() + kTeamSize);
+    ai_.remaining.assign(ai_.roster.begin(),     ai_.roster.begin()     + kTeamSize);
 
-    player_.deck = buildDeck(true);
-    ai_.deck     = buildDeck(false);
-    shuffle(player_.deck);
-    shuffle(ai_.deck);
-
-    // стартовая рука: 4 карты каждому
-    for (int i = 0; i < 4; ++i) {
-        drawCard(player_, true);
-        drawCard(ai_, false);
-    }
+    field_.clear();
+    spawnGateIfNeeded();   // 2 врата
+    spawnGateIfNeeded();
 
     turn_ = 1;
     playerTurn_ = true;
-    startPlayerTurn();
-    log("Зона-19. Условия содержания в норме. Пока что.");
-    pushEvent("game_start", "Партия началась");
-}
-
-int Engine::aiApForTurn() const {
-    switch (cfg_.difficulty) {
-        case 1:  return 2;   // «Сотрудник» — лень Разлома
-        case 3:  return 4;   // «Кетер» — чистый ужас
-        default: return 3;   // «Специалист»
-    }
-}
-
-// ============================================================
-//  Базовые операции
-// ============================================================
-void Engine::drawCard(SideState& side, bool isPlayer) {
-    if (side.deck.empty()) {
-        side.fatigue += 1;
-        side.hp -= side.fatigue;
-        pushEvent("fatigue", (isPlayer ? "Зона-19" : "Разлом") +
-                    std::string(" исчерпал колоду: -") + std::to_string(side.fatigue) + " HP");
-        log((isPlayer ? "Зона-19" : "Разлом") + std::string(": колода пуста, усталость -") +
-            std::to_string(side.fatigue));
-        checkWinner();
-        return;
-    }
-    int id = side.deck.back();
-    side.deck.pop_back();
-    side.hand.push_back(id);
-}
-
-// ---------- Врата Бакуган ----------
-// Каждая сторона получает 3 врата в фиксированном порядке: серебро → золото → пустота.
-// Призванный юнит занимает следующие врата (Sliver/Gold/Void).
-//   Silver — +2 B-Power в любой схватке.
-//   Gold   — +3 B-Power в схватке, если атрибут юнита сильнее атрибута цели.
-//   Void   — после уничтожения юнита в схватке владелец добирает 1 карту.
-// Против базы (Ядро/Зона) врата не действуют.
-uint32_t Engine::nextRandom() {
-    rngState_ ^= rngState_ << 13;
-    rngState_ ^= rngState_ >> 17;
-    rngState_ ^= rngState_ << 5;
-    return rngState_;
-}
-
-int Engine::gateBonus(const Unit& u, const char* defenderAttr) const {
-    switch (u.gate) {
-        case Gate::Silver: return 2;
-        case Gate::Gold: {
-            const char* myAttr = cardDef(u.defId).attr;
-            return attrPowerBonus(myAttr, defenderAttr) > 0 ? 3 : 0;
-        }
-        case Gate::Void:  return 0;
-        default: return 0;
-    }
-}
-
-void Engine::bakuCoreFlip(SideState& side, int unitUid) {
-    // Бросок Бакт-ядра: победитель схватки (выживший юнит) усиливается.
-    for (auto& u : side.field) {
-        if (u.uid != unitUid) continue;
-        if (nextRandom() % 2 == 0) {
-            u.atk += 1;
-            pushEvent("core", std::string("Бакт-ядро: ") + cardDef(u.defId).name + " +1 B-Power");
-            log("Бакт-ядро: +1 B-Power");
-        } else {
-            u.hp += 1; u.maxHp += 1;
-            pushEvent("core", std::string("Бакт-ядро: ") + cardDef(u.defId).name + " +1 HP");
-            log("Бакт-ядро: +1 HP");
-        }
-        return;
-    }
-}
-
-bool Engine::summon(SideState& side, const CardDef& def) {
-    if (static_cast<int>(side.field.size()) >= SideState::kMaxField) return false;
-    Unit u;
-    u.uid = nextUid_++;
-    u.defId = def.id;
-    u.atk = def.atk;
-    u.hp = def.hp;
-    u.maxHp = def.hp;
-    u.canAttack = true;      // без болезни призыва — партия идёт быстрее
-    u.stunned = false;
-    u.justSummoned = true;
-    if (side.gateIndex < 3) {
-        u.gate = SideState::kGateOrder[side.gateIndex++];
-    }
-    side.field.push_back(u);
-    return true;
-}
-
-bool Engine::resolveProtocol(SideState& side, const CardDef& def) {
-    SideState& enemy = (&side == &player_) ? ai_ : player_;
-    switch (def.effect) {
-        case Effect::HealSelfOnPlay: // не должно сюда попадать, но на всякий случай
-            side.hp = std::min(side.maxHp, side.hp + def.effectValue);
-            pushEvent("heal", std::string("+") + std::to_string(def.effectValue) + " HP");
-            return true;
-        case Effect::DamageAllEnemyUnits:
-            for (auto& u : enemy.field) { u.hp -= def.effectValue; }
-            pushEvent("aoe", std::string(def.name) + ": " + std::to_string(def.effectValue) + " урона всем вражеским юнитам");
-            log(std::string(def.name) + ": " + std::to_string(def.effectValue) + " ед. урона по полю противника");
-            cleanupDead();
-            return true;
-        case Effect::DamageFace:
-            enemy.hp -= def.effectValue;
-            pushEvent("face", std::string(def.name) + ": " + std::to_string(def.effectValue) + " урона по Зоне");
-            log(std::string(def.name) + ": +" + std::to_string(def.effectValue) + " урона по " +
-                (&enemy == &player_ ? "Зоне-19" : "Ядру Разлома"));
-            checkWinner();
-            return true;
-        case Effect::HealFacility:
-            side.hp = std::min(side.maxHp, side.hp + def.effectValue);
-            pushEvent("heal", std::string(def.name) + ": +" + std::to_string(def.effectValue) + " HP");
-            log(std::string(def.name) + ": Зона +" + std::to_string(def.effectValue) + " HP");
-            return true;
-        case Effect::DrawCards:
-            for (int i = 0; i < def.effectValue; ++i) drawCard(side, &side == &player_);
-            pushEvent("draw", std::string(def.name) + ": добор " + std::to_string(def.effectValue) + " карт");
-            log(std::string(def.name) + ": добор " + std::to_string(def.effectValue) + " карт");
-            return true;
-        case Effect::StunEnemyUnits:
-            for (auto& u : enemy.field) { u.stunned = true; u.canAttack = false; }
-            pushEvent("stun", std::string(def.name) + ": вражеские юниты обездвижены");
-            log(std::string(def.name) + ": противник пропустит атаки");
-            return true;
-        default:
-            return true;
-    }
-}
-
-void Engine::damageUnit(SideState& /*side*/, Unit& u, int amount) {
-    u.hp -= amount;
-}
-
-void Engine::cleanupDead() {
-    auto sweep = [&](SideState& side, bool isPlayer) {
-        size_t before = side.field.size();
-        side.field.erase(std::remove_if(side.field.begin(), side.field.end(),
-                                        [](const Unit& u) { return u.hp <= 0; }),
-                         side.field.end());
-        size_t killed = before - side.field.size();
-        if (killed) {
-            side.lostUnits += static_cast<int>(killed);
-            if (isPlayer) ai_.contained += static_cast<int>(killed); else player_.contained += static_cast<int>(killed);
-            pushEvent("unit_destroyed", std::to_string(killed) + (isPlayer ? " SCP Фонда вырвалось в Разлом" : " аномали(й) сдержано"));
-            log(isPlayer ? std::to_string(killed) + " SCP потеряно"
-                         : std::to_string(killed) + " аномалий сдержано");
-        }
-    };
-    sweep(player_, true);
-    sweep(ai_, false);
+    log("Зона-19. Ни одной человеческой карты на столе. Только SCP. Только врата.");
+    pushEvent("game_start", "Матч начался: Фонд против Разлома");
     checkWinner();
 }
 
-void Engine::checkWinner() {
-    if (winner_ != Winner::None) return;
-    bool pDead = player_.hp <= 0;
-    bool aDead = ai_.hp <= 0;
-    if (pDead && aDead) { winner_ = Winner::Draw; pushEvent("game_over", "Взаимное уничтожение. Ничья."); return; }
-    if (aDead) { winner_ = Winner::Player; pushEvent("game_over", "Ядро Разлома уничтожено. Зона-19 устояла."); return; }
-    if (pDead) { winner_ = Winner::Ai;     pushEvent("game_over", "Зона-19 пала. Разлом вышел наружу."); return; }
-    if (turn_ > 30) {
-        if (player_.hp == ai_.hp) winner_ = Winner::Draw;
-        else winner_ = player_.hp > ai_.hp ? Winner::Player : Winner::Ai;
-        pushEvent("game_over", "Лимит времени: исход по очкам здоровья.");
-    }
-}
-
-void Engine::log(const std::string& msg) { log_.push_back(msg); }
-void Engine::pushEvent(const std::string& type, const std::string& msg) {
-    events_.push_back(std::string("{\"type\":\"") + jsonEscape(type) + "\",\"msg\":\"" + jsonEscape(msg) + "\"}");
-}
-
 // ============================================================
-//  Фазы хода
+//  Ход игрока
 // ============================================================
-void Engine::startPlayerTurn() {
+bool Engine::deploy(int battlerIndex, int gateFieldIndex) {
+    checkWinner();               // подстраховка: матч мог завершиться исчерпанием сторон
+    if (winner_ != Winner::None) return false;
     SideState& p = player_;
-    p.apMax = 3;
-    p.ap = p.apMax;
-    for (auto& u : p.field) { u.canAttack = !u.stunned; u.stunned = false; u.justSummoned = false; }
-    if (turn_ > 1) drawCard(p, true);   // первый ход: рука уже из 4 карт
-}
-
-void Engine::startAiTurn() {
-    SideState& a = ai_;
-    a.apMax = aiApForTurn();
-    a.ap = a.apMax;
-    for (auto& u : a.field) { u.canAttack = !u.stunned; u.stunned = false; u.justSummoned = false; }
-    drawCard(a, false);
-}
-
-bool Engine::playCard(int handIndex) {
-    if (winner_ != Winner::None || !playerTurn_) return false;
-    SideState& p = player_;
-    if (handIndex < 0 || handIndex >= static_cast<int>(p.hand.size())) return false;
-    int defId = p.hand[handIndex];
-    const CardDef& def = cardDef(defId);
-    if (p.ap < def.cost) { pushEvent("error", "Недостаточно ОД (очков действий)"); return false; }
-
-    if (def.type == CardType::Personnel) {
-        if (static_cast<int>(p.field.size()) >= SideState::kMaxField) {
-            pushEvent("error", "Поле заполнено (максимум 4 юнита)");
-            return false;
-        }
+    if (battlerIndex < 0 || battlerIndex >= static_cast<int>(p.remaining.size())) return false;
+    if (gateFieldIndex < 0 || gateFieldIndex >= static_cast<int>(field_.size())) return false;
+    GateInstance& g = field_[gateFieldIndex];
+    if (g.playerUid != -1) {
+        pushEvent("error", "Ваша ячейка на этих вратах занята");
+        return false;
     }
 
-    p.ap -= def.cost;
-    p.hand.erase(p.hand.begin() + handIndex);
+    // Разлом выбирает ход ЗАРАНЕЕ (слепо), не видя моего вывода — как одновременное выкатывание в Бакугане
+    Engine::AiPick pick;
+    if (winner_ == Winner::None) pick = chooseAiMove();
 
-    if (def.type == CardType::Personnel) {
-        summon(p, def); // врата назначаются внутри summon()
-        if (def.effect == Effect::HealSelfOnPlay) {
-            p.hp = std::min(p.maxHp, p.hp + def.effectValue);
-            pushEvent("heal", std::string(def.name) + ": Зона +" + std::to_string(def.effectValue) + " HP");
-            log(std::string(def.name) + " выходит: Зона +" + std::to_string(def.effectValue) + " HP");
-        } else {
-            pushEvent("summon", std::string("На поле: ") + def.name);
-            log(std::string("В игру вступает ") + def.name);
-        }
-    } else if (def.type == CardType::Protocol) {
-        resolveProtocol(p, def);
-    }
-    checkWinner();
-    return true;
-}
+    int defId = p.remaining[battlerIndex];
+    p.remaining.erase(p.remaining.begin() + battlerIndex);
+    BattleCard u; u.uid = nextUid_++; u.defId = defId; u.side = 0;
+    units_.push_back(u);
+    g.playerUid = u.uid;
+    pushEvent("deploy", std::string("Фонд выводит: ") + battlerDef(defId).name);
+    log(std::string("Фонд выводит ") + battlerDef(defId).name);
 
-bool Engine::attackWith(int attackerUid, int targetUid) {
-    if (winner_ != Winner::None || !playerTurn_) return false;
-    SideState& p = player_;
-    SideState& a = ai_;
-    auto it = std::find_if(p.field.begin(), p.field.end(),
-                           [&](const Unit& u) { return u.uid == attackerUid; });
-    if (it == p.field.end()) return false;
-    if (!it->canAttack) { pushEvent("error", "Этот юнит не может атаковать"); return false; }
+    maybeResolveGate(gateFieldIndex);
+    spawnGateIfNeeded();
 
-    if (targetUid == -1) {
-        a.hp -= it->atk;
-        pushEvent("attack_face", std::string("Атака по Ядру Разлома: -") + std::to_string(it->atk));
-        log(std::string("Атака по Ядру: -") + std::to_string(it->atk) + " HP");
-    } else {
-        auto tid = std::find_if(a.field.begin(), a.field.end(),
-                                [&](const Unit& u) { return u.uid == targetUid; });
-        if (tid == a.field.end()) return false;
-        const char* myAttr = cardDef(it->defId).attr;
-        const char* foeAttr = cardDef(tid->defId).attr;
-        int myDmg = it->atk + attrPowerBonus(myAttr, foeAttr) + gateBonus(*it, foeAttr);
-        int foeDmg = tid->atk + attrPowerBonus(foeAttr, myAttr) + gateBonus(*tid, myAttr);
-        // раскрытие врат — первая схватка с их участием
-        if (!it->gateRevealed && it->gate != Gate::None) {
-            it->gateRevealed = true;
-            pushEvent("gate", std::string("Раскрыты врата: ") + cardDef(it->defId).name);
-        }
-        if (!tid->gateRevealed && tid->gate != Gate::None) {
-            tid->gateRevealed = true;
-            pushEvent("gate", std::string("Раскрыты врата: ") + cardDef(tid->defId).name);
-        }
-        it->hp -= foeDmg;
-        tid->hp -= myDmg;
-        bool meDied  = it->hp <= 0;
-        bool foeDied = tid->hp <= 0;
-        bool meVoid  = (it->gate == Gate::Void) && foeDied && !meDied;
-        bool foeVoid = (tid->gate == Gate::Void) && meDied && !foeDied;
-        pushEvent("attack", std::string("Схватка: ") + std::to_string(myDmg) + " против " + std::to_string(foeDmg));
-        log(std::string("Схватка: ") + std::to_string(myDmg) + " против " + std::to_string(foeDmg));
-        cleanupDead();
-        // Бакт-ядро: у выжившего при гибели соперника в схватке
-        if (!meDied && foeDied) bakuCoreFlip(p, attackerUid);
-        else if (meDied && !foeDied) bakuCoreFlip(a, tid->uid);
-        // Пустота: добор за убийство в схватке
-        if (meVoid) drawCard(p, true);
-        if (foeVoid) drawCard(a, false);
-    }
-    auto it2 = std::find_if(p.field.begin(), p.field.end(),
-                            [&](const Unit& u) { return u.uid == attackerUid; });
-    if (it2 != p.field.end()) it2->canAttack = false;
-    checkWinner();
-    return true;
-}
+    // Ход Разлома: выполняем лучший ВСЁ ЕЩЁ валидный слепой кандидат (без подглядывания)
+    if (winner_ == Winner::None && pick.valid) executeAiMove(pick);
 
-void Engine::endTurn() {
-    if (winner_ != Winner::None || !playerTurn_) return;
-    playerTurn_ = false;
-    pushEvent("turn_end", "Ход игрока окончен");
-    aiTakeTurn();
     if (winner_ == Winner::None) {
         ++turn_;
         playerTurn_ = true;
-        startPlayerTurn();
-        pushEvent("turn_start", "Ваш ход: «Доктор, совещание!»");
     }
     checkWinner();
-}
-
-// ============================================================
-//  Ход ИИ
-// ============================================================
-bool Engine::aiPlayOne(int& aiAp) {
-    SideState& a = ai_;
-    if (a.hand.empty()) return false;
-
-    // выбираем лучшую карту по эвристике: ценность = cost*10 + бой + эффект
-    int bestIdx = -1, bestScore = -1;
-    for (size_t i = 0; i < a.hand.size(); ++i) {
-        const CardDef& def = cardDef(a.hand[i]);
-        if (def.cost > aiAp) continue;
-        if (def.type == CardType::Anomaly &&
-            static_cast<int>(a.field.size()) >= SideState::kMaxField) continue;
-        int score = def.cost * 10;
-        if (def.type == CardType::Anomaly) score += def.atk + def.hp + 6;
-        else score += 14; // событие обычно полезно
-        // «Нестабильность» хороша против толпы
-        if (def.effect == Effect::DamageAllEnemyUnits) score += static_cast<int>(player_.field.size()) * 4;
-        if (def.effect == Effect::DamageFace && player_.field.empty()) score += 6;
-        if (score > bestScore) { bestScore = score; bestIdx = static_cast<int>(i); }
-    }
-    if (bestIdx < 0) return false;
-
-    int defId = a.hand[bestIdx];
-    const CardDef& def = cardDef(defId);
-    aiAp -= def.cost;
-    a.hand.erase(a.hand.begin() + bestIdx);
-
-    if (def.type == CardType::Anomaly) {
-        summon(a, def); // врата назначаются внутри summon()
-        pushEvent("ai_summon", std::string("Разлом выпускает: ") + def.name);
-        log(std::string("Разлом выпускает ") + def.name);
-    } else {
-        resolveProtocol(a, def);
-    }
     return true;
 }
 
-void Engine::aiDeclareAttacks() {
-    SideState& a = ai_;
-    // копия uid-списка: поле может меняться во время cleanupDead
-    std::vector<int> order;
-    for (auto& u : a.field) order.push_back(u.uid);
+// ============================================================
+//  Врата
+// ============================================================
+void Engine::spawnGateIfNeeded() {
+    while (static_cast<int>(field_.size()) < 2) {
+        // кому-то ещё есть что выводить?
+        bool anyoneCan = !player_.remaining.empty() || !ai_.remaining.empty()
+                         || !field_.empty();
+        // если у обеих сторон вообще ничего не осталось и врата пусты — не плодим
+        if (player_.remaining.empty() && ai_.remaining.empty()
+            && field_.empty()) return;
+        (void)anyoneCan;
 
-    for (int uid : order) {
-        if (winner_ != Winner::None) return;
-        auto it = std::find_if(a.field.begin(), a.field.end(),
-                               [&](const Unit& u) { return u.uid == uid; });
-        if (it == a.field.end() || !it->canAttack || it->atk <= 0) continue;
-
-        if (!player_.field.empty()) {
-            // целимся в самого хилого юнита; если можем добить его насмерть — отлично
-            auto target = std::min_element(player_.field.begin(), player_.field.end(),
-                [](const Unit& x, const Unit& y) { return x.hp < y.hp; });
-            const char* myAttr = cardDef(it->defId).attr;
-            const char* foeAttr = cardDef(target->defId).attr;
-            int myDmg = it->atk + attrPowerBonus(myAttr, foeAttr) + gateBonus(*it, foeAttr);
-            int foeDmg = target->atk + attrPowerBonus(foeAttr, myAttr) + gateBonus(*target, myAttr);
-            if (!it->gateRevealed && it->gate != Gate::None) {
-                it->gateRevealed = true;
-                pushEvent("gate", std::string("Врата раскрыты: ") + cardDef(it->defId).name);
-            }
-            if (!target->gateRevealed && target->gate != Gate::None) {
-                target->gateRevealed = true;
-                pushEvent("gate", std::string("Врата раскрыты: ") + cardDef(target->defId).name);
-            }
-            int targetUid = target->uid;
-            it->hp -= foeDmg;
-            target->hp -= myDmg;
-            bool meDied  = it->hp <= 0;
-            bool foeDied = target->hp <= 0;
-            bool foeVoid = (target->gate == Gate::Void) && meDied && !foeDied;
-            bool meVoid  = (it->gate == Gate::Void) && foeDied && !meDied;
-            pushEvent("ai_attack", std::string(cardDef(it->defId).name) +
-                      " сталкивается с " + cardDef(target->defId).name +
-                      ": " + std::to_string(myDmg) + " против " + std::to_string(foeDmg));
-            log(std::string(cardDef(it->defId).name) + ": схватка " + std::to_string(myDmg) +
-                " против " + std::to_string(foeDmg));
-            cleanupDead();
-            if (!meDied && foeDied) bakuCoreFlip(a, uid);
-            else if (meDied && !foeDied) bakuCoreFlip(player_, targetUid);
-            if (meVoid) drawCard(a, false);
-            if (foeVoid) drawCard(player_, true);
-        } else {
-            player_.hp -= it->atk;
-            pushEvent("ai_attack_face", std::string(cardDef(it->defId).name) +
-                      " бьёт Зону-19: -" + std::to_string(it->atk));
-            log(std::string(cardDef(it->defId).name) + " бьёт по Зоне: -" + std::to_string(it->atk) + " HP");
+        int pick = -1;
+        // не повторяем врата, которые уже на столе
+        std::vector<int> candidates;
+        for (int i = 0; i < static_cast<int>(kGates.size()); ++i) {
+            bool onField = false;
+            for (const auto& g : field_) if (g.defIndex == i) { onField = true; break; }
+            if (!onField) candidates.push_back(i);
         }
-        auto it2 = std::find_if(a.field.begin(), a.field.end(),
-                                [&](const Unit& u) { return u.uid == uid; });
-        if (it2 != a.field.end()) it2->canAttack = false;
-        checkWinner();
+        if (!candidates.empty()) pick = candidates[nextRandom() % candidates.size()];
+        else                     pick = nextRandom() % static_cast<uint32_t>(kGates.size());
+
+        GateInstance g; g.defIndex = pick;
+        field_.push_back(g);
+        pushEvent("gate_spawn", std::string("На столе: ") + kGates[pick].name);
+        // максимум 2 врата на столе
+        if (static_cast<int>(field_.size()) >= 2) break;
     }
 }
 
-void Engine::aiTakeTurn() {
-    startAiTurn();
+int Engine::battlerFinalPower(const BattlerDef& def, const GateDef& gate, const char* opposingAttr) const {
+    int total = def.gPower;
+    total += attrPowerBonus(def.attr, opposingAttr);
+    int idx = attrIndex(def.attr);
+    if (idx >= 0) total += gate.boost[idx];
+    return total;
+}
+
+void Engine::maybeResolveGate(int fieldIndex) {
+    if (fieldIndex < 0 || fieldIndex >= static_cast<int>(field_.size())) return;
+    GateInstance& g = field_[fieldIndex];
+    if (g.playerUid == -1 || g.aiUid == -1) return;
+
+    auto findUnit = [&](int uid) -> BattleCard& {
+        for (auto& u : units_) if (u.uid == uid) return u;
+        return units_.front(); // не должно случиться
+    };
+    BattleCard& pu = findUnit(g.playerUid);
+    BattleCard& au = findUnit(g.aiUid);
+    const BattlerDef& pd = battlerDef(pu.defId);
+    const BattlerDef& ad = battlerDef(au.defId);
+    const GateDef& gd = gateDef(g.defIndex);
+
+    int pGain = battlerFinalPower(pd, gd, ad.attr);
+    int aGain = battlerFinalPower(ad, gd, pd.attr);
+
+    char buf[256];
+    std::snprintf(buf, sizeof buf, "%s (%d) против %s (%d) на «%s»",
+                  pd.name, pGain, ad.name, aGain, gd.name);
+    pushEvent("battle", buf);
+    log(buf);
+
+    int winnerSide = -1; // 0 — игрок, 1 — AI
+    if (pGain > aGain) winnerSide = 0;
+    else if (aGain > pGain) winnerSide = 1;
+    else {
+        // Ничья → бросок Бакт-ядра
+        bool heads = (nextRandom() % 2) == 0;
+        winnerSide = heads ? 0 : 1;
+        pushEvent("baku_core", heads
+            ? "Бакт-ядро решает: врата уходят Фонду"
+            : "Бакт-ядро решает: врата уходят Разлому");
+        log("Ничья по G-Power. Бакт-ядро решает исход.");
+    }
+
+    SideState& ws = winnerSide == 0 ? player_ : ai_;
+    ws.gates += 1;
+    player_.used.push_back(pu.defId);
+    ai_.used.push_back(au.defId);
+    std::snprintf(buf, sizeof buf, "%s забирает «%s» (%d:%d)",
+                  winnerSide == 0 ? "Фонд" : "Разлом", gd.name, pGain, aGain);
+    pushEvent("gate_captured", buf);
+    log(buf);
+    checkWinner();              // матч может закончиться прямо здесь — не даём Разлому лишний ход
+
+    // убрать отряды со стола
+    int puid = pu.uid, auid = au.uid;
+    units_.erase(std::remove_if(units_.begin(), units_.end(), [&](const BattleCard& u) {
+        return u.uid == puid || u.uid == auid;
+    }), units_.end());
+    field_.erase(field_.begin() + fieldIndex);
+    spawnGateIfNeeded();
+}
+
+// ============================================================
+//  Ход ИИ (слепой выбор + исполнение)
+// ============================================================
+Engine::AiPick Engine::chooseAiMove() {
+    Engine::AiPick pick;
+    const SideState& a = ai_;
+    if (a.remaining.empty()) return pick;
+
+    struct Cand { int bIdx; int gIdx; int score; };
+    std::vector<Cand> cands;
+    for (int b = 0; b < static_cast<int>(a.remaining.size()); ++b) {
+        const BattlerDef& bd = battlerDef(a.remaining[b]);
+        for (int g = 0; g < static_cast<int>(field_.size()); ++g) {
+            const GateInstance& gi = field_[g];
+            if (gi.aiUid != -1) continue;
+            const GateDef& gd = gateDef(gi.defIndex);
+            int myTotal = battlerFinalPower(bd, gd, nullptr);
+            int score = 0;
+            if (gi.playerUid != -1) {
+                auto it = std::find_if(units_.begin(), units_.end(),
+                    [&](const BattleCard& u) { return u.uid == gi.playerUid; });
+                if (it != units_.end()) {
+                    const BattlerDef& pd = battlerDef(it->defId);
+                    int pTotal = battlerFinalPower(pd, gd, bd.attr);
+                    int mTotal = battlerFinalPower(bd, gd, pd.attr);
+                    score = mTotal - pTotal;
+                    if (cfg_.difficulty >= 3) score = (score > 0 ? 10000 + score : score);
+                }
+            } else {
+                score = myTotal / 3;
+                if (cfg_.difficulty >= 3) score += 50;
+            }
+            cands.push_back({b, g, score});
+        }
+    }
+    if (cands.empty()) return pick;
+
+    if (cfg_.difficulty <= 1) {
+        // «Сотрудник»: случайный порядок кандидатов
+        for (size_t i = cands.size(); i-- > 1;) {
+            size_t j = nextRandom() % (i + 1);
+            std::swap(cands[i], cands[j]);
+        }
+    } else {
+        std::stable_sort(cands.begin(), cands.end(),
+            [](const Cand& x, const Cand& y) { return x.score > y.score; });
+    }
+    for (const auto& c : cands) {
+        pick.candidates.push_back({a.remaining[c.bIdx], field_[c.gIdx].defIndex, c.score});
+    }
+    pick.valid = !pick.candidates.empty();
+    return pick;
+}
+
+void Engine::executeAiMove(const AiPick& pick) {
+    SideState& a = ai_;
+    for (const auto& cand : pick.candidates) {
+        // кандидат всё ещё валиден?
+        int bi = -1;
+        for (int i = 0; i < static_cast<int>(a.remaining.size()); ++i)
+            if (a.remaining[i] == cand.battlerDefId) { bi = i; break; }
+        if (bi == -1) continue;
+        int gi = -1;
+        for (int i = 0; i < static_cast<int>(field_.size()); ++i)
+            if (field_[i].defIndex == cand.gateDefIndex && field_[i].aiUid == -1) { gi = i; break; }
+        if (gi == -1) continue;
+        int defId = a.remaining[bi];
+        a.remaining.erase(a.remaining.begin() + bi);
+        BattleCard u; u.uid = nextUid_++; u.defId = defId; u.side = 1;
+        units_.push_back(u);
+        field_[gi].aiUid = u.uid;
+        pushEvent("ai_deploy", std::string("Разлом выводит: ") + battlerDef(defId).name);
+        log(std::string("Разлом выводит ") + battlerDef(defId).name);
+        maybeResolveGate(gi);
+        spawnGateIfNeeded();
+        return;
+    }
+    // ни один слепой кандидат не валиден — Разлом пасует в этом раунде
+    pushEvent("ai_pass", "Разлом не может вывести никого");
+}
+
+
+// ============================================================
+//  Конец матча
+// ============================================================
+void Engine::checkWinner() {
     if (winner_ != Winner::None) return;
-    int ap = ai_.ap;
-    for (int guard = 0; guard < 12; ++guard) {
-        if (!aiPlayOne(ap)) break;
-        if (winner_ != Winner::None) return;
+    if (player_.gates >= kGatesToWin) { winner_ = Winner::Player; }
+    else if (ai_.gates >= kGatesToWin) { winner_ = Winner::Ai; }
+    else {
+        // бой возможен только если у стороны есть чем выводить;
+        // если у кого-то совсем ничего не осталось (ни в резерве, ни на столе) — матч окончен
+        auto sideExhausted = [&](int side) {
+            const SideState& s = side == 0 ? player_ : ai_;
+            if (!s.remaining.empty()) return false;
+            for (const auto& g : field_) {
+                int uid = side == 0 ? g.playerUid : g.aiUid;
+                if (uid != -1) return false;
+            }
+            return true;
+        };
+        if (player_.remaining.empty() && ai_.remaining.empty()) {
+            // резервы пусты — никто больше не выведет ни одного Бакугана: сравниваем врата
+            if (player_.gates > ai_.gates) winner_ = Winner::Player;
+            else if (ai_.gates > player_.gates) winner_ = Winner::Ai;
+            else winner_ = Winner::Draw;
+        } else if (sideExhausted(0) || sideExhausted(1)) {
+            if (player_.gates > ai_.gates) winner_ = Winner::Player;
+            else if (ai_.gates > player_.gates) winner_ = Winner::Ai;
+            else winner_ = Winner::Draw;
+        } else return;
     }
-    ai_.ap = ap;
-    aiDeclareAttacks();
+    switch (winner_) {
+        case Winner::Player: pushEvent("game_over", "Фонд забрал 3 врата. Разлом сдержан."); break;
+        case Winner::Ai:     pushEvent("game_over", "Разлом забрал 3 врата. Зона-19 вырвалась наружу."); break;
+        case Winner::Draw:   pushEvent("game_over", "Бакуганы сгорели, врата поделены поровну. Ничья."); break;
+        default: break;
+    }
+    log("Матч окончен.");
 }
 
 // ============================================================
-//  Сериализация состояния (JSON, без зависимостей)
+//  JSON-снимок
 // ============================================================
-static std::string unitToJson(const Unit& u) {
-    const CardDef& def = cardDef(u.defId);
+static std::string battlerToJson(int defId) {
+    const BattlerDef& d = battlerDef(defId);
     std::ostringstream os;
-    os << "{\"uid\":" << u.uid
-       << ",\"defId\":" << u.defId
-       << ",\"code\":\"" << jsonEscape(def.code) << "\""
-       << ",\"name\":\"" << jsonEscape(def.name) << "\""
-       << ",\"type\":\"" << cardTypeName(def.type) << "\""
-       << ",\"scpClass\":\"" << jsonEscape(def.scpClass) << "\""
-       << ",\"attr\":\"" << jsonEscape(def.attr) << "\""
-       << ",\"gate\":\"" << (u.gate == Gate::Silver ? "silver" : u.gate == Gate::Gold ? "gold" : u.gate == Gate::Void ? "void" : "") << "\""
-       << ",\"gateRevealed\":" << (u.gateRevealed ? "true" : "false")
-       << ",\"atk\":" << u.atk
-       << ",\"hp\":" << u.hp
-       << ",\"maxHp\":" << u.maxHp
-       << ",\"canAttack\":" << (u.canAttack ? "true" : "false")
-       << ",\"stunned\":" << (u.stunned ? "true" : "false")
+    os << "{\"defId\":" << d.id
+       << ",\"code\":\"" << jsonEscape(d.code) << "\""
+       << ",\"name\":\"" << jsonEscape(d.name) << "\""
+       << ",\"text\":\"" << jsonEscape(d.text) << "\""
+       << ",\"attr\":\"" << jsonEscape(d.attr) << "\""
+       << ",\"gPower\":" << d.gPower
        << "}";
     return os.str();
 }
 
-static std::string cardToJson(int defId) {
-    const CardDef& def = cardDef(defId);
+static std::string unitOnFieldToJson(int uid, const std::vector<BattleCard>& units) {
+    auto it = std::find_if(units.begin(), units.end(),
+        [&](const BattleCard& u) { return u.uid == uid; });
+    if (it == units.end()) return "null";
+    const BattlerDef& d = battlerDef(it->defId);
     std::ostringstream os;
-    os << "{\"defId\":" << def.id
-       << ",\"code\":\"" << jsonEscape(def.code) << "\""
-       << ",\"name\":\"" << jsonEscape(def.name) << "\""
-       << ",\"text\":\"" << jsonEscape(def.text) << "\""
-       << ",\"type\":\"" << cardTypeName(def.type) << "\""
-       << ",\"cost\":" << def.cost
-       << ",\"atk\":" << def.atk
-       << ",\"hp\":" << def.hp
-       << ",\"scpClass\":\"" << jsonEscape(def.scpClass) << "\""
-       << ",\"attr\":\"" << jsonEscape(def.attr) << "\""
+    os << "{\"uid\":" << it->uid
+       << ",\"defId\":" << d.id
+       << ",\"name\":\"" << jsonEscape(d.name) << "\""
+       << ",\"attr\":\"" << jsonEscape(d.attr) << "\""
+       << ",\"gPower\":" << d.gPower
+       << ",\"text\":\"" << jsonEscape(d.text) << "\""
        << "}";
     return os.str();
 }
 
-static std::string fieldToJson(const std::vector<Unit>& field) {
-    std::ostringstream os;
-    os << "[";
-    for (size_t i = 0; i < field.size(); ++i) {
-        if (i) os << ",";
-        os << unitToJson(field[i]);
-    }
-    os << "]";
-    return os.str();
-}
-
-static std::string handToJson(const std::vector<int>& hand) {
-    std::ostringstream os;
-    os << "[";
-    for (size_t i = 0; i < hand.size(); ++i) {
-        if (i) os << ",";
-        os << cardToJson(hand[i]);
-    }
-    os << "]";
-    return os.str();
-}
+static const char* kAttrKeys[kAttrCount] = {"Pyrus", "Aquos", "Ventus", "Subterra", "Haos", "Darkus"};
 
 std::string Engine::stateJson() const {
     std::ostringstream os;
-    os << "{";
-    os << "\"turn\":" << turn_ << ",";
-    os << "\"winner\":" << static_cast<int>(winner_) << ",";
-    os << "\"phase\":\"" << (winner_ == Winner::None ? "player" : "gameover") << "\",";
-    os << "\"player\":{"
-       << "\"hp\":" << player_.hp << ",\"maxHp\":" << player_.maxHp
-       << ",\"ap\":" << player_.ap << ",\"apMax\":" << player_.apMax
-       << ",\"fatigue\":" << player_.fatigue
-       << ",\"contained\":" << player_.contained
-       << ",\"lostUnits\":" << player_.lostUnits
-       << ",\"deckCount\":" << player_.deck.size()
-       << ",\"gatesUsed\":" << player_.gateIndex
-       << ",\"hand\":" << handToJson(player_.hand)
-       << ",\"field\":" << fieldToJson(player_.field)
-       << "},";
-    os << "\"ai\":{"
-       << "\"hp\":" << ai_.hp << ",\"maxHp\":" << ai_.maxHp
-       << ",\"ap\":" << ai_.ap << ",\"apMax\":" << ai_.apMax
-       << ",\"fatigue\":" << ai_.fatigue
-       << ",\"contained\":" << ai_.contained
-       << ",\"lostUnits\":" << ai_.lostUnits
-       << ",\"deckCount\":" << ai_.deck.size()
-       << ",\"gatesUsed\":" << ai_.gateIndex
-       << ",\"handCount\":" << ai_.hand.size()
-       << ",\"field\":" << fieldToJson(ai_.field)
-       << "}";
+    os << "{\"turn\":" << turn_
+       << ",\"winner\":" << static_cast<int>(winner_)
+       << ",\"phase\":\"" << (winner_ == Winner::None ? "player" : "gameover") << "\""
+       << ",\"gatesToWin\":" << kGatesToWin
+       // ---- Фонд: открытые карты ----
+       << ",\"player\":{"
+       << "\"gates\":" << player_.gates
+       << ",\"rosterSize\":" << player_.roster.size()
+       << ",\"usedCount\":" << player_.used.size()
+       << ",\"remaining\":[";
+    for (size_t i = 0; i < player_.remaining.size(); ++i) {
+        if (i) os << ",";
+        os << battlerToJson(player_.remaining[i]);
+    }
+    os << "]}"
+       // ---- Разлом: только счётчики (карты скрыты) ----
+       << ",\"ai\":{"
+       << "\"gates\":" << ai_.gates
+       << ",\"rosterSize\":" << ai_.roster.size()
+       << ",\"remainingCount\":" << ai_.remaining.size()
+       << ",\"usedCount\":" << ai_.used.size()
+       << "}"
+       // ---- Врата на столе ----
+       << ",\"field\":[";
+    for (size_t i = 0; i < field_.size(); ++i) {
+        const GateInstance& g = field_[i];
+        const GateDef& gd = gateDef(g.defIndex);
+        if (i) os << ",";
+        os << "{\"index\":" << i
+           << ",\"name\":\"" << jsonEscape(gd.name) << "\""
+           << ",\"boosts\":{";
+        for (int a = 0; a < kAttrCount; ++a) {
+            if (a) os << ",";
+            os << "\"" << kAttrKeys[a] << "\":" << gd.boost[a];
+        }
+        os << "}"
+           << ",\"playerBattler\":" << (g.playerUid == -1 ? std::string("null") : unitOnFieldToJson(g.playerUid, units_))
+           << ",\"aiBattler\":"     << (g.aiUid     == -1 ? std::string("null") : unitOnFieldToJson(g.aiUid, units_))
+           << "}";
+    }
+    os << "]";
     os << "}";
     return os.str();
+}
+
+// ============================================================
+//  События / лог
+// ============================================================
+void Engine::log(const std::string& msg) { log_.push_back(msg); }
+
+void Engine::pushEvent(const std::string& type, const std::string& msg) {
+    std::ostringstream os;
+    os << "{\"type\":\"" << jsonEscape(type) << "\",\"msg\":\"" << jsonEscape(msg) << "\"}";
+    events_.push_back(os.str());
 }
 
 std::string Engine::pollEventsJson() {

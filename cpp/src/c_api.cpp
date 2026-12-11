@@ -42,20 +42,10 @@ ISIPI_API char* isipi_engine_poll_events(IsipiEngine* h) {
     return dup(reinterpret_cast<isipi::Engine*>(h)->pollEventsJson());
 }
 
-ISIPI_API int isipi_engine_play_card(IsipiEngine* h, int hand_index) {
+// battler_index — индекс в remaining игрока; gate_field_index — индекс врат на столе
+ISIPI_API int isipi_engine_deploy(IsipiEngine* h, int battler_index, int gate_field_index) {
     if (!h) return 0;
-    return reinterpret_cast<isipi::Engine*>(h)->playCard(hand_index) ? 1 : 0;
-}
-
-// target_uid == -1 => удар по Ядру/Зоне; иначе — по вражескому юниту
-ISIPI_API int isipi_engine_attack(IsipiEngine* h, int attacker_uid, int target_uid) {
-    if (!h) return 0;
-    return reinterpret_cast<isipi::Engine*>(h)->attackWith(attacker_uid, target_uid) ? 1 : 0;
-}
-
-ISIPI_API void isipi_engine_end_turn(IsipiEngine* h) {
-    if (!h) return;
-    reinterpret_cast<isipi::Engine*>(h)->endTurn();
+    return reinterpret_cast<isipi::Engine*>(h)->deploy(battler_index, gate_field_index) ? 1 : 0;
 }
 
 ISIPI_API int isipi_engine_winner(IsipiEngine* h) {
@@ -73,7 +63,7 @@ ISIPI_API void isipi_free_string(char* s) {
 }
 
 ISIPI_API const char* isipi_engine_version(void) {
-    return "isipi-protocol/2.0.0";
+    return "isipi-protocol/3.0.0";
 }
 
 } // extern "C"

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+.zig-cache/
+*.log
+build/
+.DS_Store
+
+# Local Android signing keys and optional v4 signature sidecars
+*.keystore
+*.jks
+*.p12
+*.idsig

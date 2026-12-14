@@ -92,6 +92,8 @@ jobs:
           python -m buildozer --version || buildozer --version
           buildozer -v android debug 2>&1 | tee build.log
           echo "buildozer exit: ${PIPESTATUS[0]}"
+          ls -la bin || true
+          test -n "$(ls bin/*.apk 2>/dev/null || true)" || { echo "::error::APK not produced"; exit 1; }
         env:
           ACCEPT_SDK_LICENSE: '1'
 
@@ -119,6 +121,17 @@ jobs:
           ls -la bin || true
           cp bin/*.apk out/arena10-debug.apk
           ls -lh out
+
+      - name: Publish APK to branch
+        if: success()
+        run: |
+          mkdir -p release
+          cp out/arena10-debug.apk release/arena10-debug.apk
+          git config user.name "arena-ci"
+          git config user.email "arena-ci@users.noreply.github.com"
+          git add -f release/arena10-debug.apk
+          git commit -m "APK: build ${{ github.run_number }}" || true
+          git push origin HEAD:arena/bc90ec75-repo || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

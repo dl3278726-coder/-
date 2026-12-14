@@ -48,6 +48,8 @@ def fit_mobile_metrics() -> None:
     плотностью.
     """
     width, height = Window.size
+    if width <= 0 or height <= 0:
+        width, height = Window.system_size
     if width > 0 and height > 0:
         target = min(width / 1120.0, height / 800.0)
         if 0 < target < Metrics.density:

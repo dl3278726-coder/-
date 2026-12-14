@@ -15,6 +15,9 @@ version = 1.0.0
 
 requirements = python3,kivy,charset-normalizer==3.4.4
 
+# develop: исправлена установка Android-колёс (PEP 738)
+p4a.branch = develop
+
 icon.filename = %(source.dir)s/assets/icon.png
 presplash.filename = %(source.dir)s/assets/presplash.png
 

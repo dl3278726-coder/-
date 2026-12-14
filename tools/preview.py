@@ -181,7 +181,7 @@ def draw_character_card(draw, box, data):
                 fill=rgb(bar_color))
 
 
-def draw_zone(draw, box, zone, character=None, trap=False, highlight=None, selected=False):
+def draw_zone(draw, box, zone, character=None, trap=False, trap_label="?", highlight=None, selected=False):
     x1, y1, x2, y2 = box
     accent = elem(zone.element.value)
     body = blend(PANEL, deep(zone.element.value), 0.55)
@@ -200,7 +200,7 @@ def draw_zone(draw, box, zone, character=None, trap=False, highlight=None, selec
     if trap:
         rounded(draw, (x2 - 50, y1 + 6, x2 - 28, y1 + 22), 4,
                 fill=rgb(blend(body, TRAP, 0.38)), outline=rgb(blend(body, TRAP, 0.85)))
-        text(draw, (x2 - 39, y1 + 14), "?", 10, TRAP, True, "mm")
+        text(draw, (x2 - 39, y1 + 14), trap_label, 10, TRAP, True, "mm")
 
     content = (x1 + 4, y1 + 24, x2 - 4, y2 - 4)
     if character is None:
@@ -381,7 +381,7 @@ def main() -> None:
                 doubled=True, status="СОН"),
         5: dict(name="Ноктис", element="dark", attack=750, health=500, max_health=750),
     }
-    player_traps = {8}
+    player_traps = {8: "П"}
 
     for zone in ZONES:
         row, col = divmod(zone.index, 5)
@@ -393,6 +393,7 @@ def main() -> None:
             zone,
             player_state.get(zone.index),
             trap=zone.index in player_traps,
+            trap_label=player_traps.get(zone.index, "?"),
             selected=zone.index == 0,
         )
 

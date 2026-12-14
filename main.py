@@ -15,7 +15,7 @@ except ImportError:  # pragma: no cover
         "Затем запустите:         python main.py",
         file=sys.stderr,
     )
-    raise SystemExit(1)
+    raise SystemExit(1) from None
 
 # Настройки окна — до создания Window.
 Config.set("graphics", "width", "1400")

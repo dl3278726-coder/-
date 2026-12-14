@@ -72,22 +72,32 @@ jobs:
           java -version
           python -m buildozer --version || buildozer --version
           buildozer -v android debug 2>&1 | tee build.log
+          echo "buildozer exit: ${PIPESTATUS[0]}"
         env:
           ACCEPT_SDK_LICENSE: '1'
 
-      - name: Publish build log on failure
-        if: failure()
+      - name: Publish build log
+        if: always()
         run: |
-          tail -c 60000 build.log > ci-build-log.txt || true
+          tail -c 90000 build.log > ci-build-log.txt || true
+          {
+            echo "\n--- bin ---"
+            ls -la bin || true
+            echo "\n--- find apk ---"
+            find . -name '*.apk' -not -path './.git/*' | head -20 || true
+            echo "\n--- spec ---"
+            cat buildozer.spec || true
+          } >> ci-build-log.txt
           git config user.name "arena-ci"
           git config user.email "arena-ci@users.noreply.github.com"
           git add -f ci-build-log.txt
-          git commit -m "CI: build log (failure)" || true
+          git commit -m "CI: build log" || true
           git push origin HEAD:arena/bc90ec75-repo || true
 
       - name: Collect APK
         run: |
           mkdir -p out
+          ls -la bin || true
           cp bin/*.apk out/arena10-debug.apk
           ls -lh out
 

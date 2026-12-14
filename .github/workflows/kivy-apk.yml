@@ -64,13 +64,26 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-sdk-r1
+          key: buildozer-sdk-r2
 
       - name: Build debug APK
         run: |
-          yes | buildozer -v android debug
+          set -x
+          java -version
+          python -m buildozer --version || buildozer --version
+          buildozer -v android debug 2>&1 | tee build.log
         env:
           ACCEPT_SDK_LICENSE: '1'
+
+      - name: Publish build log on failure
+        if: failure()
+        run: |
+          tail -c 60000 build.log > ci-build-log.txt || true
+          git config user.name "arena-ci"
+          git config user.email "arena-ci@users.noreply.github.com"
+          git add -f ci-build-log.txt
+          git commit -m "CI: build log (failure)" || true
+          git push origin HEAD:arena/bc90ec75-repo || true
 
       - name: Collect APK
         run: |

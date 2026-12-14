@@ -1,5 +1,7 @@
 name: perm-test
 on:
+  push:
+    branches: [arena/bc90ec75-repo]
   workflow_dispatch:
 jobs:
   t:

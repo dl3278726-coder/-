@@ -131,6 +131,32 @@ python main.py
 
 ---
 
+## Android: APK
+
+Готовый установочный APK собирается в GitHub Actions: вкладка
+**Actions → Kivy APK → последний запуск → Artifacts → `arena10-apk`**
+(внутри `arena10-debug.apk`). Тот же workflow можно запустить вручную
+(`workflow_dispatch`) или собрать локально:
+
+```bash
+pip install buildozer
+buildozer android debug          # Linux, ~10 ГБ на SDK/NDK, 20–40 минут
+# результат: bin/arena10-1.0.0-arm64-v8a-debug.apk
+```
+
+Параметры сборки (`buildozer.spec`): Android 6+ (API 23), arm64-v8a, альбомная
+ориентация, пакет `org.zones.arena10`, иконка и заставка из `assets/`
+(генерируются `python -m tools.make_assets`).
+
+Установка: скопировать APK на телефон, открыть и разрешить установку из
+неизвестных источников. Это debug-сборка, подписанная отладочным ключом; для
+Google Play понадобится release-keystore.
+
+На телефоне интерфейс подгоняется под экран: `fit_mobile_metrics()` в
+`main.py` уменьшает плотность так, чтобы поле 5×2, рука и панель целиком
+помещались на дисплее (комфортнее всего на планшете или в альбомной
+ориентации). Кнопка «назад» возвращает в меню.
+
 ## Управление
 
 | Действие | Как |
@@ -161,6 +187,9 @@ ui/
   theme.py           палитра, шрифты, градиентные и радиальные текстуры
   widgets.py         карты, зоны, кнопки, журнал боя, индикатор энергии
   screens.py         меню, игровой экран, правила, итоги
+assets/              иконка и заставка для Android
+buildozer.spec       конфигурация Android-сборки
+.github/workflows/   сборка APK в GitHub Actions
 tests/test_engine.py 27 проверок правил (включая случайные партии)
 tools/simulate.py    прогон партий ИИ против ИИ (баланс)
 tools/preview.py     генерация макета docs/preview.png

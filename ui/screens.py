@@ -1188,4 +1188,8 @@ class GameScreen(Screen):
             self._set_hint("Выбор снят.")
             self.refresh()
             return True
+        if getattr(self.app, "mobile", False):
+            # На телефоне «назад» не закрывает игру, а возвращает в меню.
+            self.app.show_menu()
+            return True
         return False

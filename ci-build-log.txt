@@ -452,7 +452,7 @@ Loading local repository...
 [============                           ] 32% Fetch remote repository...        
 [=============                          ] 33% Fetch remote repository...        
 [===========\n... [сокращено] ...\n
-4-v8a/build/other_builds/kivy-sdl2/arm64-v8a__ndk_target_24/kivy/kivy/graphics/compiler.pxd won't be automatically included in the manifest] the path must be relative
+ won't be automatically included in the manifest] the path must be relative
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] [dependency /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build/other_builds/kivy-sdl2/arm64-v8a__ndk_target_24/kivy/kivy/graphics/shader.pxd won't be automatically included in the manifest] the path must be relative
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] [dependency /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build/other_builds/kivy-sdl2/arm64-v8a__ndk_target_24/kivy/kivy/graphics/../_event.pxd won't be automatically included in the manifest] the path must be relative
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] [dependency /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build/other_builds/kivy-sdl2/arm64-v8a__ndk_target_24/kivy/kivy/graphics/gl_debug_logger.pxi won't be automatically included in the manifest] the path must be relative
@@ -539,7 +539,7 @@ Loading local repository...
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] Copying Kivy.egg-info to build/bdist.linux-x86_64/wheel/Kivy-2.3.1-py3.14.egg-info
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] running install_scripts
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] creating build/bdist.linux-x86_64/wheel/Kivy-2.3.1.dist-info/WHEEL
-[1m[90m[DEBUG][39m[0m:   	[INFO   ] creating '/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build/other_builds/kivy-sdl2/arm64-v8a__ndk_target_24/kivy/dist/.tmp-i8jc6eem/Kivy-2.3.1-cp314-cp314-android_24_arm64_v8a.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+[1m[90m[DEBUG][39m[0m:   	[INFO   ] creating '/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build/other_builds/kivy-sdl2/arm64-v8a__ndk_target_24/kivy/dist/.tmp-5xd3iw0j/Kivy-2.3.1-cp314-cp314-android_24_arm64_v8a.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] adding 'kivy/__init__.py'
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] adding 'kivy/_clock.cpython-314-x86_64-linux-gnu.so'
 [1m[90m[DEBUG][39m[0m:   	[INFO   ] adding 'kivy/_clock.pxd'
@@ -1119,12 +1119,12 @@ stty: 'standard input': Inappropriate ioctl for device
 [1m[INFO][0m:    [1m[32m# Installing pure Python modules[0m[39m
 [1m[INFO][0m:    *** PYTHON PACKAGE / PROJECT INSTALL STAGE FOR ARCH: arm64-v8a ***
 stty: 'standard input': Inappropriate ioctl for device
-[1m[90m[DEBUG][39m[0m:   [90m->[0m running pip3 install certifi chardet filetype idna requests six urllib3 --dry-run --break-system-packages --ignore-installed --disable-pip-version-check --only-binary=:all: --report /tmp/tmpiz9h6t7y -q --platform=android_24_arm64_v8a --platform=android_24_aarch64 --python-version 3.14.2[0m
+[1m[90m[DEBUG][39m[0m:   [90m->[0m running pip3 install certifi chardet charset-normalizer filetype idna requests six urllib3 --dry-run --break-system-packages --ignore-installed --disable-pip-version-check --only-binary=:all: --report /tmp/tmp3yvbp2pd -q --platform=android_24_arm64_v8a --platform=android_24_aarch64 --python-version 3.14.2[0m
 [1m[INFO][0m:    Extra resolved pure python dependencies :
 [1m[INFO][0m:     
 [1m[INFO][0m:      [32mcharset-normalizer[37m : [1m3.5.3[0m
 [1m[INFO][0m:     
-[1m[INFO][0m:    The requirements (certifi, chardet, filetype, idna, requests, six, urllib3, https://files.pythonhosted.org/packages/9c/19/171fbc8735d20f22891d7f48ebb7ab5bd16e329726920d4c47ca6a520aab/charset_normalizer-3.5.3-cp314-cp314-android_24_arm64_v8a.whl) don't have recipes, attempting to install them with pip
+[1m[INFO][0m:    The requirements (certifi, chardet, charset-normalizer, filetype, idna, requests, six, urllib3, https://files.pythonhosted.org/packages/9c/19/171fbc8735d20f22891d7f48ebb7ab5bd16e329726920d4c47ca6a520aab/charset_normalizer-3.5.3-cp314-cp314-android_24_arm64_v8a.whl) don't have recipes, attempting to install them with pip
 [1m[INFO][0m:    If this fails, it may mean that the module has compiled components and needs a recipe.
 [1m[INFO][0m:    [36m-> directory context /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build[39m
 stty: 'standard input': Inappropriate ioctl for device
@@ -1149,7 +1149,7 @@ stty: 'standard input': Inappropriate ioctl for device
 [1m[90m[DEBUG][39m[0m:   	  Downloading cython-3.3.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (5.0 kB)
 [1m[90m[DEBUG][39m[0m:   	Downloading cython-3.3.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.5 MB)
 [1m[90m[DEBUG][39m[0m:   	[?25l   [90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/3.5 MB[0m [31m?[0m eta [36m-:--:--[0m
-[2K   [90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m3.5/3.5 MB[0m [31m95.7 MB/s[0m  [33m0:00:00[0m
+[2K   [90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m3.5/3.5 MB[0m [31m20.0 MB/s[0m  [33m0:00:00[0m
 [1m[90m[DEBUG][39m[0m:   	[?25hInstalling collected packages: Cython
 [1m[90m[DEBUG][39m[0m:   	Successfully installed Cython-3.3.2
 [1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build/other_builds/recipe/arm64-v8a__ndk_target_24/objects_recipe
@@ -1160,7 +1160,7 @@ stty: 'standard input': Inappropriate ioctl for device
 [1m[90m[DEBUG][39m[0m:   [90m->[0m running bash -c venv/bin/pip install -v --target '/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build/python-installs/arena10/arm64-v8a' --no-deps -r requirements.txt[0m
 [1m[90m[DEBUG][39m[0m:   	Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a/build/venv/lib/python3.14/site-packages/pip (python 3.14)
 [1m[90m[DEBUG][39m[0m:   	[31mERROR: charset_normalizer-3.5.3-cp314-cp314-android_24_arm64_v8a.whl is not a supported wheel on this platform.[0m
-Exception in thread background thread for pid 56628:
+Exception in thread background thread for pid 56856:
 Traceback (most recent call last):
   File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/threading.py", line 1045, in _bootstrap_inner
     self.run()
@@ -1227,9 +1227,9 @@ Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-ar
 [0m[1;30m# Cwd /home/runner/work/-/-/.buildozer/android/platform/python-for-android[0m
 [0m[1;34m# Check application requirements[0m
 [0m[1;34m# Compile platform[0m
-[0m[1;30m# Run '/opt/hostedtoolcache/Python/3.11.18/x64/bin/python -m pythonforandroid.toolchain create --dist_name=arena10 --bootstrap=sdl2 --requirements=python3,kivy --arch=arm64-v8a --copy-libs --color=always --storage-dir=/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a --ndk-api=24 --ignore-setup-py --debug' ...[0m
+[0m[1;30m# Run '/opt/hostedtoolcache/Python/3.11.18/x64/bin/python -m pythonforandroid.toolchain create --dist_name=arena10 --bootstrap=sdl2 --requirements=python3,kivy,charset-normalizer==3.4.4 --arch=arm64-v8a --copy-libs --color=always --storage-dir=/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a --ndk-api=24 --ignore-setup-py --debug' ...[0m
 [0m[1;30m# Cwd /home/runner/work/-/-/.buildozer/android/platform/python-for-android[0m
-[0m[1;31m# Command failed: ('/opt/hostedtoolcache/Python/3.11.18/x64/bin/python', '-m', 'pythonforandroid.toolchain', 'create', '--dist_name=arena10', '--bootstrap=sdl2', '--requirements=python3,kivy', '--arch=arm64-v8a', '--copy-libs', '--color=always', '--storage-dir=/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a', '--ndk-api=24', '--ignore-setup-py', '--debug')[0m
+[0m[1;31m# Command failed: ('/opt/hostedtoolcache/Python/3.11.18/x64/bin/python', '-m', 'pythonforandroid.toolchain', 'create', '--dist_name=arena10', '--bootstrap=sdl2', '--requirements=python3,kivy,charset-normalizer==3.4.4', '--arch=arm64-v8a', '--copy-libs', '--color=always', '--storage-dir=/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a', '--ndk-api=24', '--ignore-setup-py', '--debug')[0m
 [0m[1;31m# Error code: 1[0m
 [0m[1;31m# ENVIRONMENT:[0m
 [0m[1;31m#     SHELL = '/bin/bash'[0m
@@ -1239,11 +1239,11 @@ Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-ar
 [0m[1;31m#     JAVA_HOME_11_X64 = '/usr/lib/jvm/temurin-11-jdk-amd64'[0m
 [0m[1;31m#     JAVA_HOME_25_X64 = '/usr/lib/jvm/temurin-25-jdk-amd64'[0m
 [0m[1;31m#     PKG_CONFIG_PATH = '/opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig'[0m
-[0m[1;31m#     GITHUB_PATH = '/home/runner/work/_temp/_runner_file_commands/add_path_9aef0722-950a-49e4-b137-868a4fefe0ff'[0m
+[0m[1;31m#     GITHUB_PATH = '/home/runner/work/_temp/_runner_file_commands/add_path_3267078e-ccdb-4741-bc28-eca057861150'[0m
 [0m[1;31m#     GITHUB_ACTION = '__run_6'[0m
 [0m[1;31m#     JAVA_HOME = '/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64'[0m
-[0m[1;31m#     GITHUB_RUN_NUMBER = '5'[0m
-[0m[1;31m#     RUNNER_NAME = 'GitHub Actions 1000000044'[0m
+[0m[1;31m#     GITHUB_RUN_NUMBER = '6'[0m
+[0m[1;31m#     RUNNER_NAME = 'GitHub Actions 1000000045'[0m
 [0m[1;31m#     GRADLE_HOME = '/usr/share/gradle-9.9.3'[0m
 [0m[1;31m#     GITHUB_REPOSITORY_OWNER_ID = '366911795'[0m
 [0m[1;31m#     ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE = '/opt/actionarchivecache'[0m
@@ -1262,13 +1262,13 @@ Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-ar
 [0m[1;31m#     PWD = '/home/runner/work/-/-'[0m
 [0m[1;31m#     PIPX_BIN_DIR = '/opt/pipx_bin'[0m
 [0m[1;31m#     LOGNAME = 'runner'[0m
-[0m[1;31m#     GITHUB_ARTIFACTS_LIST = '/home/runner/work/_temp/_runner_file_commands/artifacts_list_9aef0722-950a-49e4-b137-868a4fefe0ff'[0m
+[0m[1;31m#     GITHUB_ARTIFACTS_LIST = '/home/runner/work/_temp/_runner_file_commands/artifacts_list_3267078e-ccdb-4741-bc28-eca057861150'[0m
 [0m[1;31m#     GITHUB_REPOSITORY_ID = '1489715927'[0m
 [0m[1;31m#     GITHUB_ACTIONS = 'true'[0m
 [0m[1;31m#     USE_BAZEL_FALLBACK_VERSION = 'silent:'[0m
 [0m[1;31m#     ANDROID_NDK_LATEST_HOME = '/usr/local/lib/android/sdk/ndk/30.0.16248370'[0m
-[0m[1;31m#     SYSTEMD_EXEC_PID = '1577'[0m
-[0m[1;31m#     GITHUB_SHA = '1346ef442a5101d8c4f98516ea70207d10709faf'[0m
+[0m[1;31m#     SYSTEMD_EXEC_PID = '1797'[0m
+[0m[1;31m#     GITHUB_SHA = '2ab5c7400e2ae2834947b99e9d6328fbeac8d70d'[0m
 [0m[1;31m#     GITHUB_WORKFLOW_REF = 'dl3278726-coder/-/.github/workflows/kivy-apk.yml@refs/heads/arena/bc90ec75-repo'[0m
 [0m[1;31m#     POWERSHELL_DISTRIBUTION_CHANNEL = 'GitHub-Actions-Linux'[0m
 [0m[1;31m#     RUNNER_ENVIRONMENT = 'github-hosted'[0m
@@ -1281,21 +1281,21 @@ Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-ar
 [0m[1;31m#     GITHUB_API_URL = 'https://api.github.com'[0m
 [0m[1;31m#     LANG = 'C.UTF-8'[0m
 [0m[1;31m#     GOROOT_1_25_X64 = '/opt/hostedtoolcache/go/1.25.14/x64'[0m
-[0m[1;31m#     RUNNER_TRACKING_ID = 'github_c947d53e-1379-4d70-91e8-83f803730023'[0m
+[0m[1;31m#     RUNNER_TRACKING_ID = 'github_5400cea0-6aa7-4387-8503-3d0a21d6ae1f'[0m
 [0m[1;31m#     RUNNER_ARCH = 'X64'[0m
 [0m[1;31m#     RUNNER_TEMP = '/home/runner/work/_temp'[0m
-[0m[1;31m#     GITHUB_STATE = '/home/runner/work/_temp/_runner_file_commands/save_state_9aef0722-950a-49e4-b137-868a4fefe0ff'[0m
+[0m[1;31m#     GITHUB_STATE = '/home/runner/work/_temp/_runner_file_commands/save_state_3267078e-ccdb-4741-bc28-eca057861150'[0m
 [0m[1;31m#     EDGEWEBDRIVER = '/usr/local/share/edge_driver'[0m
 [0m[1;31m#     JAVA_HOME_21_X64 = '/usr/lib/jvm/temurin-21-jdk-amd64'[0m
-[0m[1;31m#     GITHUB_ENV = '/home/runner/work/_temp/_runner_file_commands/set_env_9aef0722-950a-49e4-b137-868a4fefe0ff'[0m
+[0m[1;31m#     GITHUB_ENV = '/home/runner/work/_temp/_runner_file_commands/set_env_3267078e-ccdb-4741-bc28-eca057861150'[0m
 [0m[1;31m#     GITHUB_EVENT_PATH = '/home/runner/work/_temp/_github_workflow/event.json'[0m
-[0m[1;31m#     INVOCATION_ID = 'b230446981694b29aa3eb99e06d11e22'[0m
+[0m[1;31m#     INVOCATION_ID = '0f303e79d334412e9a2f5814cc3bb172'[0m
 [0m[1;31m#     GITHUB_EVENT_NAME = 'push'[0m
-[0m[1;31m#     GITHUB_RUN_ID = '49259451811'[0m
+[0m[1;31m#     GITHUB_RUN_ID = '49261897972'[0m
 [0m[1;31m#     JAVA_HOME_17_X64 = '/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64'[0m
 [0m[1;31m#     ANDROID_NDK_HOME = '/usr/local/lib/android/sdk/ndk/27.3.13750724'[0m
 [0m[1;31m#     ACCEPT_SDK_LICENSE = '1'[0m
-[0m[1;31m#     GITHUB_STEP_SUMMARY = '/home/runner/work/_temp/_runner_file_commands/step_summary_9aef0722-950a-49e4-b137-868a4fefe0ff'[0m
+[0m[1;31m#     GITHUB_STEP_SUMMARY = '/home/runner/work/_temp/_runner_file_commands/step_summary_3267078e-ccdb-4741-bc28-eca057861150'[0m
 [0m[1;31m#     HOMEBREW_NO_AUTO_UPDATE = '1'[0m
 [0m[1;31m#     GITHUB_ACTOR = 'dl3278726-coder'[0m
 [0m[1;31m#     NVM_DIR = '/home/runner/.nvm'[0m
@@ -1314,13 +1314,13 @@ Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-ar
 [0m[1;31m#     ANDROID_SDK_ROOT = '/usr/local/lib/android/sdk'[0m
 [0m[1;31m#     VCPKG_INSTALLATION_ROOT = '/usr/local/share/vcpkg'[0m
 [0m[1;31m#     GITHUB_ACTOR_ID = '366911795'[0m
-[0m[1;31m#     ACTIONS_ORCHESTRATION_ID = 'fccbf678-d06c-86e5-900a-8f1696964bd9.apk.__default'[0m
+[0m[1;31m#     ACTIONS_ORCHESTRATION_ID = '52bd5723-5619-8622-8b15-809aa823d6f5.apk.__default'[0m
 [0m[1;31m#     RUNNER_TOOL_CACHE = '/opt/hostedtoolcache'[0m
 [0m[1;31m#     ImageVersion = '20261207.385.1'[0m
 [0m[1;31m#     Python3_ROOT_DIR = '/opt/hostedtoolcache/Python/3.11.18/x64'[0m
 [0m[1;31m#     DOTNET_NOLOGO = '1'[0m
-[0m[1;31m#     GITHUB_ARTIFACTS = '/home/runner/work/_temp/_runner_file_commands/artifacts_9aef0722-950a-49e4-b137-868a4fefe0ff'[0m
-[0m[1;31m#     GITHUB_WORKFLOW_SHA = '1346ef442a5101d8c4f98516ea70207d10709faf'[0m
+[0m[1;31m#     GITHUB_ARTIFACTS = '/home/runner/work/_temp/_runner_file_commands/artifacts_3267078e-ccdb-4741-bc28-eca057861150'[0m
+[0m[1;31m#     GITHUB_WORKFLOW_SHA = '2ab5c7400e2ae2834947b99e9d6328fbeac8d70d'[0m
 [0m[1;31m#     GITHUB_REF_NAME = 'arena/bc90ec75-repo'[0m
 [0m[1;31m#     GITHUB_JOB = 'apk'[0m
 [0m[1;31m#     LD_LIBRARY_PATH = '/opt/hostedtoolcache/Python/3.11.18/x64/lib'[0m
@@ -1332,7 +1332,7 @@ Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-ar
 [0m[1;31m#     ANDROID_NDK_ROOT = '/usr/local/lib/android/sdk/ndk/27.3.13750724'[0m
 [0m[1;31m#     CHROME_BIN = '/usr/bin/google-chrome'[0m
 [0m[1;31m#     GITHUB_RETENTION_DAYS = '90'[0m
-[0m[1;31m#     JOURNAL_STREAM = '8:7155'[0m
+[0m[1;31m#     JOURNAL_STREAM = '8:9804'[0m
 [0m[1;31m#     RUNNER_WORKSPACE = '/home/runner/work/-'[0m
 [0m[1;31m#     LEIN_HOME = '/usr/local/lib/lein'[0m
 [0m[1;31m#     LEIN_JAR = '/usr/local/lib/lein/self-installs/leiningen-2.13.1-standalone.jar'[0m
@@ -1350,7 +1350,7 @@ Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-ar
 [0m[1;31m#     ENABLE_RUNNER_TRACING = 'true'[0m
 [0m[1;31m#     GITHUB_WORKFLOW = 'Kivy APK'[0m
 [0m[1;31m#     DEBIAN_FRONTEND = 'noninteractive'[0m
-[0m[1;31m#     GITHUB_OUTPUT = '/home/runner/work/_temp/_runner_file_commands/set_output_9aef0722-950a-49e4-b137-868a4fefe0ff'[0m
+[0m[1;31m#     GITHUB_OUTPUT = '/home/runner/work/_temp/_runner_file_commands/set_output_3267078e-ccdb-4741-bc28-eca057861150'[0m
 [0m[1;31m#     AGENT_TOOLSDIRECTORY = '/opt/hostedtoolcache'[0m
 [0m[1;31m#     _ = '/opt/hostedtoolcache/Python/3.11.18/x64/bin/buildozer'[0m
 [0m[1;31m#     PACKAGES_PATH = '/home/runner/.buildozer/android/packages'[0m
@@ -1366,6 +1366,6 @@ Using pip 26.3.1 from /home/runner/work/-/-/.buildozer/android/platform/build-ar
 [0m[1;31m# In case of a bug report, please add a full log with log_level = 2[0m
 \n--- bin ---
 total 8
-drwxr-xr-x  2 runner runner 4096 Dec 14 09:59 .
-drwxr-xr-x 13 runner runner 4096 Dec 14 09:59 ..
+drwxr-xr-x  2 runner runner 4096 Dec 14 10:12 .
+drwxr-xr-x 13 runner runner 4096 Dec 14 10:12 ..
 \n--- find apk ---

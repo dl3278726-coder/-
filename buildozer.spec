@@ -13,7 +13,7 @@ source.exclude_dirs = .git,.github,.venv,tests,tools,docs,release,__pycache__,bu
 
 version = 1.0.0
 
-requirements = python3,kivy
+requirements = python3,kivy,charset-normalizer==3.4.4
 
 icon.filename = %(source.dir)s/assets/icon.png
 presplash.filename = %(source.dir)s/assets/presplash.png

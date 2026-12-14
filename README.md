@@ -134,8 +134,12 @@ python main.py
 ## Android: готовый APK
 
 Собранный установочный файл лежит в репозитории:
-**`release/arena10-debug.apk`** (≈21 МБ). Постоянная ссылка — релиз
-[`apk-v1.0.0`](https://github.com/dl3278726-coder/-/releases/tag/apk-v1.0.0).
+**`release/arena10-debug.apk`** (≈21 МБ).
+
+* [Скачать APK](https://github.com/dl3278726-coder/-/releases/download/apk-v1.0.0/arena10-debug.apk)
+* [Страница релиза apk-v1.0.0](https://github.com/dl3278726-coder/-/releases/tag/apk-v1.0.0)
+
+![QR-код на скачивание APK](docs/apk-qr.png)
 
 Установка: скачать APK на телефон, открыть и разрешить установку из неизвестных
 источников. Android 7.0+ (minSdk 24), arm64-v8a, альбомная ориентация, пакет
@@ -200,6 +204,7 @@ buildozer.spec       конфигурация Android-сборки
 tests/test_engine.py 27 проверок правил (включая случайные партии)
 tools/simulate.py    прогон партий ИИ против ИИ (баланс)
 tools/preview.py     генерация макета docs/preview.png
+tools/make_qr.py     QR-код на скачивание APK (docs/apk-qr.png)
 ```
 
 Логика (`game/`) не зависит от Kivy — её можно тестировать и использовать в

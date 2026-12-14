@@ -43,11 +43,21 @@ def main() -> None:
 
     title = "Арена десяти зон · APK"
     box = draw.textbbox((0, 0), title, font=title_font)
-    draw.text(((width - (box[2] - box[0])) / 2, code.height + 70), title, font=title_font, fill=NAVY)
+    draw.text(
+        ((width - (box[2] - box[0])) / 2, code.height + 70),
+        title,
+        font=title_font,
+        fill=NAVY,
+    )
 
     hint = "Наведите камеру телефона — скачается arena10-debug.apk"
     box = draw.textbbox((0, 0), hint, font=hint_font)
-    draw.text(((width - (box[2] - box[0])) / 2, code.height + 118), hint, font=hint_font, fill=MUTED)
+    draw.text(
+        ((width - (box[2] - box[0])) / 2, code.height + 118),
+        hint,
+        font=hint_font,
+        fill=MUTED,
+    )
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(OUT)

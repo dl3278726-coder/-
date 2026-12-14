@@ -134,7 +134,7 @@ python main.py
 ## Android: готовый APK
 
 Собранный установочный файл лежит в репозитории:
-**`release/arena10-debug.apk`** (≈21 МБ).
+**`release/arena10-debug.apk`** (≈41 МБ, универсальный).
 
 * [Скачать APK](https://github.com/dl3278726-coder/-/releases/download/apk-v1.0.0/arena10-debug.apk)
 * [Страница релиза apk-v1.0.0](https://github.com/dl3278726-coder/-/releases/tag/apk-v1.0.0)
@@ -142,7 +142,8 @@ python main.py
 ![QR-код на скачивание APK](docs/apk-qr.png)
 
 Установка: скачать APK на телефон, открыть и разрешить установку из неизвестных
-источников. Android 7.0+ (minSdk 24), arm64-v8a, альбомная ориентация, пакет
+источников. Android 5.0+ (minSdk 21), архитектуры **arm64-v8a и armeabi-v7a**
+(один APK на все ARM-телефоны), подписи v1 + v2, альбомная ориентация, пакет
 `org.zones.arena10`, debug-подпись (для Google Play нужен release-keystore).
 
 Пересборка — GitHub Actions, workflow `Kivy APK`
@@ -160,7 +161,7 @@ buildozer android debug          # Linux, ~10 ГБ на SDK/NDK, 20–40 мин�
 * `p4a.branch = develop` — в release-ветке python-for-android установка
   Android-колёс (PEP 738) падает на `charset-normalizer`;
 * `charset-normalizer==3.4.4` — версия без Android-колёс;
-* `android.minapi = 24` — NDK r28 больше не объявляет `preadv`/`pwritev` для API 23;
+* `android.minapi = 21` — NDK r28 не объявляет `preadv`/`pwritev` для старых API, p4a develop это патчит;
 * сборка пропатчивает buildozer, чтобы он не выбирал preview build-tools.
 
 Иконка и заставка — `assets/icon.png` и `assets/presplash.png`

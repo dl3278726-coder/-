@@ -1,0 +1,49 @@
+name: Publish APK
+
+# Публикует уже собранный APK (артефакт workflow «Kivy APK») в GitHub Releases.
+# Триггер: изменение файла release/PUBLISH — пересборка не запускается.
+
+on:
+  push:
+    branches: [arena/bc90ec75-repo]
+    paths:
+      - 'release/PUBLISH'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download latest APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run_id=$(gh run list --workflow kivy-apk.yml --branch arena/bc90ec75-repo \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          echo "run: $run_id"
+          test -n "$run_id"
+          gh run download "$run_id" -n arena10-apk -D out
+          ls -lh out
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view apk-v1.0.0 >/dev/null 2>&1; then
+            gh release upload apk-v1.0.0 out/arena10-debug.apk --clobber
+          else
+            gh release create apk-v1.0.0 out/arena10-debug.apk \
+              --title "Арена десяти зон — APK 1.0.0" \
+              --notes-file release/RELEASE_NOTES.md
+          fi
+          gh release view apk-v1.0.0 --json url --jq .url

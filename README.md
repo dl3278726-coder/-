@@ -131,12 +131,18 @@ python main.py
 
 ---
 
-## Android: APK
+## Android: готовый APK
 
-Готовый установочный APK собирается в GitHub Actions: вкладка
-**Actions → Kivy APK → последний запуск → Artifacts → `arena10-apk`**
-(внутри `arena10-debug.apk`). Тот же workflow можно запустить вручную
-(`workflow_dispatch`) или собрать локально:
+Собранный установочный файл лежит в репозитории:
+**`release/arena10-debug.apk`** (≈21 МБ). Постоянная ссылка — релиз
+[`apk-v1.0.0`](https://github.com/dl3278726-coder/-/releases/tag/apk-v1.0.0).
+
+Установка: скачать APK на телефон, открыть и разрешить установку из неизвестных
+источников. Android 7.0+ (minSdk 24), arm64-v8a, альбомная ориентация, пакет
+`org.zones.arena10`, debug-подпись (для Google Play нужен release-keystore).
+
+Пересборка — GitHub Actions, workflow `Kivy APK`
+(`.github/workflows/kivy-apk.yml`), либо локально:
 
 ```bash
 pip install buildozer
@@ -144,18 +150,19 @@ buildozer android debug          # Linux, ~10 ГБ на SDK/NDK, 20–40 мин�
 # результат: bin/arena10-1.0.0-arm64-v8a-debug.apk
 ```
 
-Параметры сборки (`buildozer.spec`): Android 6+ (API 23), arm64-v8a, альбомная
-ориентация, пакет `org.zones.arena10`, иконка и заставка из `assets/`
-(генерируются `python -m tools.make_assets`).
+Особенности сборки, без которых APK не собирается на текущих версиях
+инструментов (всё уже учтено в workflow и `buildozer.spec`):
 
-Установка: скопировать APK на телефон, открыть и разрешить установку из
-неизвестных источников. Это debug-сборка, подписанная отладочным ключом; для
-Google Play понадобится release-keystore.
+* `p4a.branch = develop` — в release-ветке python-for-android установка
+  Android-колёс (PEP 738) падает на `charset-normalizer`;
+* `charset-normalizer==3.4.4` — версия без Android-колёс;
+* `android.minapi = 24` — NDK r28 больше не объявляет `preadv`/`pwritev` для API 23;
+* сборка пропатчивает buildozer, чтобы он не выбирал preview build-tools.
 
-На телефоне интерфейс подгоняется под экран: `fit_mobile_metrics()` в
-`main.py` уменьшает плотность так, чтобы поле 5×2, рука и панель целиком
-помещались на дисплее (комфортнее всего на планшете или в альбомной
-ориентации). Кнопка «назад» возвращает в меню.
+Иконка и заставка — `assets/icon.png` и `assets/presplash.png`
+(генерируются `python -m tools.make_assets`). На телефоне интерфейс подгоняется
+по плотности (`fit_mobile_metrics()` в `main.py`), чтобы поле 5×2, рука и панель
+помещались на экране; кнопка «назад» возвращает в меню.
 
 ## Управление
 

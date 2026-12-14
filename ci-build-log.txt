@@ -1,0 +1,914 @@
+Cloning into 'python-for-android'...
+Loading package information...                                                  
+Loading local repository...                                                     
+[                                       ] 3% Loading local repository...        
+[                                       ] 3% Fetch remote repository...         
+[=                                      ] 3% Fetch remote repository...         
+[=                                      ] 4% Fetch remote repository...         
+[=                                      ] 5% Fetch remote repository...         
+[==                                     ] 5% Fetch remote repository...         
+[==                                     ] 6% Fetch remote repository...         
+[==                                     ] 7% Fetch remote repository...         
+[===                                    ] 8% Fetch remote repository...         
+[===                                    ] 8% Computing updates...               
+[===                                    ] 10% Computing updates...              
+[=======================================] 100% Computing updates...             
+
+
+Loading package information...                                                  
+Loading local repository...                                                     
+[                                       ] 3% Loading local repository...        
+[                                       ] 3% Fetch remote repository...         
+[=                                      ] 3% Fetch remote repository...         
+[=                                      ] 4% Fetch remote repository...         
+[=                                      ] 5% Fetch remote repository...         
+[==                                     ] 5% Fetch remote repository...         
+[==                                     ] 6% Fetch remote repository...         
+[==                                     ] 7% Fetch remote repository...         
+[===                                    ] 8% Fetch remote repository...         
+[===                                    ] 8% Computing updates...               
+[===                                    ] 10% Computing updates...              
+[=======================================] 100% Computing updates...             
+
+
+[0m[1;34m# Ensure build layout[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/.buildozer[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/bin[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/.buildozer/applibs[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/.buildozer/android/platform[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/.buildozer/android/app[0m
+[0m[1;34m# Check configuration tokens[0m
+[0m[1;34m# Preparing build[0m
+[0m[1;34m# Check requirements for android[0m
+[0m[1;30m# Search for Git (git)[0m
+[0m[1;30m#  -> found at /usr/bin/git[0m
+[0m[1;30m# Search for Cython (cython)[0m
+[0m[1;30m#  -> found at /opt/hostedtoolcache/Python/3.11.18/x64/bin/cython[0m
+[0m[1;30m# Search for Java compiler (javac)[0m
+[0m[1;30m#  -> found at /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/javac[0m
+[0m[1;30m# Search for Java keytool (keytool)[0m
+[0m[1;30m#  -> found at /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/keytool[0m
+[0m[1;34m# Install platform[0m
+[0m[1;30m# Run 'git clone -b develop --single-branch https://github.com/kivy/python-for-android.git python-for-android' ...[0m
+[0m[1;30m# Cwd /home/runner/work/-/-/.buildozer/android/platform[0m
+[0m[1;30m# Run '/opt/hostedtoolcache/Python/3.11.18/x64/bin/python -m pip install -q --user appdirs colorama>=0.3.3 jinja2 sh>=2, <3.0; sys_platform!="win32" meson ninja build toml packaging setuptools wheel>=0.43,<0.49' ...[0m
+[0m[1;30m# Cwd None[0m
+[0m[1;34m# Apache ANT found at /home/runner/.buildozer/android/platform/apache-ant-1.9.4[0m
+[0m[1;34m# Android SDK found at /home/runner/.buildozer/android/platform/android-sdk[0m
+[0m[1;34m# Recommended android's NDK version by p4a is: 28c[0m
+[0m[1;34m# Android NDK found at /home/runner/.buildozer/android/platform/android-ndk-r28c[0m
+[0m[1;34m# Installing/updating SDK platform tools if necessary[0m
+[0m[1;30m# Run (expect) ['/home/runner/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager', '--sdk_root=/home/runner/.buildozer/android/platform/android-sdk', 'platform-tools'][0m
+[0m[1;30m# Cwd /home/runner/.buildozer/android/platform/android-sdk[0m
+[0m[1;30m# Run (expect) ['/home/runner/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager', '--sdk_root=/home/runner/.buildozer/android/platform/android-sdk', '--update'][0m
+[0m[1;30m# Cwd /home/runner/.buildozer/android/platform/android-sdk[0m
+[0m[1;34m# Updating SDK build tools if necessary[0m
+[0m[1;30m# Run '/home/runner/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=/home/runner/.buildozer/android/platform/android-sdk --list' ...[0m
+[0m[1;30m# Cwd /home/runner/.buildozer/android/platform/android-sdk[0m
+Loading package information...                                                  
+Loading local repository...                                                     
+[=========                              ] 25% Loading local repository...       
+[=========                              ] 25% Fetch remote repository...        
+[==========                             ] 27% Fetch remote repository...        
+[============                           ] 32% Fetch remote repository...        
+[=============                          ] 33% Fetch remote repository...        
+[=============                          ] 35% Fetch remote repository...        
+[==============                         ] 36% Fetch remote repository...        
+[==============                         ] 38% Fetch remote repository...        
+[===============                        ] 39% Fetch remote repository...        
+[================                       ] 41% Fetch remote repository...        
+[================                       ] 42% Fetch remote repository...        
+[=================                      ] 44% Fetch remote repository...        
+[==================                     ] 45% Fetch remote repository...        
+[==================                     ] 47% Fetch remote repository...        
+[===================                    ] 48% Fetch remote repository...        
+[===================                    ] 50% Fetch remote repository...        
+[====================                   ] 51% Fetch remote repository...        
+[=====================                  ] 53% Fetch remote repository...        
+[=====================                  ] 54% Fetch remote repository...        
+[======================                 ] 56% Fetch remote repository...        
+[======================                 ] 57% Fetch remote repository...        
+[=======================                ] 59% Fetch remote repository...        
+[========================               ] 60% Fetch remote repository...        
+[========================               ] 62% Fetch remote repository...        
+[=========================              ] 63% Fetch remote repository...        
+[=========================              ] 65% Fetch remote repository...        
+[==========================             ] 66% Fetch remote repository...        
+[===========================            ] 68% Fetch remote repository...        
+[===========================            ] 69% Fetch remote repository...        
+[============================           ] 71% Fetch remote repository...        
+[============================           ] 72% Fetch remote repository...        
+[=============================          ] 74% Fetch remote repository...        
+[=============================          ] 75% Fetch remote repository...        
+[=============================          ] 75% Computing updates...              
+[=======================================] 100% Computing updates...             
+Installed packages:
+  Path                 | Version | Description                | Location             
+  -------              | ------- | -------                    | -------              
+  build-tools;37.0.0   | 37.0.0  | Android SDK Build-Tools 37 | build-tools/37.0.0/  
+  platform-tools       | 37.0.3  | Android SDK Platform-Tools | platform-tools/      
+  platforms;android-33 | 3       | Android SDK Platform 33    | platforms/android-33/
+  tools                | 2.0.0   | Android SDK Tools 2        | tools/               
+
+Available Packages:
+  Path                                                                            | Version           | Description                                                       
+  -------                                                                         | -------           | -------                                                           
+  add-ons;addon-google_apis-google-15                                             | 3                 | Google APIs                                                       
+  add-ons;addon-google_apis-google-16                                             | 4                 | Google APIs                                                       
+  add-ons;addon-google_apis-google-17                                             | 4                 | Google APIs                                                       
+  add-ons;addon-google_apis-google-18                                             | 4                 | Google APIs                                                       
+  add-ons;addon-google_apis-google-19                                             | 20                | Google APIs                                                       
+  add-ons;addon-google_apis-google-21                                             | 1                 | Google APIs                                                       
+  add-ons;addon-google_apis-google-22                                             | 1                 | Google APIs                                                       
+  add-ons;addon-google_apis-google-23                                             | 1                 | Google APIs                                                       
+  add-ons;addon-google_apis-google-24                                             | 1                 | Google APIs                                                       
+  build-tools;19.1.0                                                              | 19.1.0            | Android SDK Build-Tools 19.1                                      
+  build-tools;20.0.0                                                              | 20.0.0            | Android SDK Build-Tools 20                                        
+  build-tools;21.1.2                                                              | 21.1.2            | Android SDK Build-Tools 21.1.2                                    
+  build-tools;22.0.1                                                              | 22.0.1            | Android SDK Build-Tools 22.0.1                                    
+  build-tools;23.0.1                                                              | 23.0.1            | Android SDK Build-Tools 23.0.1                                    
+  build-tools;23.0.2                                                              | 23.0.2            | Android SDK Build-Tools 23.0.2                                    
+  build-tools;23.0.3                                                              | 23.0.3            | Android SDK Build-Tools 23.0.3                                    
+  build-tools;24.0.0                                                              | 24.0.0            | Android SDK Build-Tools 24                                        
+  build-tools;24.0.1                                                              | 24.0.1            | Android SDK Build-Tools 24.0.1                                    
+  build-tools;24.0.2                                                              | 24.0.2            | Android SDK Build-Tools 24.0.2                                    
+  build-tools;24.0.3                                                              | 24.0.3            | Android SDK Build-Tools 24.0.3                                    
+  build-tools;25.0.0                                                              | 25.0.0            | Android SDK Build-Tools 25                                        
+  build-tools;25.0.1                                                              | 25.0.1            | Android SDK Build-Tools 25.0.1                                    
+  build-tools;25.0.2                                                              | 25.0.2            | Android SDK Build-Tools 25.0.2                                    
+  build-tools;25.0.3                                                              | 25.0.3            | Android SDK Build-Tools 25.0.3                                    
+  build-tools;26.0.0                                                              | 26.0.0            | Android SDK Build-Tools 26                                        
+  build-tools;26.0.1                                                              | 26.0.1            | Android SDK Build-Tools 26.0.1                                    
+  build-tools;26.0.2                                                              | 26.0.2            | Android SDK Build-Tools 26.0.2                                    
+  build-tools;26.0.3                                                              | 26.0.3            | Android SDK Build-Tools 26.0.3                                    
+  build-tools;27.0.0                                                              | 27.0.0            | Android SDK Build-Tools 27                                        
+  build-tools;27.0.1                                                              | 27.0.1            | Android SDK Build-Tools 27.0.1                                    
+  build-tools;27.0.2                                                              | 27.0.2            | Android SDK Build-Tools 27.0.2                                    
+  build-tools;27.0.3                                                              | 27.0.3            | Android SDK Build-Tools 27.0.3                                    
+  build-tools;28.0.0                                                              | 28.0.0            | Android SDK Build-Tools 28                                        
+  build-tools;28.0.1                                                              | 28.0.1            | Android SDK Build-Tools 28.0.1                                    
+  build-tools;28.0.2                                                              | 28.0.2            | Android SDK Build-Tools 28.0.2                                    
+  build-tools;28.0.3                                                              | 28.0.3            | Android SDK Build-Tools 28.0.3                                    
+  build-tools;29.0.0                                                              | 29.0.0            | Android SDK Build-Tools 29                                        
+  build-tools;29.0.1                                                              | 29.0.1            | Android SDK Build-Tools 29.0.1                                    
+  build-tools;29.0.2                                                              | 29.0.2            | Android SDK Build-Tools 29.0.2                                    
+  build-tools;29.0.3                                                              | 29.0.3            | Android SDK Build-Tools 29.0.3                                    
+  build-tools;30.0.0                                                              | 30.0.0            | Android SDK Build-Tools 30                                        
+  build-tools;30.0.1                                                              | 30.0.1            | Android SDK Build-Tools 30.0.1                                    
+  build-tools;30.0.2                                                              | 30.0.2            | Android SDK Build-Tools 30.0.2                                    
+  build-tools;30.0.3                                                              | 30.0.3            | Android SDK Build-Tools 30.0.3                                    
+  build-tools;31.0.0                                                              | 31.0.0            | Android SDK Build-Tools 31                                        
+  build-tools;32.0.0                                                              | 32.0.0            | Android SDK Build-Tools 32                                        
+  build-tools;32.1.0-rc1                                                          | 32.1.0 rc1        | Android SDK Build-Tools 32.1-rc1                                  
+  build-tools;33.0.0                                                              | 33.0.0            | Android SDK Build-Tools 33                                        
+  build-tools;33.0.1                                                              | 33.0.1            | Android SDK Build-Tools 33.0.1                                    
+  build-tools;33.0.2                                                              | 33.0.2            | Android SDK Build-Tools 33.0.2                                    
+  build-tools;33.0.3                                                              | 33.0.3            | Android SDK Build-Tools 33.0.3                                    
+  build-tools;34.0.0                                                              | 34.0.0            | Android SDK Build-Tools 34                                        
+  build-tools;34.0.0-rc1                                                          | 34.0.0 rc1        | Android SDK Build-Tools 34-rc1                                    
+  build-tools;34.0.0-rc2                                                          | 34.0.0 rc2        | Android SDK Build-Tools 34-rc2                                    
+  build-tools;34.0.0-rc3                                                          | 34.0.0 rc3        | Android SDK Build-Tools 34-rc3                                    
+  build-tools;35.0.0                                                              | 35.0.0            | Android SDK Build-Tools 35                                        
+  build-tools;35.0.0-rc1                                                          | 35.0.0 rc1        | Android SDK Build-Tools 35-rc1                                    
+  build-tools;35.0.0-rc2                                                          | 35.0.0 rc2        | Android SDK Build-Tools 35-rc2                                    
+  build-tools;35.0.0-rc3                                                          | 35.0.0 rc3        | Android SDK Build-Tools 35-rc3                                    
+  build-tools;35.0.0-rc4                                                          | 35.0.0 rc4        | Android SDK Build-Tools 35-rc4                                    
+  build-tools;35.0.1                                                              | 35.0.1            | Android SDK Build-Tools 35.0.1                                    
+  build-tools;36.0.0                                                              | 36.0.0            | Android SDK Build-Tools 36                                        
+  build-tools;36.0.0-rc1                                                          | 36.0.0 rc1        | Android SDK Build-Tools 36-rc1                                    
+  build-tools;36.0.0-rc3                                                          | 36.0.0 rc3        | Android SDK Build-Tools 36-rc3                                    
+  build-tools;36.0.0-rc4                                                          | 36.0.0 rc4        | Android SDK Build-Tools 36-rc4                                    
+  build-tools;36.0.0-rc5                                                          | 36.0.0 rc5        | Android SDK Build-Tools 36-rc5                                    
+  build-tools;36.1.0                                                              | 36.1.0            | Android SDK Build-Tools 36.1                                      
+  build-tools;36.1.0-rc1                                                          | 36.1.0 rc1        | Android SDK Build-Tools 36.1-rc1                                  
+  build-tools;37.0.0                                                              | 37.0.0            | Android SDK Build-Tools 37                                        
+  build-tools;37.0.0-rc1                                                          | 37.0.0 rc1        | Android SDK Build-Tools 37-rc1                                    
+  build-tools;37.0.0-rc2                                                          | 37.0.0 rc2        | Android SDK Build-Tools 37-rc2                                    
+  build-tools;38.0.0-rc1                                                          | 38.0.0 rc1        | Android SDK Build-Tools 38-rc1                                    
+  build;lightbuild;0.0.10-alpha01                                                 | 0.0.10 rc1        | Lightbuild                                                        
+  build;lightbuild;0.0.20-alpha01                                                 | 0.0.20 rc1        | Lightbuild                                                        
+  build;lightbuild;0.0.20-alpha02                                                 | 0.0.20 rc2        | Lightbuild                                                        
+  build;lightbuild;0.0.30                                                         | 0.0.30            | Lightbuild                                                        
+  build;templates                                                                 | 0.1.3             | Android Project Templates                                         
+  cmake;3.10.2.4988404                                                            | 3.10.2            | CMake 3.10.2.4988404                                              
+  cmake;3.18.1                                                                    | 3.18.1            | CMake 3.18.1                                                      
+  cmake;3.22.1                                                                    | 3.22.1            | CMake 3.22.1                                                      
+  cmake;3.30.3                                                                    | 3.30.3            | CMake 3.30.3                                                      
+  cmake;3.30.4                                                                    | 3.30.4            | CMake 3.30.4                                                      
+  cmake;3.30.5                                                                    | 3.30.5            | CMake 3.30.5                                                      
+  cmake;3.31.0                                                                    | 3.31.0            | CMake 3.31.0                                                      
+  cmake;3.31.1                                                                    | 3.31.1            | CMake 3.31.1                                                      
+  cmake;3.31.4                                                                    | 3.31.4            | CMake 3.31.4                                                      
+  cmake;3.31.5                                                                    | 3.31.5            | CMake 3.31.5                                                      
+  cmake;3.31.6                                                                    | 3.31.6            | CMake 3.31.6                                                      
+  cmake;3.6.4111459                                                               | 3.6.4111459       | CMake 3.6.4111459                                                 
+  cmake;4.0.2                                                                     | 4.0.2             | CMake 4.0.2                                                       
+  cmake;4.0.3                                                                     | 4.0.3             | CMake 4.0.3                                                       
+  cmake;4.1.0                                                                     | 4.1.0             | CMake 4.1.0                                                       
+  cmake;4.1.1                                                                     | 4.1.1             | CMake 4.1.1                                                       
+  cmake;4.1.2                                                                     | 4.1.2             | CMake 4.1.2                                                       
+  cmdline-tools;1.0                                                               | 1.0               | Android SDK Command-line Tools                                    
+  cmdline-tools;10.0                                                              | 10.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;11.0                                                              | 11.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;12.0                                                              | 12.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;13.0                                                              | 13.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;16.0                                                              | 16.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;16.0-alpha01                                                      | 16.0.0 rc1        | Android SDK Command-line Tools                                    
+  cmdline-tools;17.0                                                              | 17.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;19.0                                                              | 19.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;19.0-alpha01                                                      | 19.0.0 rc1        | Android SDK Command-line Tools                                    
+  cmdline-tools;2.1                                                               | 2.1               | Android SDK Command-line Tools                                    
+  cmdline-tools;20.0                                                              | 20.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;21.0                                                              | 21.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;22.0                                                              | 22.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;23.0                                                              | 23.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;24.0                                                              | 24.0              | Android SDK Command-line Tools                                    
+  cmdline-tools;3.0                                                               | 3.0               | Android SDK Command-line Tools                                    
+  cmdline-tools;4.0                                                               | 4.0               | Android SDK Command-line Tools                                    
+  cmdline-tools;5.0                                                               | 5.0               | Android SDK Command-line Tools                                    
+  cmdline-tools;6.0                                                               | 6.0               | Android SDK Command-line Tools                                    
+  cmdline-tools;7.0                                                               | 7.0               | Android SDK Command-line Tools                                    
+  cmdline-tools;8.0                                                               | 8.0               | Android SDK Command-line Tools                                    
+  cmdline-tools;9.0                                                               | 9.0               | Android SDK Command-line Tools                                    
+  cmdline-tools;latest                                                            | 24.0              | Android SDK Command-line Tools (latest)                           
+  emulator                                                                        | 37.3.10           | Android Emulator                                                  
+  extras;android;m2repository                                                     | 47.0.0            | Android Support Repository                                        
+  extras;google;auto                                                              | 2.0               | Android Auto Desktop Head Unit Emulator                           
+  extras;google;google_play_services                                              | 49                | Google Play services                                              
+  extras;google;instantapps                                                       | 1.9.0             | Google Play Instant Development SDK (Deprecated)       \n... [сокращено] ...\n
+eme
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/checkbox_radio_disabled_off.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/selector_right.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter_disabled_down.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/action_item.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/tree_closed.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter_disabled_h.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/media-playback-stop.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/image-missing.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/tab_btn_pressed.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/action_group.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/tab.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/action_view.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/ring.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/textinput_active.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/vkeyboard_key_down.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/button_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/media-playback-start.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/action_group_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/slider_cursor_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter_disabled_down_h.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/action_bar.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/player-background.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/bubble_arrow.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/switch-button_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/sliderv_background.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/tab_btn_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/button.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/player-play-overlay.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/vkeyboard_disabled_background.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/action_item_down.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/previous_normal.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/checkbox_off.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/audio-volume-high.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/vkeyboard_background.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/checkbox_radio_off.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/bubble.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/button_disabled_pressed.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/action_group_down.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/spinner.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter_down_h.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/audio-volume-medium.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/progressbar_background.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/checkbox_disabled_on.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/tree_opened.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/checkbox_on.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/textinput_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/spinner_pressed.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/audio-volume-muted.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/media-playback-pause.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/overflow.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter_down.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/selector_left.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/filechooser_file.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/filechooser_folder.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/slider_cursor.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/bubble_btn.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/switch-button.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/spinner_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/bubble_btn_pressed.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/audio-volume-low.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/tab_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/separator.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/progressbar.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/filechooser_selected.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter_grip.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/switch-background_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/checkbox_disabled_off.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/textinput_disabled_active.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/sliderh_background.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/vkeyboard_disabled_key_down.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/textinput.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/vkeyboard_key_normal.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/button_pressed.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/vkeyboard_disabled_key_normal.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/splitter_grip_h.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/checkbox_radio_on.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/sliderh_background_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/checkbox_radio_disabled_on.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/selector_middle.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/switch-background.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/close.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/sliderv_background_disabled.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/tab_btn_disabled_pressed.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/modalview-background.png
+[1m[INFO][0m:     - copy ./kivy/tools/theming/defaulttheme/tab_btn.png
+[1m[INFO][0m:     - copy ./kivy/tools/packaging/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/tools/packaging
+[1m[INFO][0m:     - copy ./kivy/tools/packaging/factory.pyc
+[1m[INFO][0m:     - copy ./kivy/tools/packaging/cython_cfg.pyc
+[1m[INFO][0m:     - copy ./kivy/tools/packaging/pyinstaller_hooks/pyi_rth_kivy.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/tools/packaging/pyinstaller_hooks
+[1m[INFO][0m:     - copy ./kivy/tools/packaging/pyinstaller_hooks/__init__.pyc
+[1m[INFO][0m:     - copy ./kivy/tools/packaging/pyinstaller_hooks/hook-kivy.pyc
+[1m[INFO][0m:     - copy ./kivy/tools/packaging/pyinstaller_hooks/__main__.pyc
+[1m[INFO][0m:     - copy ./kivy/tools/pep8checker/pep8.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/tools/pep8checker
+[1m[INFO][0m:     - copy ./kivy/tools/pep8checker/pre-commit.githook
+[1m[INFO][0m:     - copy ./kivy/tools/pep8checker/pep8kivy.pyc
+[1m[INFO][0m:     - copy ./kivy/tools/image-testsuite/README.md
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/tools/image-testsuite
+[1m[INFO][0m:     - copy ./kivy/tools/image-testsuite/imagemagick-testsuite.sh
+[1m[INFO][0m:     - copy ./kivy/tools/image-testsuite/gimp28-testsuite.pyc
+[1m[INFO][0m:     - copy ./kivy/tools/precommit_hooks/pre-commit-config.yaml
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/tools/precommit_hooks
+[1m[INFO][0m:     - copy ./kivy/uix/image.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/uix
+[1m[INFO][0m:     - copy ./kivy/uix/modalview.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/video.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/treeview.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/recycleboxlayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/bubble.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/sandbox.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/__init__.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/slider.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/effectwidget.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/stencilview.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/boxlayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/spinner.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/accordion.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/progressbar.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/floatlayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/camera.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/dropdown.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/label.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/carousel.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/togglebutton.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/codeinput.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/gridlayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/settings.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/switch.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/button.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/anchorlayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/videoplayer.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/colorpicker.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/actionbar.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/scatterlayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/textinput.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/stacklayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/recyclegridlayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/filechooser.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/layout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/recyclelayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/splitter.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/scatter.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/pagelayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/vkeyboard.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/tabbedpanel.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/popup.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/scrollview.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/checkbox.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/screenmanager.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/gesturesurface.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/rst.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/widget.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/relativelayout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/recycleview/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/uix/recycleview
+[1m[INFO][0m:     - copy ./kivy/uix/recycleview/layout.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/recycleview/datamodel.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/recycleview/views.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/uix/behaviors
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/drag.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/togglebutton.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/button.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/cover.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/emacs.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/touchripple.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/knspace.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/focus.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/compoundselection.pyc
+[1m[INFO][0m:     - copy ./kivy/uix/behaviors/codenavigation.pyc
+[1m[INFO][0m:     - copy ./kivy/input/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/input
+[1m[INFO][0m:     - copy ./kivy/input/factory.pyc
+[1m[INFO][0m:     - copy ./kivy/input/shape.pyc
+[1m[INFO][0m:     - copy ./kivy/input/provider.pyc
+[1m[INFO][0m:     - copy ./kivy/input/recorder.pyc
+[1m[INFO][0m:     - copy ./kivy/input/motionevent.pyc
+[1m[INFO][0m:     - copy ./kivy/input/postproc/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/input/postproc
+[1m[INFO][0m:     - copy ./kivy/input/postproc/tripletap.pyc
+[1m[INFO][0m:     - copy ./kivy/input/postproc/dejitter.pyc
+[1m[INFO][0m:     - copy ./kivy/input/postproc/calibration.pyc
+[1m[INFO][0m:     - copy ./kivy/input/postproc/doubletap.pyc
+[1m[INFO][0m:     - copy ./kivy/input/postproc/ignorelist.pyc
+[1m[INFO][0m:     - copy ./kivy/input/postproc/retaintouch.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/input/providers
+[1m[INFO][0m:     - copy ./kivy/input/providers/wm_touch.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/tuio.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/androidjoystick.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/leapfinger.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/wm_pen.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/mtdev.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/probesysfs.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/linuxwacom.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/mouse.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/hidinput.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/mactouch.pyc
+[1m[INFO][0m:     - copy ./kivy/input/providers/wm_common.pyc
+[1m[INFO][0m:     - copy ./kivy/extras/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/extras
+[1m[INFO][0m:     - copy ./kivy/extras/highlight.pyc
+[1m[INFO][0m:     - copy ./kivy/network/urlrequest.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/network
+[1m[INFO][0m:     - copy ./kivy/network/__init__.pyc
+[1m[INFO][0m:     - copy ./kivy/deps/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/deps
+[1m[INFO][0m:     - copy ./kivy/lib/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/lib
+[1m[INFO][0m:     - copy ./kivy/lib/ddsfile.pyc
+[1m[INFO][0m:     - copy ./kivy/lib/sdl2.pxi
+[1m[INFO][0m:     - copy ./kivy/lib/mtdev.pyc
+[1m[INFO][0m:     - copy ./kivy/lib/pango/pangoft2.pxi
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/lib/pango
+[1m[INFO][0m:     - copy ./kivy/lib/vidcore_lite/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/lib/vidcore_lite
+[1m[INFO][0m:     - copy ./kivy/lib/vidcore_lite/bcm.pxd
+[1m[INFO][0m:     - copy ./kivy/lib/gstplayer/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/lib/gstplayer
+[1m[INFO][0m:     - copy ./kivy/core/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core
+[1m[INFO][0m:     - copy ./kivy/core/image/img_tex.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/image
+[1m[INFO][0m:     - copy ./kivy/core/image/__init__.pyc
+[1m[INFO][0m:     - copy ./kivy/core/image/img_ffpyplayer.pyc
+[1m[INFO][0m:     - copy ./kivy/core/image/img_dds.pyc
+[1m[INFO][0m:     - copy ./kivy/core/image/_img_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[INFO][0m:     - copy ./kivy/core/image/img_sdl2.pyc
+[1m[INFO][0m:     - copy ./kivy/core/image/img_pil.pyc
+[1m[INFO][0m:     - copy ./kivy/core/image/img_pygame.pyc
+[1m[INFO][0m:     - copy ./kivy/core/gl/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/gl
+[1m[INFO][0m:     - copy ./kivy/core/camera/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/camera
+[1m[INFO][0m:     - copy ./kivy/core/camera/camera_opencv.pyc
+[1m[INFO][0m:     - copy ./kivy/core/camera/camera_android.pyc
+[1m[INFO][0m:     - copy ./kivy/core/camera/camera_picamera.pyc
+[1m[INFO][0m:     - copy ./kivy/core/camera/camera_gi.pyc
+[1m[INFO][0m:     - copy ./kivy/core/text/_text_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/text
+[1m[INFO][0m:     - copy ./kivy/core/text/__init__.pyc
+[1m[INFO][0m:     - copy ./kivy/core/text/text_sdl2.pyc
+[1m[INFO][0m:     - copy ./kivy/core/text/text_pango.pyc
+[1m[INFO][0m:     - copy ./kivy/core/text/text_layout.cpython-314-x86_64-linux-gnu.so
+[1m[INFO][0m:     - copy ./kivy/core/text/text_layout.pxd
+[1m[INFO][0m:     - copy ./kivy/core/text/text_pygame.pyc
+[1m[INFO][0m:     - copy ./kivy/core/text/text_pil.pyc
+[1m[INFO][0m:     - copy ./kivy/core/text/markup.pyc
+[1m[INFO][0m:     - copy ./kivy/core/spelling/spelling_osxappkit.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/spelling
+[1m[INFO][0m:     - copy ./kivy/core/spelling/__init__.pyc
+[1m[INFO][0m:     - copy ./kivy/core/spelling/spelling_enchant.pyc
+[1m[INFO][0m:     - copy ./kivy/core/audio/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/audio
+[1m[INFO][0m:     - copy ./kivy/core/audio/audio_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[INFO][0m:     - copy ./kivy/core/audio/audio_pygame.pyc
+[1m[INFO][0m:     - copy ./kivy/core/audio/audio_android.pyc
+[1m[INFO][0m:     - copy ./kivy/core/audio/audio_ffpyplayer.pyc
+[1m[INFO][0m:     - copy ./kivy/core/audio/audio_gstplayer.pyc
+[1m[INFO][0m:     - copy ./kivy/core/audio/audio_avplayer.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_android.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/clipboard
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_pygame.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/_clipboard_ext.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/__init__.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_dummy.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_gtk3.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_xclip.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_dbusklipper.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_winctypes.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_xsel.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_sdl2.pyc
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/_clipboard_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[INFO][0m:     - copy ./kivy/core/clipboard/clipboard_nspaste.pyc
+[1m[INFO][0m:     - copy ./kivy/core/window/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/window
+[1m[INFO][0m:     - copy ./kivy/core/window/window_pygame.pyc
+[1m[INFO][0m:     - copy ./kivy/core/window/_window_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[INFO][0m:     - copy ./kivy/core/window/window_attrs.pxi
+[1m[INFO][0m:     - copy ./kivy/core/window/window_info.pxd
+[1m[INFO][0m:     - copy ./kivy/core/window/window_sdl2.pyc
+[1m[INFO][0m:     - copy ./kivy/core/window/window_egl_rpi.pyc
+[1m[INFO][0m:     - copy ./kivy/core/window/window_info.cpython-314-x86_64-linux-gnu.so
+[1m[INFO][0m:     - copy ./kivy/core/video/video_null.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./kivy/core/video
+[1m[INFO][0m:     - copy ./kivy/core/video/__init__.pyc
+[1m[INFO][0m:     - copy ./kivy/core/video/video_ffpyplayer.pyc
+[1m[INFO][0m:     - copy ./kivy/core/video/video_gstplayer.pyc
+[1m[INFO][0m:     - copy ./kivy/core/video/video_ffmpeg.pyc
+[1m[INFO][0m:     - copy ./jnius/__init__.pyc
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./jnius
+[1m[INFO][0m:     - copy ./jnius/jnius.cpython-314-x86_64-linux-gnu.so
+[1m[INFO][0m:     - copy ./jnius/reflect.pyc
+[1m[INFO][0m:     - copy ./jnius/signatures.pyc
+[1m[INFO][0m:     - copy ./jnius/env.pyc
+[1m[INFO][0m:     - copy ./jnius/src/org/jnius/NativeInvocationHandler.class
+[1m[90m[DEBUG][39m[0m:   Create directory /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/./jnius/src/org/jnius
+[1m[INFO][0m:     - copy ./jnius/src/org/jnius/NativeInvocationHandler.java
+[1m[INFO][0m:    [36m<- directory context /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10[39m
+stty: 'standard input': Inappropriate ioctl for device
+[1m[90m[DEBUG][39m[0m:   [90m->[0m running cp /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/other_builds/python3/armeabi-v7a__ndk_target_21/python3/android-build/libpython3.14.so /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a[0m
+[1m[INFO][0m:    Renaming .so files to reflect cross-compile
+stty: 'standard input': Inappropriate ioctl for device
+[1m[90m[DEBUG][39m[0m:   [90m->[0m running find /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages -iname *.so[0m
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android_sound.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android_billing.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_event.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_metrics.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/stencil_instructions.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/opengl.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/transformation.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/buffer.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/context.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/boxshadow.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/instructions.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/context_instructions.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vertex.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/scissor_instructions.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/opengl_utils.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vertex_instructions.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/shader.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/gl_instructions.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_glew.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_mock.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_debug.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_gl.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/compiler.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/tesselator.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vbo.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/texture.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/svg.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/fbo.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/properties.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_clock.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/weakproxy.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/image/_img_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/text/_text_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/text/text_layout.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/audio/audio_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/clipboard/_clipboard_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/window/_window_sdl2.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/window/window_info.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/jnius/jnius.cpython-314-x86_64-linux-gnu.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android_sound.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android_sound.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android_billing.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/android/_android_billing.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_event.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_event.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_metrics.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_metrics.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/stencil_instructions.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/stencil_instructions.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/opengl.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/opengl.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/transformation.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/transformation.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/buffer.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/buffer.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/context.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/context.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/boxshadow.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/boxshadow.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/instructions.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/instructions.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/context_instructions.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/context_instructions.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vertex.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vertex.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/scissor_instructions.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/scissor_instructions.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/opengl_utils.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/opengl_utils.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vertex_instructions.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vertex_instructions.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/shader.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/shader.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/gl_instructions.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/gl_instructions.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_glew.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_glew.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_mock.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_mock.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_debug.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_debug.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_gl.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_gl.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_sdl2.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_sdl2.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/compiler.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/compiler.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/tesselator.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/tesselator.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vbo.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/vbo.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/texture.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/texture.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/svg.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/svg.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/fbo.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/graphics/fbo.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/properties.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/properties.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_clock.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/_clock.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/weakproxy.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/weakproxy.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/image/_img_sdl2.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/image/_img_sdl2.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/text/_text_sdl2.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/text/_text_sdl2.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/text/text_layout.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/text/text_layout.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/audio/audio_sdl2.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/audio/audio_sdl2.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/clipboard/_clipboard_sdl2.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/clipboard/_clipboard_sdl2.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/window/_window_sdl2.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/window/_window_sdl2.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/window/window_info.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/kivy/core/window/window_info.so
+[1m[90m[DEBUG][39m[0m:   Moving /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/jnius/jnius.cpython-314-x86_64-linux-gnu.so to /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages/jnius/jnius.so
+[1m[INFO][0m:    Stripping libraries
+stty: 'standard input': Inappropriate ioctl for device
+[1m[90m[DEBUG][39m[0m:   [90m->[0m running find /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs -iname *.so[0m
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_multibytecodec.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_codecs_iso2022.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/syslog.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_blake2.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/resource.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_hashlib.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_sha3.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_interpqueues.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_remote_debugging.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_statistics.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_hmac.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/fcntl.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_interpreters.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/termios.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_sha2.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_sqlite3.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_sha1.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/select.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_ctypes.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/cmath.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_decimal.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_bisect.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_posixsubprocess.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_asyncio.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_csv.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_codecs_tw.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/array.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_ssl.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_codecs_jp.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_pickle.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_random.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_md5.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/binascii.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/mmap.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/pyexpat.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_elementtree.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_zoneinfo.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_queue.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_codecs_kr.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_codecs_cn.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/math.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_socket.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_json.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_lsprof.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/zlib.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_interpchannels.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/unicodedata.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_codecs_hk.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_struct.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/modules/_heapq.cpython-314-arm-linux-androideabi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libwebpmux.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libpythonbin.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libSDL2_image.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libSDL2_mixer.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libpython3.14.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libturbojpeg.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libSDL2.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libssl.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libtvg-svg2pngbin.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libomp.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libjpeg.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libwebpdemux.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libmain.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libc++_shared.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libthorvg-1.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libffi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libSDL2_ttf.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libwebp.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libsqlite3.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libwebpdecoder.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libtvg-lottie2gifbin.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libcrypto.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/arm64-v8a/libpng16.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libwebpmux.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libpythonbin.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libSDL2_image.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libSDL2_mixer.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libpython3.14.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libturbojpeg.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libSDL2.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libssl.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libtvg-svg2pngbin.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libomp.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libjpeg.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libwebpdemux.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libmain.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libc++_shared.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libthorvg-1.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libffi.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libSDL2_ttf.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libwebp.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libsqlite3.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libwebpdecoder.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libtvg-lottie2gifbin.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libcrypto.so
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/libs/armeabi-v7a/libpng16.so
+[1m[INFO][0m:    Stripping libraries in private dir
+[1m[INFO][0m:    Frying eggs in /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/_python_bundle__armeabi-v7a/_python_bundle/site-packages
+[1m[INFO][0m:    [36m<- directory context /home/runner/work/-/-/.buildozer/android/platform/python-for-android[39m
+[1m[INFO][0m:    Copying in SDL .java files from: /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/bootstrap_builds/sdl2/jni/SDL/android-project/app/src/main/java/org/libsdl/app
+[1m[INFO][0m:    [36m-> directory context /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10[39m
+[1m[INFO][0m:    Saving distribution info
+[1m[INFO][0m:    [36m<- directory context /home/runner/work/-/-/.buildozer/android/platform/python-for-android[39m
+[1m[INFO][0m:    [1m[32m# Your distribution was created successfully, exiting.[0m[39m
+[1m[INFO][0m:    Dist can be found at (for now) /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10
+[WARNING]: prerequisites.py is experimental and does not support all prerequisites yet.
+[WARNING]: Please report any issues to the python-for-android issue tracker.
+[WARNING]: prerequisites.py is experimental and does not support all prerequisites yet.
+[WARNING]: Please report any issues to the python-for-android issue tracker.
+[1m[INFO][0m:    Will compile for the following archs: arm64-v8a, armeabi-v7a
+[1m[INFO][0m:    Found Android API target in $ANDROIDAPI: 33
+[1m[INFO][0m:    Available Android APIs are (33)
+[1m[INFO][0m:    Requested API target 33 is available, continuing.
+[1m[INFO][0m:    Found NDK dir in $ANDROIDNDK: /home/runner/.buildozer/android/platform/android-ndk-r28c
+[1m[INFO][0m:    Found NDK version 28c
+[1m[31m[WARNING][39m[0m: Maximum recommended NDK version is 28c, but newer versions may work.
+[1m[31m[WARNING][39m[0m: Newer NDKs may not be fully supported by p4a.
+[1m[INFO][0m:    Getting NDK API version (i.e. minimum supported API) from user argument
+[1m[INFO][0m:    ccache is missing, the build will not be optimized in the future.
+[1m[90m[DEBUG][39m[0m:   All possible dists: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[90m[DEBUG][39m[0m:   Dist matching name and arch: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[90m[DEBUG][39m[0m:   Dist matching ndk_api and recipe: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[INFO][0m:    Of the existing distributions, the following meet the given requirements:
+[1m[INFO][0m:    	[32m[1marena10[0m: min API 21, includes recipes ([32mhostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet[0m), built for archs ([34marm64-v8a, armeabi-v7a[0m)
+[1m[INFO][0m:    [1m[94marena10 has compatible recipes, using this one[0m
+[1m[90m[DEBUG][39m[0m:   All possible dists: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[90m[DEBUG][39m[0m:   Dist matching name and arch: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[90m[DEBUG][39m[0m:   Dist matching ndk_api and recipe: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[INFO][0m:    Of the existing distributions, the following meet the given requirements:
+[1m[INFO][0m:    	[32m[1marena10[0m: min API 21, includes recipes ([32mhostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet[0m), built for archs ([34marm64-v8a, armeabi-v7a[0m)
+[1m[INFO][0m:    [1m[94marena10 has compatible recipes, using this one[0m
+[1m[INFO][0m:    [36m-> directory context /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/bootstrap_builds/sdl2[39m
+[1m[INFO][0m:    [36m<- directory context /home/runner/work/-/-/.buildozer/android/platform/python-for-android[39m
+[1m[INFO][0m:    [36m-> directory context /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10[39m
+[1m[90m[DEBUG][39m[0m:   Remove directory and subdirectory src/main/assets
+[1m[90m[DEBUG][39m[0m:   Create directory src/main/assets
+[0m[1;34m# Build the application #1[0m
+[0m[1;30m# Copy application source from /home/runner/work/-/-[0m
+[0m[1;30m# Remove directory and subdirectory /home/runner/work/-/-/.buildozer/android/app[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/.buildozer/android/app[0m
+[0m[1;30m# Copy /home/runner/work/-/-/main.py to /home/runner/work/-/-/.buildozer/android/app/main.py[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/.buildozer/android/app/ui[0m
+[0m[1;30m# Copy /home/runner/work/-/-/ui/screens.py to /home/runner/work/-/-/.buildozer/android/app/ui/screens.py[0m
+[0m[1;30m# Copy /home/runner/work/-/-/ui/theme.py to /home/runner/work/-/-/.buildozer/android/app/ui/theme.py[0m
+[0m[1;30m# Copy /home/runner/work/-/-/ui/__init__.py to /home/runner/work/-/-/.buildozer/android/app/ui/__init__.py[0m
+[0m[1;30m# Copy /home/runner/work/-/-/ui/widgets.py to /home/runner/work/-/-/.buildozer/android/app/ui/widgets.py[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/.buildozer/android/app/game[0m
+[0m[1;30m# Copy /home/runner/work/-/-/game/ai.py to /home/runner/work/-/-/.buildozer/android/app/game/ai.py[0m
+[0m[1;30m# Copy /home/runner/work/-/-/game/__init__.py to /home/runner/work/-/-/.buildozer/android/app/game/__init__.py[0m
+[0m[1;30m# Copy /home/runner/work/-/-/game/cards.py to /home/runner/work/-/-/.buildozer/android/app/game/cards.py[0m
+[0m[1;30m# Copy /home/runner/work/-/-/game/engine.py to /home/runner/work/-/-/.buildozer/android/app/game/engine.py[0m
+[0m[1;30m# Create directory /home/runner/work/-/-/.buildozer/android/app/assets[0m
+[0m[1;30m# Copy /home/runner/work/-/-/assets/icon.png to /home/runner/work/-/-/.buildozer/android/app/assets/icon.png[0m
+[0m[1;30m# Copy /home/runner/work/-/-/assets/presplash.png to /home/runner/work/-/-/.buildozer/android/app/assets/presplash.png[0m
+[0m[1;30m# copy /home/runner/work/-/-/.buildozer/applibs to /home/runner/work/-/-/.buildozer/android/app/_applibs[0m
+[0m[1;30m# Copy /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/buildozer/sitecustomize.py to /home/runner/work/-/-/.buildozer/android/app/sitecustomize.py[0m
+[0m[1;34m# Package the application[0m
+[0m[1;30m# project.properties updated[0m
+[0m[1;30m# Run '/opt/hostedtoolcache/Python/3.11.18/x64/bin/python -m pythonforandroid.toolchain apk --bootstrap sdl2 --dist_name arena10 --name Арена 10 зон --version 1.0.0 --package org.zones.arena10 --minsdk 21 --ndk-api 21 --private /home/runner/work/-/-/.buildozer/android/app --android-entrypoint org.kivy.android.PythonActivity --android-apptheme @android:style/Theme.NoTitleBar --presplash /home/runner/work/-/-/./assets/presplash.png --icon /home/runner/work/-/-/./assets/icon.png --orientation landscape --window --enable-androidx --copy-libs --arch arm64-v8a --arch armeabi-v7a --color=always --storage-dir=/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a --ndk-api=21 --ignore-setup-py --debug' ...[0m
+[0m[1;30m# Cwd /home/runner/work/-/-/.buildozer/android/platform/python-for-android[0m
+Compiling '/home/runner/work/-/-/.buildozer/android/app/sitecustomize.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/main.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/ui/screens.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/ui/theme.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/ui/__init__.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/ui/widgets.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/game/ai.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/game/__init__.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/game/cards.py'...
+Compiling '/home/runner/work/-/-/.buildozer/android/app/game/engine.py'...
+[1m[90m[DEBUG][39m[0m:   Remove directory and subdirectory /tmp/p4a-extra-env-ddpyx1js
+[1m[INFO][0m:    Detected highest available build tools version to be 37.0.0
+stty: 'standard input': Inappropriate ioctl for device
+[1m[90m[DEBUG][39m[0m:   [90m->[0m running gradlew clean assembleDebug[0m
+[1m[90m[DEBUG][39m[0m:   	Downloading https://services.gradle.org/distributions/gradle-8.14.3-all.zip
+[1m[90m[DEBUG][39m[0m:   	.....................10%.....................20%......................30%.....................40%......................50%.....................60%.....................70%......................80%.....................90%......................100%
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	Welcome to Gradle 8.14.3!
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	Here are the highlights of this release:
+[1m[90m[DEBUG][39m[0m:   	 - Java 24 support
+[1m[90m[DEBUG][39m[0m:   	 - GraalVM Native Image toolchain selection
+[1m[90m[DEBUG][39m[0m:   	 - Enhancements to test reporting
+[1m[90m[DEBUG][39m[0m:   	 - Build Authoring improvements
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	For more details see https://docs.gradle.org/8.14.3/release-notes.html
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	Starting a Gradle Daemon (subsequent builds will be faster)
+[1m[90m[DEBUG][39m[0m:   	> Task :clean UP-TO-DATE
+[1m[90m[DEBUG][39m[0m:   	> Task :preBuild UP-TO-DATE
+[1m[90m[DEBUG][39m[0m:   	> Task :preDebugBuild UP-TO-DATE
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeDebugNativeDebugMetadata NO-SOURCE
+[1m[90m[DEBUG][39m[0m:   	> Task :javaPreCompileDebug
+[1m[90m[DEBUG][39m[0m:   	> Task :checkDebugAarMetadata
+[1m[90m[DEBUG][39m[0m:   	> Task :generateDebugResValues
+[1m[90m[DEBUG][39m[0m:   	> Task :mapDebugSourceSetPaths
+[1m[90m[DEBUG][39m[0m:   	> Task :generateDebugResources
+[1m[90m[DEBUG][39m[0m:   	> Task :packageDebugResources
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeDebugResources
+[1m[90m[DEBUG][39m[0m:   	> Task :createDebugCompatibleScreenManifests
+[1m[90m[DEBUG][39m[0m:   	> Task :extractDeepLinksDebug
+[1m[90m[DEBUG][39m[0m:   	> Task :parseDebugLocalResources
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	> Task :processDebugMainManifest
+[1m[90m[DEBUG][39m[0m:   	/home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/src/main/AndroidManifest.xml:53:18-50 Warning:
+[1m[90m[DEBUG][39m[0m:   		android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+[1m[90m[DEBUG][39m[0m:   	The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	> Task :processDebugManifest
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeDebugShaders
+[1m[90m[DEBUG][39m[0m:   	> Task :compileDebugShaders NO-SOURCE
+[1m[90m[DEBUG][39m[0m:   	> Task :generateDebugAssets UP-TO-DATE
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeDebugAssets
+[1m[90m[DEBUG][39m[0m:   	> Task :processDebugJavaRes NO-SOURCE
+[1m[90m[DEBUG][39m[0m:   	> Task :processDebugManifestForPackage
+[1m[90m[DEBUG][39m[0m:   	> Task :compressDebugAssets
+[1m[90m[DEBUG][39m[0m:   	> Task :checkDebugDuplicateClasses
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeDebugJavaResource
+[1m[90m[DEBUG][39m[0m:   	> Task :processDebugResources
+[1m[90m[DEBUG][39m[0m:   	> Task :desugarDebugFileDependencies
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	> Task :compileDebugJavaWithJavac
+[1m[90m[DEBUG][39m[0m:   	Note: Some input files use or override a deprecated API.
+[1m[90m[DEBUG][39m[0m:   	Note: Recompile with -Xlint:deprecation for details.
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeExtDexDebug
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeLibDexDebug
+[1m[90m[DEBUG][39m[0m:   	> Task :dexBuilderDebug
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeProjectDexDebug
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeDebugJniLibFolders
+[1m[90m[DEBUG][39m[0m:   	> Task :mergeDebugNativeLibs
+[1m[90m[DEBUG][39m[0m:   	> Task :validateSigningDebug
+[1m[90m[DEBUG][39m[0m:   	> Task :writeDebugAppMetadata
+[1m[90m[DEBUG][39m[0m:   	> Task :writeDebugSigningConfigVersions
+[1m[90m[DEBUG][39m[0m:   	> Task :stripDebugDebugSymbols
+[1m[90m[DEBUG][39m[0m:   	> Task :packageDebug
+[1m[90m[DEBUG][39m[0m:   	> Task :createDebugApkListingFileRedirect
+[1m[90m[DEBUG][39m[0m:   	> Task :assembleDebug
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	[Incubating] Problems report is available at: file:///home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/build/reports/problems/problems-report.html
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+[1m[90m[DEBUG][39m[0m:   	
+[1m[90m[DEBUG][39m[0m:   	BUILD SUCCESSFUL in 44s
+[1m[90m[DEBUG][39m[0m:   	34 actionable tasks: 33 executed, 1 up-to-date
+[1m[INFO][0m:    [36m<- directory context /home/runner/work/-/-/.buildozer/android/platform/python-for-android[39m
+[1m[90m[DEBUG][39m[0m:   All possible dists: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[90m[DEBUG][39m[0m:   Dist matching name and arch: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[90m[DEBUG][39m[0m:   Dist matching ndk_api and recipe: [<Distribution: name arena10 with recipes (hostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet)>]
+[1m[INFO][0m:    Of the existing distributions, the following meet the given requirements:
+[1m[INFO][0m:    	[32m[1marena10[0m: min API 21, includes recipes ([32mhostpython3, jpeg, libffi, libwebp, openssl, png, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, libthorvg, pyjnius, android, kivy, idna, charset-normalizer, certifi, filetype, requests, urllib3, chardet[0m), built for archs ([34marm64-v8a, armeabi-v7a[0m)
+[1m[INFO][0m:    [1m[94marena10 has compatible recipes, using this one[0m
+[1m[INFO][0m:    [1m[32m# Copying android package to current directory[0m[39m
+[1m[INFO][0m:    [1m[32m# Android package filename not found in build output. Guessing...[0m[39m
+[1m[INFO][0m:    [1m[32m# Found android package file: /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/build/outputs/apk/debug/arena10-debug.apk[0m[39m
+[1m[INFO][0m:    # Add version number to android package
+[1m[INFO][0m:    # Android package renamed to arena10-debug-1.0.0.apk
+stty: 'standard input': Inappropriate ioctl for device
+[1m[90m[DEBUG][39m[0m:   [90m->[0m running cp /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/build/outputs/apk/debug/arena10-debug.apk arena10-debug-1.0.0.apk[0m
+No setup.py/pyproject.toml used, copying full private data into .apk.
+Applying Java source code patches...
+Applying patch: src/patches/SDLSurface.java.patch
+Applying patch: src/patches/SDLActivity.java.patch
+[0m[1;30m# Copy /home/runner/work/-/-/.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/build/outputs/apk/debug/arena10-debug.apk to /home/runner/work/-/-/bin/arena10-1.0.0-arm64-v8a_armeabi-v7a-debug.apk[0m
+[0m[1;34m# Android packaging done![0m
+[0m[1;34m# APK arena10-1.0.0-arm64-v8a_armeabi-v7a-debug.apk available in the bin directory[0m
+\n--- bin ---
+total 40520
+drwxr-xr-x  2 runner runner     4096 Dec 14 20:25 .
+drwxr-xr-x 14 runner runner     4096 Dec 14 20:25 ..
+-rw-r--r--  1 runner runner 41482304 Dec 14 20:25 arena10-1.0.0-arm64-v8a_armeabi-v7a-debug.apk
+\n--- find apk ---
+./release/arena10-debug.apk
+./bin/arena10-1.0.0-arm64-v8a_armeabi-v7a-debug.apk
+./.buildozer/android/platform/python-for-android/arena10-debug-1.0.0.apk
+./.buildozer/android/platform/build-arm64-v8a_armeabi-v7a/dists/arena10/build/outputs/apk/debug/arena10-debug.apk

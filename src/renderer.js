@@ -201,8 +201,8 @@ function mixHex(a, b, t) {
 }
 
 function drawBackdrop(r, time, part = 3) {
-  const top = part === 4 ? "#142032" : "#171124";
-  const bottom = part === 4 ? "#0c111a" : "#0d0c15";
+  const top = part === 5 ? "#35222d" : part === 4 ? "#142032" : "#171124";
+  const bottom = part === 5 ? "#140f18" : part === 4 ? "#0c111a" : "#0d0c15";
   for (let y = 0; y < HEIGHT; y += 27) {
     r.rect(0, y, WIDTH, 28, mixHex(top, bottom, y / HEIGHT));
   }
@@ -271,6 +271,51 @@ function drawBackdrop(r, time, part = 3) {
     }
     for (let x = 32; x < WIDTH; x += 154) r.rect(x, 479, 58, 2, "#d1c6a5", 0.38);
     r.rect(0, 530, WIDTH, 10, "#171c25", 0.72);
+    return;
+  }
+
+  if (part === 5) {
+    // Warm rooftops, water, and a distant Italian dome for Golden Wind.
+    r.ellipse(190, 341, 320, 62, "#ba7861", 0.12, 22);
+    r.rect(0, 345, WIDTH, 45, "#263f4c", 0.9);
+    r.rect(0, 365, WIDTH, 2, "#d2a077", 0.25);
+    r.rect(0, 380, WIDTH, 2, "#8d6570", 0.28);
+    const widths = [74, 88, 66, 93, 72, 84, 69, 96, 76, 87, 68, 91, 74, 82];
+    const facades = ["#45303a", "#503641", "#49333c", "#3e303b"];
+    let bx = -6;
+    for (let i = 0; i < widths.length; i += 1) {
+      const width = widths[i];
+      const height = 43 + ((i * 31 + 19) % 64);
+      const topY = 387 - height;
+      r.rect(bx, topY, width, height, facades[i % facades.length]);
+      r.rect(bx + 3, topY - 3, width - 6, 3, "#71504d", 0.88);
+      if (i % 3 === 0) r.polygon([[bx + 8, topY], [bx + width / 2, topY - 11], [bx + width - 8, topY]], "#604246", 0.95);
+      if (i % 4 === 2) r.rect(bx + width * 0.46, topY - 15, 3, 15, "#5d4245", 0.95);
+      const cols = Math.floor(width / 19);
+      const rows = Math.floor(height / 17);
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          if ((i * 3 + row * 5 + col * 7) % 4 === 0) {
+            r.rect(bx + 8 + col * 18, topY + 10 + row * 16, 5, 7, "#e6bc78", 0.32);
+          }
+        }
+      }
+      bx += width - 3;
+    }
+    r.ellipse(792, 344, 78, 42, "#60454a", 0.98, 22);
+    r.ellipse(792, 338, 62, 39, "#87605a", 0.92, 22);
+    r.rect(714, 342, 156, 49, "#4c3942", 0.98);
+    r.rect(714, 378, 156, 13, "#332b36");
+    for (const x of [738, 774, 810, 846]) r.rect(x, 353, 12, 26, "#d9a972", 0.35);
+    r.rect(0, 391, WIDTH, 149, "#40333a");
+    r.rect(0, 391, WIDTH, 4, "#a67b70", 0.62);
+    r.rect(0, 406, WIDTH, 2, "#72545a", 0.8);
+    r.rect(0, 470, WIDTH, 70, "#2c2831");
+    for (let x = 30; x < WIDTH; x += 128) {
+      r.rect(x, 410, 44, 1, "#dfbd91", 0.32);
+      r.rect(x + 17, 410, 1, 42, "#8f6c68", 0.27);
+    }
+    r.rect(0, 530, WIDTH, 10, "#1e1a23", 0.72);
     return;
   }
 
@@ -460,6 +505,75 @@ function drawCrazyDiamond(r, x, y, s, alpha = 0.42) {
   p(7, 4, 1, 1, "#f0d789", alpha * 0.9);
   p(10, 4, 1, 1, "#f0d789", alpha * 0.9);
   p(7, 1, 4, 2, "#e4c27d");
+}
+
+function drawGiorno(r, x, y, s, alpha = 1) {
+  const p = (cx, cy, w, h, color, opacity = alpha) => r.rect(x + cx * s, y + cy * s, w * s, h * s, color, opacity);
+  const outline = "#211922";
+  const coat = "#ba6d8d";
+  const coatLight = "#e39ab4";
+  const pants = "#59445d";
+  const skin = "#d9a080";
+  const gold = "#f0cc76";
+
+  r.ellipse(x + 8 * s, y + 20.5 * s, 7 * s, 1.5 * s, "#08070d", 0.5 * alpha, 16);
+  p(3, 9, 10, 7, outline);
+  p(4, 9, 8, 6, coat);
+  p(2, 10, 2, 5, outline);
+  p(12, 10, 2, 5, outline);
+  p(3, 15, 5, 5, outline);
+  p(9, 15, 4, 5, outline);
+  p(4, 16, 3, 4, pants);
+  p(10, 16, 2, 4, pants);
+  p(3, 20, 5, 1, outline);
+  p(9, 20, 4, 1, outline);
+  p(3, 8, 10, 2, coatLight);
+  p(4, 11, 2, 4, coatLight);
+  p(9, 11, 2, 3, "#a6597b");
+  p(7, 10, 2, 5, outline);
+  p(7, 10, 1, 3, gold);
+  p(6, 4, 6, 5, outline);
+  p(6, 4, 5, 4, skin);
+  p(5, 3, 8, 2, gold);
+  p(4, 2, 4, 2, "#f6df91");
+  p(9, 1, 5, 2, "#eac86f");
+  p(4, 4, 2, 3, "#e4c875");
+  p(12, 4, 2, 3, "#efd27d");
+  p(5, 8, 2, 1, "#e0b08d");
+  p(10, 6, 1, 1, outline);
+  p(5, 9, 3, 1, outline);
+  p(9, 9, 3, 1, outline);
+  p(6, 10, 2, 2, gold);
+  p(11, 10, 2, 2, gold);
+  r.ellipse(x + 7.5 * s, y + 3.2 * s, 1.7 * s, 1.6 * s, "#f4d984", 0.94 * alpha, 10);
+  r.ellipse(x + 10.5 * s, y + 3.1 * s, 1.7 * s, 1.6 * s, "#f4d984", 0.94 * alpha, 10);
+  r.ellipse(x + 13 * s, y + 3.8 * s, 1.5 * s, 1.5 * s, "#f4d984", 0.94 * alpha, 10);
+}
+
+function drawGoldExperience(r, x, y, s, alpha = 0.42) {
+  const p = (cx, cy, w, h, color, opacity = alpha) => r.rect(x + cx * s, y + cy * s, w * s, h * s, color, opacity);
+  r.ellipse(x + 8 * s, y + 20.7 * s, 6.8 * s, 1.5 * s, "#07060d", 0.34, 16);
+  p(4, 7, 8, 8, "#a57b3a");
+  p(3, 8, 2, 5, "#c59c50");
+  p(11, 8, 2, 5, "#c59c50");
+  p(5, 3, 6, 4, "#d4b45f");
+  p(4, 2, 8, 2, "#ead17c");
+  p(3, 3, 2, 3, "#d4b45f");
+  p(11, 3, 2, 3, "#d4b45f");
+  p(2, 7, 2, 5, "#b18a42");
+  p(12, 7, 2, 5, "#b18a42");
+  p(4, 15, 4, 5, "#65503f");
+  p(9, 15, 4, 5, "#65503f");
+  p(3, 20, 5, 1, "#352c30");
+  p(8, 20, 5, 1, "#352c30");
+  p(5, 8, 1, 4, "#9bd08f", alpha * 0.74);
+  p(10, 8, 1, 4, "#9bd08f", alpha * 0.74);
+  p(7, 10, 2, 3, "#514239", alpha * 0.86);
+  p(7, 4, 1, 1, "#fff0ad", alpha * 0.94);
+  p(10, 4, 1, 1, "#fff0ad", alpha * 0.94);
+  p(7, 1, 4, 2, "#edd47b");
+  r.ellipse(x + 4.2 * s, y + 10 * s, 1.4 * s, 1.4 * s, "#eff1aa", 0.56 * alpha, 8);
+  r.ellipse(x + 12.1 * s, y + 12 * s, 1.2 * s, 1.2 * s, "#eff1aa", 0.56 * alpha, 8);
 }
 
 function drawDio(r, x, y, s, alpha = 1) {
@@ -669,12 +783,350 @@ function drawKnife(r, bullet) {
   ], "#fff4d1", 0.9);
 }
 
+
+function drawAbilityProjectile(r, bullet, time) {
+  const visual = bullet.visual || (bullet.kind === "knife" ? "knife" : "orb");
+  const x = bullet.x;
+  const y = bullet.y;
+  const radius = Math.max(2.5, bullet.radius || 5);
+  const color = bullet.color || "#eac46d";
+  const angle = Math.atan2(bullet.vy, bullet.vx);
+  const ux = Math.cos(angle);
+  const uy = Math.sin(angle);
+  const nx = -uy;
+  const ny = ux;
+  const age = bullet.age ?? time;
+  const phasedOut = bullet.motion === "phase" && (age < 0.18 || Math.floor(age * 17) % 2 === 0);
+  const timeErased = bullet.motion === "skip" && bullet.didSkip && age < bullet.skipUntil;
+  if (phasedOut || timeErased) return;
+
+  const diamond = (size, tint = color, alpha = 0.96) => r.polygon([
+    [x + ux * size * 1.65, y + uy * size * 1.65],
+    [x + nx * size * 0.8, y + ny * size * 0.8],
+    [x - ux * size * 1.1, y - uy * size * 1.1],
+    [x - nx * size * 0.8, y - ny * size * 0.8],
+  ], tint, alpha);
+  const rotatedCard = (length, width, tint = color, alpha = 0.96) => r.polygon([
+    [x + ux * length / 2 + nx * width / 2, y + uy * length / 2 + ny * width / 2],
+    [x + ux * length / 2 - nx * width / 2, y + uy * length / 2 - ny * width / 2],
+    [x - ux * length / 2 - nx * width / 2, y - uy * length / 2 - ny * width / 2],
+    [x - ux * length / 2 + nx * width / 2, y - uy * length / 2 + ny * width / 2],
+  ], tint, alpha);
+  const ribbon = (length, width, tint = color, alpha = 0.95) => rotatedCard(length, width, tint, alpha);
+
+  if (visual === "zipper") {
+    r.ellipse(x, y, radius * 2.2, radius * 2.2, color, 0.12, 12);
+    ribbon(radius * 4.2, Math.max(2, radius * 0.46), color, 0.98);
+    ribbon(radius * 3.7, Math.max(1.2, radius * 0.12), "#292333", 0.95);
+    for (const step of [-1.15, -0.38, 0.38, 1.15]) {
+      const toothX = x + ux * radius * step;
+      const toothY = y + uy * radius * step;
+      r.ellipse(toothX, toothY, radius * 0.2, radius * 0.2, "#f4dfaa", 0.92, 8);
+    }
+    return;
+  }
+
+  if (visual === "iron") {
+    r.ellipse(x, y, radius * 2.1, radius * 2.1, color, 0.1, 12);
+    rotatedCard(radius * 3.8, radius * 0.78, color, 0.98);
+    rotatedCard(radius * 0.42, radius * 1.08, "#f2d4a0", 0.8);
+    return;
+  }
+
+  if (visual === "balloon") {
+    r.ellipse(x - ux * radius * 0.18, y - uy * radius * 0.18, radius * 1.45, radius * 1.8, color, 0.86, 14);
+    r.polygon([
+      [x - ux * radius * 0.9 + nx * radius * 0.45, y - uy * radius * 0.9 + ny * radius * 0.45],
+      [x - ux * radius * 1.55, y - uy * radius * 1.55],
+      [x - ux * radius * 0.84 - nx * radius * 0.45, y - uy * radius * 0.84 - ny * radius * 0.45],
+    ], color, 0.95);
+    r.ellipse(x - ux * radius * 0.45, y - uy * radius * 0.45, radius * 0.38, radius * 0.3, "#fff0c8", 0.78, 8);
+    return;
+  }
+
+  if (visual === "crystal") {
+    r.ellipse(x, y, radius * 2.1, radius * 2.1, color, 0.12, 12);
+    r.polygon([
+      [x + ux * radius * 1.7, y + uy * radius * 1.7],
+      [x + nx * radius * 0.9, y + ny * radius * 0.9],
+      [x - ux * radius * 0.25, y - uy * radius * 0.25],
+      [x - nx * radius * 0.85, y - ny * radius * 0.85],
+      [x - ux * radius * 1.25, y - uy * radius * 1.25],
+    ], color, 0.98);
+    r.polygon([
+      [x + ux * radius * 1.24, y + uy * radius * 1.24],
+      [x + nx * radius * 0.28, y + ny * radius * 0.28],
+      [x - ux * radius * 0.86, y - uy * radius * 0.86],
+    ], "#fff4d1", 0.82);
+    return;
+  }
+
+  if (visual === "tiny") {
+    r.ellipse(x, y, radius * 2.3, radius * 2.3, color, 0.13, 12);
+    r.rect(x - radius * 0.48, y - radius * 0.48, radius * 0.96, radius * 0.96, color, 0.98);
+    r.ellipse(x - radius * 0.12, y - radius * 0.16, radius * 0.18, radius * 0.18, "#fff5d6", 0.92, 8);
+    return;
+  }
+
+  if (visual === "fishing") {
+    ribbon(radius * 5.1, Math.max(1, radius * 0.13), color, 0.88);
+    r.ellipse(x + ux * radius * 2.25, y + uy * radius * 2.25, radius * 0.4, radius * 0.4, "#f2dfa8", 0.96, 8);
+    r.polygon([
+      [x + ux * radius * 2.3 + nx * radius * 0.4, y + uy * radius * 2.3 + ny * radius * 0.4],
+      [x + ux * radius * 2.75, y + uy * radius * 2.75],
+      [x + ux * radius * 2.12 - nx * radius * 0.36, y + uy * radius * 2.12 - ny * radius * 0.36],
+    ], color, 0.98);
+    return;
+  }
+
+  if (visual === "baby-face") {
+    r.ellipse(x, y, radius * 2.35, radius * 2.35, color, 0.14, 14);
+    r.polygon([
+      [x + ux * radius * 1.2, y + uy * radius * 1.2],
+      [x + nx * radius * 0.95, y + ny * radius * 0.95],
+      [x - ux * radius * 0.95, y - uy * radius * 0.95],
+      [x - nx * radius * 0.95, y - ny * radius * 0.95],
+    ], color, 0.98);
+    r.ellipse(x - nx * radius * 0.35, y - ny * radius * 0.35, radius * 0.2, radius * 0.2, "#221c2d", 1, 8);
+    r.ellipse(x + nx * radius * 0.35, y + ny * radius * 0.35, radius * 0.2, radius * 0.2, "#221c2d", 1, 8);
+    r.rect(x - ux * radius * 0.24, y - uy * radius * 0.24, radius * 0.48, radius * 0.12, "#fff1d1", 0.85);
+    return;
+  }
+
+  if (visual === "armor") {
+    r.ellipse(x, y, radius * 2.3, radius * 2.3, color, 0.16, 14);
+    r.polygon([
+      [x + ux * radius * 1.65, y + uy * radius * 1.65],
+      [x + ux * radius * 0.95 + nx * radius, y + uy * radius * 0.95 + ny * radius],
+      [x - ux * radius * 0.75 + nx * radius * 0.82, y - uy * radius * 0.75 + ny * radius * 0.82],
+      [x - ux * radius * 1.5, y - uy * radius * 1.5],
+      [x - ux * radius * 0.75 - nx * radius * 0.82, y - uy * radius * 0.75 - ny * radius * 0.82],
+      [x + ux * radius * 0.95 - nx * radius, y + uy * radius * 0.95 - ny * radius],
+    ], color, 0.98);
+    r.polygon([[x + nx * radius * 0.38, y + ny * radius * 0.38], [x + ux * radius * 0.38, y + uy * radius * 0.38], [x - nx * radius * 0.38, y - ny * radius * 0.38], [x - ux * radius * 0.38, y - uy * radius * 0.38]], "#f4ffff", 0.75);
+    return;
+  }
+
+  if (visual === "tongue") {
+    ribbon(radius * 3.1, Math.max(2, radius * 0.55), color, 0.94);
+    for (const step of [-0.85, -0.25, 0.36, 0.95]) {
+      r.ellipse(x + ux * radius * step * 1.45, y + uy * radius * step * 1.45, radius * 0.34, radius * 0.34, "#f1c2c7", 0.82, 8);
+    }
+    r.polygon([[x + ux * radius * 1.8 + nx * radius * 0.5, y + uy * radius * 1.8 + ny * radius * 0.5], [x + ux * radius * 2.45, y + uy * radius * 2.45], [x + ux * radius * 1.8 - nx * radius * 0.5, y + uy * radius * 1.8 - ny * radius * 0.5]], color, 1);
+    return;
+  }
+
+  if (visual === "flesh") {
+    r.ellipse(x, y, radius * 2.8, radius * 2.8, color, 0.13, 16);
+    r.ellipse(x - nx * radius * 0.42, y - ny * radius * 0.42, radius * 1.1, radius * 1.1, color, 0.92, 12);
+    r.ellipse(x + ux * radius * 0.72, y + uy * radius * 0.72, radius * 0.82, radius * 0.82, color, 0.88, 12);
+    r.ellipse(x - ux * radius * 0.32 + nx * radius * 0.2, y - uy * radius * 0.32 + ny * radius * 0.2, radius * 0.28, radius * 0.28, "#f5d9d7", 0.82, 8);
+    return;
+  }
+
+  if (visual === "clock") {
+    r.ellipse(x, y, radius * 2.3, radius * 2.3, color, 0.16, 14);
+    r.ellipse(x, y, radius * 1.45, radius * 1.45, color, 0.98, 12);
+    r.polygon([[x, y], [x + ux * radius * 0.2, y + uy * radius * 0.2], [x + ux * radius * 0.94 + nx * radius * 0.14, y + uy * radius * 0.94 + ny * radius * 0.14], [x + ux * radius * 0.77 - nx * radius * 0.12, y + uy * radius * 0.77 - ny * radius * 0.12]], "#fff2ce", 0.92);
+    r.polygon([[x, y], [x - ux * radius * 0.16, y - uy * radius * 0.16], [x - nx * radius * 0.74, y - ny * radius * 0.74], [x - nx * radius * 0.52 + ux * radius * 0.12, y - ny * radius * 0.52 + uy * radius * 0.12]], "#fff2ce", 0.9);
+    r.ellipse(x, y, radius * 0.18, radius * 0.18, "#281f2d", 1, 8);
+    return;
+  }
+
+  if (visual === "mold") {
+    r.ellipse(x, y, radius * 2.5, radius * 2.5, color, 0.16, 16);
+    r.ellipse(x - nx * radius * 0.72, y - ny * radius * 0.72, radius * 0.65, radius * 0.65, color, 0.94, 10);
+    r.ellipse(x + nx * radius * 0.68, y + ny * radius * 0.68, radius * 0.78, radius * 0.78, color, 0.92, 10);
+    r.ellipse(x + ux * radius * 0.55, y + uy * radius * 0.55, radius * 0.52, radius * 0.52, "#d7e7a0", 0.72, 8);
+    return;
+  }
+
+  if (visual === "mud") {
+    r.ellipse(x, y, radius * 2.6, radius * 1.9, color, 0.18, 14);
+    r.ellipse(x - ux * radius * 0.65, y - uy * radius * 0.65, radius * 1.15, radius * 0.84, color, 0.94, 12);
+    r.ellipse(x + ux * radius * 0.62, y + uy * radius * 0.62, radius * 0.85, radius * 0.62, color, 0.9, 10);
+    r.ellipse(x - nx * radius * 0.26, y - ny * radius * 0.26, radius * 0.28, radius * 0.25, "#dfd5a1", 0.78, 8);
+    return;
+  }
+
+  if (visual === "time-erase") {
+    r.ellipse(x, y, radius * 2.45, radius * 2.45, color, 0.13, 16);
+    r.polygon([
+      [x + ux * radius * 1.65, y + uy * radius * 1.65],
+      [x + nx * radius * 0.72, y + ny * radius * 0.72],
+      [x + ux * radius * 0.22, y + uy * radius * 0.22],
+      [x + ux * radius * 0.64 - nx * radius * 0.26, y + uy * radius * 0.64 - ny * radius * 0.26],
+      [x - ux * radius * 1.45, y - uy * radius * 1.45],
+      [x - nx * radius * 0.76, y - ny * radius * 0.76],
+      [x - ux * radius * 0.18, y - uy * radius * 0.18],
+      [x - ux * radius * 0.62 + nx * radius * 0.26, y - uy * radius * 0.62 + ny * radius * 0.26],
+    ], color, 0.98);
+    r.rect(x - radius * 0.2, y - radius * 1.45, radius * 0.42, radius * 2.9, "#101018", 0.92);
+    return;
+  }
+
+  if (["rapier", "stinger", "needle", "waterblade", "sword", "knife", "razor"].includes(visual)) {
+    drawKnife(r, { ...bullet, length: bullet.length || (visual === "rapier" ? 22 : 16), width: bullet.width || (visual === "needle" ? 1.8 : 3) });
+    if (visual === "needle") r.ellipse(x - ux * 5, y - uy * 5, 1.4, 1.4, "#fff3c4", 0.85, 8);
+    return;
+  }
+
+  if (visual === "tower") {
+    r.ellipse(x, y, radius * 2.3, radius * 2.3, color, 0.14, 12);
+    r.polygon([
+      [x + ux * radius * 1.8 + nx * radius * 0.5, y + uy * radius * 1.8 + ny * radius * 0.5],
+      [x + ux * radius * 0.35 + nx * radius * 0.82, y + uy * radius * 0.35 + ny * radius * 0.82],
+      [x - ux * radius * 1.45 + nx * radius * 0.3, y - uy * radius * 1.45 + ny * radius * 0.3],
+      [x - ux * radius * 1.1 - nx * radius * 0.8, y - uy * radius * 1.1 - ny * radius * 0.8],
+      [x + ux * radius * 0.15 - nx * radius * 0.56, y + uy * radius * 0.15 - ny * radius * 0.56],
+    ], color, 0.98);
+    r.polygon([
+      [x + ux * radius * 0.35 + nx * radius * 0.82, y + uy * radius * 0.35 + ny * radius * 0.82],
+      [x + ux * radius * 0.15 - nx * radius * 0.56, y + uy * radius * 0.15 - ny * radius * 0.56],
+      [x - ux * radius * 1.1 - nx * radius * 0.8, y - uy * radius * 1.1 - ny * radius * 0.8],
+    ], "#fff4d1", 0.72);
+    return;
+  }
+
+  if (visual === "mirror") {
+    r.ellipse(x, y, radius * 2.4, radius * 2.4, color, 0.12, 14);
+    r.polygon([
+      [x + ux * radius * 1.8 + nx * radius * 0.18, y + uy * radius * 1.8 + ny * radius * 0.18],
+      [x + ux * radius * 0.35 + nx * radius * 0.84, y + uy * radius * 0.35 + ny * radius * 0.84],
+      [x - ux * radius * 1.45 + nx * radius * 0.48, y - uy * radius * 1.45 + ny * radius * 0.48],
+      [x - ux * radius * 1.7 - nx * radius * 0.25, y - uy * radius * 1.7 - ny * radius * 0.25],
+      [x - ux * radius * 0.1 - nx * radius * 0.88, y - uy * radius * 0.1 - ny * radius * 0.88],
+    ], color, 0.95);
+    r.polygon([
+      [x + ux * radius * 1.1 + nx * radius * 0.22, y + uy * radius * 1.1 + ny * radius * 0.22],
+      [x - ux * radius * 0.05 + nx * radius * 0.51, y - uy * radius * 0.05 + ny * radius * 0.51],
+      [x - ux * radius * 1.05 - nx * radius * 0.1, y - uy * radius * 1.05 - ny * radius * 0.1],
+    ], "#fff6e2", 0.88);
+    return;
+  }
+
+  if (["emerald", "ice", "steel", "clay", "chip"].includes(visual)) {
+    r.ellipse(x, y, radius * 1.8, radius * 1.8, color, 0.12, 12);
+    diamond(radius, color);
+    diamond(radius * 0.42, "#fff4d1", 0.9);
+    return;
+  }
+
+  if (visual === "flame") {
+    r.ellipse(x, y, radius * 2.2, radius * 1.8, "#ff703e", 0.16, 14);
+    r.polygon([
+      [x + ux * radius * 1.9, y + uy * radius * 1.9],
+      [x - ux * radius * 0.2 + nx * radius, y - uy * radius * 0.2 + ny * radius],
+      [x - ux * radius * 1.4, y - uy * radius * 1.4],
+      [x - ux * radius * 0.2 - nx * radius, y - uy * radius * 0.2 - ny * radius],
+    ], color, 0.98);
+    r.ellipse(x + ux * radius * 0.15, y + uy * radius * 0.15, radius * 0.42, radius * 0.42, "#fff4c7", 0.95, 10);
+    return;
+  }
+
+  if (visual === "solar") {
+    r.ellipse(x, y, radius * 2.7, radius * 2.7, color, 0.13, 16);
+    r.polygon(starPoints(x, y, radius * 1.5, radius * 0.68, 6, angle), color, 0.96);
+    r.ellipse(x, y, radius * 0.45, radius * 0.45, "#fff4cb", 1, 10);
+    return;
+  }
+
+  if (visual === "electric") {
+    r.ellipse(x, y, radius * 2.6, radius * 2.6, color, 0.12, 14);
+    r.polygon([
+      [x + ux * radius * 1.7, y + uy * radius * 1.7],
+      [x + ux * radius * 0.15 + nx * radius * 0.7, y + uy * radius * 0.15 + ny * radius * 0.7],
+      [x + ux * radius * 0.5 - nx * radius * 0.8, y + uy * radius * 0.5 - ny * radius * 0.8],
+      [x - ux * radius * 1.6 - nx * radius * 0.25, y - uy * radius * 1.6 - ny * radius * 0.25],
+      [x - ux * radius * 0.15 - nx * radius * 0.9, y - uy * radius * 0.15 - ny * radius * 0.9],
+      [x - ux * radius * 0.35 + nx * radius * 0.65, y - uy * radius * 0.35 + ny * radius * 0.65],
+    ], color, 1);
+    return;
+  }
+
+  if (["water", "bubble", "air", "goo"].includes(visual)) {
+    const scale = visual === "goo" ? 1.35 : 1;
+    r.ellipse(x, y, radius * 1.85 * scale, radius * 1.85 * scale, color, visual === "goo" ? 0.82 : 0.43, 16);
+    r.ellipse(x - radius * 0.25, y - radius * 0.28, radius * 0.72, radius * 0.72, color, 0.95, 14);
+    r.ellipse(x - radius * 0.42, y - radius * 0.46, radius * 0.24, radius * 0.24, "#f5fbff", 0.9, 8);
+    if (visual === "goo") r.ellipse(x + radius * 0.95, y + radius * 0.65, radius * 0.62, radius * 0.62, color, 0.72, 10);
+    return;
+  }
+
+  if (["mist", "shadow", "cursed", "nightmare", "void", "erase"].includes(visual)) {
+    r.ellipse(x, y, radius * 2.8, radius * 2.8, color, 0.12, 18);
+    r.ellipse(x, y, radius * 1.5, radius * 1.5, visual === "void" || visual === "erase" ? "#08070e" : color, 0.92, 16);
+    r.ellipse(x - radius * 0.3, y - radius * 0.32, radius * 0.38, radius * 0.38, "#f2e6ff", 0.5, 10);
+    return;
+  }
+
+  if (["card", "page", "paper", "token", "mask", "puppet", "lock"].includes(visual)) {
+    const width = visual === "page" || visual === "paper" || visual === "photo" ? radius * 2.3 : radius * 1.65;
+    const length = visual === "card" || visual === "token" ? radius * 2.4 : radius * 1.8;
+    rotatedCard(length, width, color, 0.96);
+    rotatedCard(length * 0.58, width * 0.12, "#fff4d1", 0.76);
+    if (visual === "mask" || visual === "puppet") {
+      r.ellipse(x - nx * radius * 0.34, y - ny * radius * 0.34, radius * 0.18, radius * 0.18, "#201820", 0.95, 8);
+      r.ellipse(x + nx * radius * 0.34, y + ny * radius * 0.34, radius * 0.18, radius * 0.18, "#201820", 0.95, 8);
+    }
+    return;
+  }
+
+  if (["hair", "vine", "chain", "magnet"].includes(visual)) {
+    r.ellipse(x - ux * radius * 0.8, y - uy * radius * 0.8, radius * 1.2, radius * 1.2, color, 0.24, 12);
+    ribbon(radius * (visual === "chain" ? 3.8 : 4.4), Math.max(1.7, radius * 0.32), color, 0.96);
+    r.ellipse(x + ux * radius * 1.7, y + uy * radius * 1.7, radius * 0.48, radius * 0.48, "#fff3c5", 0.82, 8);
+    return;
+  }
+
+  if (["debris", "soldier", "micro", "swarm", "tire", "footprint", "bullet"].includes(visual)) {
+    if (visual === "tire") {
+      r.ellipse(x, y, radius * 1.5, radius * 1.5, color, 0.96, 12);
+      r.ellipse(x, y, radius * 0.7, radius * 0.7, "#17141e", 1, 10);
+    } else if (visual === "swarm" || visual === "micro") {
+      r.ellipse(x - radius * 0.55, y - radius * 0.2, radius * 0.48, radius * 0.48, color, 0.94, 8);
+      r.ellipse(x + radius * 0.45, y + radius * 0.35, radius * 0.42, radius * 0.42, color, 0.94, 8);
+      r.ellipse(x + radius * 0.1, y - radius * 0.55, radius * 0.35, radius * 0.35, "#fff2bd", 0.82, 8);
+    } else if (visual === "footprint") {
+      r.ellipse(x, y, radius * 1.05, radius * 1.7, color, 0.88, 10);
+      r.ellipse(x + ux * radius * 0.9, y + uy * radius * 0.9, radius * 0.55, radius * 0.7, color, 0.9, 8);
+    } else {
+      rotatedCard(radius * 1.5, radius * 1.2, color, 0.96);
+      r.rect(x - radius * 0.2, y - radius * 0.18, radius * 0.4, radius * 0.4, "#fff2c5", 0.72);
+    }
+    return;
+  }
+
+  if (visual === "bomb") {
+    r.ellipse(x, y, radius * 2.5, radius * 2.5, color, bullet.exploding ? 0.32 : 0.14, 16);
+    r.ellipse(x, y, radius * 1.25, radius * 1.25, bullet.exploding ? "#fff3c3" : "#28202a", 0.98, 12);
+    r.rect(x + radius * 0.38, y - radius * 1.4, radius * 0.4, radius * 0.62, color);
+    r.ellipse(x + radius * 0.72, y - radius * 1.52, radius * 0.34, radius * 0.34, "#fff1a9", 0.9, 8);
+    return;
+  }
+
+  if (visual === "photo") {
+    rotatedCard(radius * 2.8, radius * 2, "#fff2cc", 0.9);
+    rotatedCard(radius * 2.1, radius * 1.3, color, 0.92);
+    return;
+  }
+
+  r.ellipse(x, y, radius + 3, radius + 3, color, 0.2, 14);
+  r.ellipse(x, y, radius, radius, color, 0.96, 14);
+  r.ellipse(x - 1, y - 1, Math.max(1.6, radius * 0.38), Math.max(1.6, radius * 0.38), "#fff1c7", 0.92, 10);
+}
+
 function drawPlayerStar(r, x, y, alpha, part = 3) {
   const part4 = part === 4;
-  r.ellipse(x, y, 25, 25, part4 ? "#91d9d3" : "#e8bd67", 0.07 * alpha, 20);
-  r.ellipse(x, y, 15, 15, part4 ? "#cf83c4" : "#bd8ff5", 0.12 * alpha, 20);
-  r.polygon(starPoints(x, y, 11.5, 5.1, 5), part4 ? "#263548" : "#251a3b", alpha);
-  r.polygon(starPoints(x, y, 8.5, 3.8, 5), part4 ? "#9cdad0" : "#f4cc72", alpha);
+  const part5 = part === 5;
+  const aura = part5 ? "#92bf79" : part4 ? "#91d9d3" : "#e8bd67";
+  const core = part5 ? "#e6c56d" : part4 ? "#cf83c4" : "#bd8ff5";
+  const outline = part5 ? "#25372e" : part4 ? "#263548" : "#251a3b";
+  const inset = part5 ? "#d2ae5b" : part4 ? "#9cdad0" : "#f4cc72";
+  r.ellipse(x, y, 25, 25, aura, 0.07 * alpha, 20);
+  r.ellipse(x, y, 15, 15, core, 0.12 * alpha, 20);
+  r.polygon(starPoints(x, y, 11.5, 5.1, 5), outline, alpha);
+  r.polygon(starPoints(x, y, 8.5, 3.8, 5), inset, alpha);
   r.ellipse(x, y, 2.4, 2.4, "#fff2bb", alpha, 12);
 }
 
@@ -709,7 +1161,10 @@ export function drawScene(renderer, state, time, enemy) {
   const bob = Math.sin(time * 2.1) * 2;
   r.polygon([[668, 393], [733, 219 + bob], [806, 393]], enemy?.color || "#a4775c", 0.045);
   r.polygon([[686, 393], [733, 257 + bob], [780, 393]], enemy?.accent || "#d7b16e", 0.05);
-  if (part === 4) {
+  if (part === 5) {
+    drawGoldExperience(r, 273, 310 + bob * 0.4, 4.75, 0.38);
+    drawGiorno(r, 178, 309 - bob * 0.25, 5.1, 1);
+  } else if (part === 4) {
     drawCrazyDiamond(r, 273, 310 + bob * 0.4, 4.75, 0.35);
     drawJosuke(r, 178, 309 - bob * 0.25, 5.1, 1);
   } else {
@@ -732,15 +1187,7 @@ export function drawScene(renderer, state, time, enemy) {
       drawTimingMeter(r, state.timingPosition);
     }
     if (state.phase === "dodge") {
-      for (const bullet of state.bullets) {
-        r.ellipse(bullet.x, bullet.y, 12, 12, "#eac46d", 0.08, 16);
-        if (bullet.kind === "knife") drawKnife(r, bullet);
-        else {
-          r.ellipse(bullet.x, bullet.y, bullet.radius + 3, bullet.radius + 3, "#d79b62", 0.18, 16);
-          r.ellipse(bullet.x, bullet.y, bullet.radius, bullet.radius, bullet.color || "#e8c979", 0.96, 16);
-          r.ellipse(bullet.x - 1, bullet.y - 1, Math.max(1.6, bullet.radius * 0.38), Math.max(1.6, bullet.radius * 0.38), "#fff1c7", 0.95, 12);
-        }
-      }
+      for (const bullet of state.bullets) drawAbilityProjectile(r, bullet, time);
       const invulnerableAlpha = state.player.invulnerability > 0
         ? (Math.sin(time * 36) > 0 ? 0.25 : 1)
         : 1;

@@ -1,6 +1,7 @@
 import { PART4_ENEMIES } from "./enemies-part4.js";
+import { PART5_ENEMIES } from "./enemies-part5.js";
 
-// Key antagonists and temporary opponents from Parts 3 and 4.
+// Key antagonists and temporary opponents from Parts 3, 4, and 5.
 // The roster is original text; no official character art or music is used.
 const PART3_ENEMIES = [
   { id: "avdol", name: "Мохаммед Абдул", stand: "Magician's Red", hp: 24, color: "#d8734f", accent: "#f2b36b", location: "ТОКИО · ПЕРВАЯ ВСТРЕЧА", role: "ВРЕМЕННЫЙ ПРОТИВНИК", style: "human", patterns: ["sweep", "burst"], attackName: "КРЕСТ ИЗ ПЛАМЕНИ", intro: "Абдул проверяет новую силу Джотаро. Это бой на спор, но его огонь настоящий." },
@@ -38,4 +39,5 @@ const PART3_ENEMIES = [
 export const ENEMIES = [
   ...PART3_ENEMIES.map((enemy) => ({ ...enemy, part: 3 })),
   ...PART4_ENEMIES,
+  ...PART5_ENEMIES,
 ];

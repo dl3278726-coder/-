@@ -1,4 +1,5 @@
 import { PART4_ATTACKS } from "./attacks-part4.js";
+import { PART5_ATTACKS } from "./attacks-part5.js";
 
 const PATTERNS = ["rain", "cross", "aim", "burst", "sweep"];
 
@@ -11,7 +12,7 @@ function five(...moves) {
   }));
 }
 
-// Five named, Stand-themed moves for every encounter in Parts 3 and 4. The attack names
+// Five named, Stand-themed moves for every encounter in Parts 3, 4, and 5. The attack names
 // are original game descriptions based on each opponent's abilities, not claims of canon move names.
 export const ENEMY_ATTACKS = {
   avdol: five(
@@ -225,4 +226,5 @@ export const ENEMY_ATTACKS = {
     ["Дорожный каток", "Дио обрушивает тяжёлую преграду через арену."]
   ),
   ...PART4_ATTACKS,
+  ...PART5_ATTACKS,
 };

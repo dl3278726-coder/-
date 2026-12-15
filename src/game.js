@@ -1,6 +1,7 @@
 import { createRenderer, drawScene } from "./renderer.js";
 import { ENEMIES } from "./enemies.js";
 import { ENEMY_ATTACKS } from "./attacks.js";
+import { ATTACK_PROFILES } from "./attack-profiles.js";
 
 const WIDTH = 960;
 const HEIGHT = 540;
@@ -90,13 +91,14 @@ function currentEnemy() {
 }
 
 function currentHero() {
-  return currentEnemy().part === 4
-    ? { name: "Джоске Хигашиката", stand: "Crazy Diamond" }
-    : { name: "Джотаро Куджо", stand: "Star Platinum" };
+  const part = currentEnemy().part;
+  if (part === 5) return { name: "Джорно Джованна", stand: "Gold Experience" };
+  if (part === 4) return { name: "Джоске Хигашиката", stand: "Crazy Diamond" };
+  return { name: "Джотаро Куджо", stand: "Star Platinum" };
 }
 
 function updateRosterPartTabs() {
-  const partCounts = new Map([3, 4].map((part) => [
+  const partCounts = new Map([3, 4, 5].map((part) => [
     String(part), ENEMIES.filter((enemy) => enemy.part === part).length,
   ]));
   rosterPartTabs.forEach((button) => {
@@ -320,8 +322,8 @@ function updateUI() {
     commandHint.textContent = "WASD / стрелки · или веди пальцем по арене";
     roundText.textContent = `${String((state.attack?.index ?? 0) + 1).padStart(2, "0")} / 05`;
   } else {
-    dialogueLabel.textContent = state.phase === "victory" ? "СХВАТКА ЗАВЕРШЕНА" : "ХРОНИКА КАИРА";
-    commandOverline.innerHTML = state.phase === "victory" ? "ЗВЁЗДНЫЙ ДОЛГ <i>·</i> ИСПОЛНЕН" : "ВРЕМЯ ОСТАНОВЛЕНО <i>·</i> ПОКА";
+    dialogueLabel.textContent = state.phase === "victory" ? "СХВАТКА ЗАВЕРШЕНА" : `ПРОТИВНИК · ${currentEnemy().stand.toUpperCase()}`;
+    commandOverline.innerHTML = state.phase === "victory" ? "ЗВЁЗДНЫЙ ДОЛГ <i>·</i> ИСПОЛНЕН" : "СХВАТКА <i>·</i> ПОПРОБУЙ ЕЩЁ РАЗ";
     commandTitle.textContent = state.phase === "victory" ? "Ты не отступил." : "История ещё не окончена.";
     commandHint.textContent = "Нажми кнопку, чтобы начать заново";
   }
@@ -495,6 +497,8 @@ function startEnemyTurn(message) {
   if (!attacks || attacks.length !== ATTACKS_PER_ENEMY) {
     throw new Error(`${enemy.name} must have exactly ${ATTACKS_PER_ENEMY} attacks.`);
   }
+  const profile = ATTACK_PROFILES[enemy.id];
+  if (!profile) throw new Error(`${enemy.name} is missing its Stand-specific attack profile.`);
   const attackIndex = (state.round - 1) % ATTACKS_PER_ENEMY;
   const move = attacks[attackIndex];
   const configurations = {
@@ -511,9 +515,10 @@ function startEnemyTurn(message) {
     index: attackIndex,
     name: move.name,
     description: move.description,
+    profile,
     maxShots: config.maxShots,
     interval: config.interval * (state.slowNext ? 1.13 : 1),
-    speedFactor: state.slowNext ? 0.77 : 1,
+    speedFactor: profile.speed * (state.slowNext ? 0.77 : 1),
     elapsed: 0,
     nextSpawn: state.slowNext ? 0.72 : 0.5,
     spawned: 0,
@@ -535,30 +540,62 @@ function startEnemyTurn(message) {
 function spawnBullet() {
   const attack = state.attack;
   const enemy = currentEnemy();
+  const profile = attack.profile;
   const speedScale = attack.speedFactor;
-  const orbAt = (x, y, vx, vy, radius = 6.3) => ({
-    kind: "orb", x, y, vx, vy, radius, color: enemy.accent,
+  const intentX = Number(heldKeys.has("arrowright") || heldKeys.has("d"))
+    - Number(heldKeys.has("arrowleft") || heldKeys.has("a"));
+  const intentY = Number(heldKeys.has("arrowdown") || heldKeys.has("s"))
+    - Number(heldKeys.has("arrowup") || heldKeys.has("w"));
+  const intentLength = Math.hypot(intentX, intentY) || 1;
+  const predictedX = Math.max(ARENA.left + 14, Math.min(ARENA.right - 14, state.player.x + (intentX / intentLength) * 96));
+  const predictedY = Math.max(ARENA.top + 15, Math.min(ARENA.bottom - 15, state.player.y + (intentY / intentLength) * 96));
+  const projectile = (kind, x, y, vx, vy, options = {}) => ({
+    kind,
+    visual: profile.visual,
+    motion: profile.motion,
+    x,
+    y,
+    vx,
+    vy,
+    baseVx: vx,
+    baseVy: vy,
+    radius: options.radius ?? profile.radius,
+    bend: profile.bend,
+    color: enemy.accent,
+    age: 0,
+    phase: random() * Math.PI * 2,
+    originX: x,
+    originY: y,
+    targetX: predictedX,
+    targetY: predictedY,
+    ...options,
   });
+  const orbAt = (x, y, vx, vy, radius = profile.radius) => projectile("orb", x, y, vx, vy, { radius });
+  const knifeAt = (x, y, vx, vy, length, width) => projectile("knife", x, y, vx, vy, { length, width });
 
   if (attack.mode === 0) {
     const x = ARENA.left + 26 + random() * (ARENA.right - ARENA.left - 52);
-    state.bullets.push({
-      kind: "knife", x, y: ARENA.top - 8,
-      vx: (random() - 0.5) * 27,
-      vy: (148 + random() * 39) * speedScale,
-      length: 17, width: 3.1, color: enemy.accent,
-    });
+    state.bullets.push(knifeAt(
+      x,
+      ARENA.top - 8,
+      (random() - 0.5) * 27,
+      (148 + random() * 39) * speedScale,
+      17,
+      3.1,
+    ));
   } else if (attack.mode === 1) {
     const fromLeft = attack.spawned % 2 === 0;
     const x = fromLeft ? ARENA.left - 5 : ARENA.right + 5;
     const y = ARENA.top + 23 + random() * (ARENA.bottom - ARENA.top - 46);
     const direction = fromLeft ? 1 : -1;
-    state.bullets.push({
-      kind: "knife", x, y,
-      vx: direction * (145 + random() * 36) * speedScale,
-      vy: (random() - 0.5) * 39,
-      length: 18, width: 3.2, color: enemy.accent,
-    });
+    state.bullets.push(knifeAt(
+      x,
+      y,
+      direction * (145 + random() * 36) * speedScale,
+      (random() - 0.5) * 39,
+      18,
+      3.2,
+    ));
   } else if (attack.mode === 3) {
     const fromLeft = attack.spawned % 2 === 0;
     const x = fromLeft ? ARENA.left - 5 : ARENA.right + 5;
@@ -567,17 +604,20 @@ function spawnBullet() {
     const speed = (112 + random() * 20) * speedScale;
     for (const spread of [-0.34, 0, 0.34]) {
       const angle = baseAngle + spread;
-      state.bullets.push(orbAt(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 6.2));
+      state.bullets.push(orbAt(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed));
     }
   } else if (attack.mode === 4) {
     const fromLeft = attack.spawned % 2 === 0;
     const x = fromLeft ? ARENA.left - 7 : ARENA.right + 7;
     const y = ARENA.top + 28 + ((attack.spawned * 47) % (ARENA.bottom - ARENA.top - 56));
-    state.bullets.push({
-      kind: "knife", x, y,
-      vx: (fromLeft ? 1 : -1) * 125 * speedScale,
-      vy: 0, length: 20, width: 3.5, color: enemy.accent,
-    });
+    state.bullets.push(knifeAt(
+      x,
+      y,
+      (fromLeft ? 1 : -1) * 125 * speedScale,
+      0,
+      20,
+      3.5,
+    ));
   } else {
     const edge = Math.floor(random() * 3);
     const x = edge === 0
@@ -609,7 +649,9 @@ function finishEnemyTurn() {
 function finishGame(result) {
   const enemy = currentEnemy();
   const hero = currentHero();
-  const route = enemy.part === 4 ? "улицам Морио" : "маршруту к Египту";
+  const route = enemy.part === 5
+    ? "пути через Италию к Колизею"
+    : enemy.part === 4 ? "улицам Морио" : "маршруту к Египту";
   state.result = result;
   state.bullets = [];
   state.attack = null;
@@ -644,6 +686,119 @@ function finishGame(result) {
   updateUI();
 }
 
+
+function turnProjectileToward(bullet, targetX, targetY, delta, turnRate) {
+  const speed = Math.max(75, Math.hypot(bullet.vx, bullet.vy));
+  const angle = Math.atan2(bullet.vy, bullet.vx);
+  const targetAngle = Math.atan2(targetY - bullet.y, targetX - bullet.x);
+  const difference = Math.atan2(Math.sin(targetAngle - angle), Math.cos(targetAngle - angle));
+  const nextAngle = angle + Math.max(-turnRate * delta, Math.min(turnRate * delta, difference));
+  bullet.vx = Math.cos(nextAngle) * speed;
+  bullet.vy = Math.sin(nextAngle) * speed;
+}
+
+function advanceProjectile(bullet, delta) {
+  const motion = bullet.motion || "straight";
+  const speed = Math.max(1, Math.hypot(bullet.vx, bullet.vy));
+  const phase = bullet.phase || 0;
+
+  if (motion === "time-stop") {
+    if (bullet.age < 0.2) return false;
+    if (!bullet.timeReleased) {
+      bullet.vx *= 1.45;
+      bullet.vy *= 1.45;
+      bullet.timeReleased = true;
+    }
+  } else if (motion === "freeze") {
+    if (bullet.frozen) return bullet.age >= bullet.frozenUntil;
+    if (bullet.age > 0.36) {
+      bullet.frozen = true;
+      bullet.frozenUntil = bullet.age + 0.78;
+      return false;
+    }
+  } else if (motion === "skip") {
+    if (bullet.didSkip && bullet.age < bullet.skipUntil) return false;
+    if (!bullet.didSkip && bullet.age > 0.36) {
+      bullet.x += bullet.vx * 0.27;
+      bullet.y += bullet.vy * 0.27;
+      bullet.didSkip = true;
+      bullet.skipUntil = bullet.age + 0.14;
+      return false;
+    }
+  } else if (motion === "shrink") {
+    bullet.radius = Math.max(2.2, bullet.radius - 2.4 * delta);
+    const nextSpeed = Math.min(315, speed + 70 * delta);
+    bullet.vx = (bullet.vx / speed) * nextSpeed;
+    bullet.vy = (bullet.vy / speed) * nextSpeed;
+  } else if (motion === "age") {
+    bullet.vx *= Math.max(0.9, 1 - 0.07 * delta);
+    bullet.vy *= Math.max(0.9, 1 - 0.07 * delta);
+  } else if (motion === "phase") {
+    if (bullet.age < 0.18) return false;
+    if (bullet.age > 0.52 && !bullet.phaseStep) {
+      bullet.x += Math.cos(phase) * 28;
+      bullet.y += Math.sin(phase) * 18;
+      bullet.phaseStep = true;
+    }
+  } else if (motion === "homing" || motion === "pull") {
+    turnProjectileToward(bullet, state.player.x, state.player.y, delta, motion === "pull" ? 1.2 : 2.05);
+  } else if (motion === "predict") {
+    turnProjectileToward(bullet, bullet.targetX, bullet.targetY, delta, 1.1);
+  } else if (motion === "spiral") {
+    const angle = Math.atan2(bullet.vy, bullet.vx) + (Math.sin(phase) >= 0 ? 1 : -1) * 1.75 * delta;
+    bullet.vx = Math.cos(angle) * speed;
+    bullet.vy = Math.sin(angle) * speed;
+  } else if (motion === "gravity") {
+    bullet.vy = Math.min(260, bullet.vy + 125 * delta);
+  } else if (motion === "accelerate") {
+    const nextSpeed = Math.min(275, speed + 80 * delta);
+    bullet.vx = (bullet.vx / speed) * nextSpeed;
+    bullet.vy = (bullet.vy / speed) * nextSpeed;
+  } else if (motion === "sine" || motion === "zigzag" || motion === "drift" || motion === "slide" || motion === "crawl") {
+    const frequency = motion === "drift" ? 2.2 : motion === "crawl" ? 3.2 : 6.4;
+    const raw = Math.sin(bullet.age * frequency + phase);
+    const wave = motion === "zigzag" ? (2 / Math.PI) * Math.asin(raw) : raw;
+    const offset = wave * (bullet.bend || 16);
+    const previous = bullet.pathOffset || 0;
+    const lateral = offset - previous;
+    if (motion === "slide") bullet.y += lateral;
+    else {
+      const normalX = -bullet.vy / speed;
+      const normalY = bullet.vx / speed;
+      bullet.x += normalX * lateral;
+      bullet.y += normalY * lateral;
+    }
+    bullet.pathOffset = offset;
+  } else if (motion === "bounce") {
+    bullet.x += bullet.vx * delta;
+    bullet.y += bullet.vy * delta;
+    if ((bullet.x < ARENA.left && bullet.vx < 0) || (bullet.x > ARENA.right && bullet.vx > 0)) bullet.vx *= -1;
+    if ((bullet.y < ARENA.top && bullet.vy < 0) || (bullet.y > ARENA.bottom && bullet.vy > 0)) bullet.vy *= -1;
+    return false;
+  } else if (motion === "fold" && bullet.age > 0.48 && !bullet.folded) {
+    [bullet.vx, bullet.vy] = [-bullet.vy, bullet.vx];
+    bullet.folded = true;
+  } else if (motion === "detonate") {
+    if (bullet.exploding) {
+      bullet.explosionAge += delta;
+      bullet.radius = Math.min(43, bullet.radius + 92 * delta);
+      return bullet.explosionAge > 0.46;
+    }
+    if (bullet.age > 0.66) {
+      bullet.exploding = true;
+      bullet.explosionAge = 0;
+      bullet.radius = Math.max(7, bullet.radius);
+      bullet.vx = 0;
+      bullet.vy = 0;
+      return false;
+    }
+  }
+
+  bullet.x += bullet.vx * delta;
+  bullet.y += bullet.vy * delta;
+  return false;
+}
+
 function updateDodge(delta) {
   const attack = state.attack;
   if (!attack) return;
@@ -657,9 +812,19 @@ function updateDodge(delta) {
   if (heldKeys.has("arrowdown") || heldKeys.has("s")) moveY += 1;
   if (moveX !== 0 || moveY !== 0) {
     const norm = Math.hypot(moveX, moveY) || 1;
-    const speed = 224;
+    const speed = attack.profile.motion === "age" ? 154 : 224;
     state.player.x += (moveX / norm) * speed * delta;
     state.player.y += (moveY / norm) * speed * delta;
+  }
+  if (attack.profile.motion === "pull") {
+    const pullX = (ARENA.left + ARENA.right) / 2;
+    const pullY = ARENA.top + 42;
+    const dx = pullX - state.player.x;
+    const dy = pullY - state.player.y;
+    const distance = Math.max(1, Math.hypot(dx, dy));
+    const strength = currentEnemy().id === "vanilla-ice" ? 32 : 18;
+    state.player.x += (dx / distance) * strength * delta;
+    state.player.y += (dy / distance) * strength * delta;
   }
   state.player.x = Math.max(ARENA.left + 14, Math.min(ARENA.right - 14, state.player.x));
   state.player.y = Math.max(ARENA.top + 15, Math.min(ARENA.bottom - 15, state.player.y));
@@ -672,16 +837,52 @@ function updateDodge(delta) {
 
   for (let index = state.bullets.length - 1; index >= 0; index -= 1) {
     const bullet = state.bullets[index];
-    bullet.x += bullet.vx * delta;
-    bullet.y += bullet.vy * delta;
+    bullet.age = (bullet.age || 0) + delta;
+    if (bullet.motion === "split" && bullet.age > 0.62 && !bullet.didSplit) {
+      const angle = Math.atan2(bullet.vy, bullet.vx);
+      const speed = Math.max(95, Math.hypot(bullet.vx, bullet.vy));
+      bullet.didSplit = true;
+      state.bullets.splice(index, 1);
+      for (const spread of [-0.42, 0.42]) {
+        const childAngle = angle + spread;
+        const vx = Math.cos(childAngle) * speed;
+        const vy = Math.sin(childAngle) * speed;
+        state.bullets.push({
+          ...bullet,
+          kind: "orb",
+          motion: "zigzag",
+          age: 0,
+          didSplit: true,
+          exploding: false,
+          radius: Math.max(3.4, bullet.radius * 0.72),
+          vx,
+          vy,
+          baseVx: vx,
+          baseVy: vy,
+          phase: bullet.phase + spread,
+          originX: bullet.x,
+          originY: bullet.y,
+        });
+      }
+      continue;
+    }
+    if (advanceProjectile(bullet, delta)) {
+      state.bullets.splice(index, 1);
+      continue;
+    }
     const outside = bullet.x < ARENA.left - 28 || bullet.x > ARENA.right + 28
       || bullet.y < ARENA.top - 34 || bullet.y > ARENA.bottom + 34;
     if (outside) {
       state.bullets.splice(index, 1);
       continue;
     }
-    const bulletRadius = bullet.kind === "orb" ? bullet.radius : 4.5;
-    if (state.player.invulnerability <= 0 && Math.hypot(state.player.x - bullet.x, state.player.y - bullet.y) < bulletRadius + 8.5) {
+    const bulletRadius = bullet.radius ?? 4.5;
+    const phaseHitWindow = bullet.motion !== "phase"
+      || (bullet.age >= 0.18 && Math.floor(bullet.age * 17) % 2 === 1);
+    const skipHitWindow = bullet.motion !== "skip"
+      || !bullet.didSkip || bullet.age >= bullet.skipUntil;
+    if (phaseHitWindow && skipHitWindow && state.player.invulnerability <= 0
+      && Math.hypot(state.player.x - bullet.x, state.player.y - bullet.y) < bulletRadius + 8.5) {
       const guarded = state.guardActive;
       const damage = guarded ? 1 : 3;
       state.guardActive = false;

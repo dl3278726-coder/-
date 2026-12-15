@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0910">
-  <meta name="description" content="Фанатская пиксельная RPG по JoJo: Джотаро и Джоске против противников Stardust Crusaders и Diamond is Unbreakable.">
-  <title>Звёздный долг — JoJo Parts 3 &amp; 4</title>
+  <meta name="description" content="Фанатская пиксельная RPG по JoJo: Джотаро, Джоске и Джорно против Stand-пользователей частей 3, 4 и 5.">
+  <title>Звёздный долг — JoJo Parts 3, 4 &amp; 5</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
         <span class="brand-mark" aria-hidden="true"><span>✦</span></span>
         <span class="brand-copy">
           <strong>JOJO · STAND RPG</strong>
-          <small>FAN-MADE · PARTS 3 &amp; 4</small>
+          <small>FAN-MADE · PARTS 3 · 4 · 5</small>
         </span>
       </a>
       <div class="header-right">
@@ -32,13 +32,13 @@
 
     <section class="intro-row" id="top">
       <div>
-        <p class="eyebrow"><span class="eyebrow-line"></span> JOJO'S BIZARRE ADVENTURE · ЧАСТИ 3 И 4</p>
-        <h1>ДВЕ ЧАСТИ.<br><em>ОДНА СУДЬБА.</em></h1>
+        <p class="eyebrow"><span class="eyebrow-line"></span> JOJO'S BIZARRE ADVENTURE · ЧАСТИ 3, 4 И 5</p>
+        <h1>ТРИ ЧАСТИ.<br><em>ОДНА СУДЬБА.</em></h1>
       </div>
-      <p class="intro-note">От пути в Египет до улиц Морио: 49 противников из частей 3 и 4.<br><span>Выбирай бой и меняй ход истории.</span></p>
+      <p class="intro-note">От Египта и Морио до улиц Италии: 68 противников из частей 3, 4 и 5.<br><span>Выбирай бой и меняй ход истории.</span></p>
     </section>
 
-    <section class="game-card" aria-label="Игра по третьей и четвёртой частям JoJo">
+    <section class="game-card" aria-label="Игра по третьей, четвёртой и пятой частям JoJo">
       <div class="game-bar">
         <div class="location"><span class="location-symbol">⌖</span><span id="locationText">КАИР · ФИНАЛЬНАЯ НОЧЬ</span></div>
         <div class="game-bar-actions">
@@ -50,7 +50,7 @@
       </div>
 
       <div class="scene-wrap">
-        <canvas id="gameCanvas" width="960" height="540" aria-label="Пиксельная арена по JoJo. Выбери противника из третьей или четвёртой части и уклоняйся от атак."></canvas>
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Пиксельная арена по JoJo. Выбери противника из третьей, четвёртой или пятой части и уклоняйся от атак."></canvas>
         <div class="scene-label scene-label-left"><span class="scene-crosshair">✣</span><span>JOJO · PART <span id="scenePartNum">3</span><br><b>ENCOUNTER <span id="sceneEncounterNum">30</span></b></span></div>
         <div class="scene-label scene-label-right"><span class="scene-index" id="sceneEnemyIndex">30</span><span><span id="sceneEnemyStand">THE WORLD</span><br><b id="sceneEnemyName">DIO BRANDO · FINAL BATTLE</b></span></div>
         <div class="scene-result" id="sceneResult" hidden aria-live="polite">
@@ -148,17 +148,18 @@
     <section class="roster-dialog" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
       <header class="roster-header">
         <div>
-          <span class="roster-kicker">DIAMOND IS UNBREAKABLE · STARDUST CRUSADERS</span>
+          <span class="roster-kicker">GOLDEN WIND · DIAMOND IS UNBREAKABLE · STARDUST CRUSADERS</span>
           <h2 id="rosterTitle">РЕЕСТР ПРОТИВНИКОВ</h2>
-          <p>Stand-пользователи и временные соперники из частей 3 и 4.</p>
+          <p>Stand-пользователи и временные соперники из частей 3, 4 и 5.</p>
         </div>
         <button class="roster-close" id="closeRoster" type="button" aria-label="Закрыть каталог">×</button>
       </header>
-      <div class="roster-summary"><span id="rosterProgress">ПОБЕЖДЕНО 0 / 49</span><span>НАЖМИ НА КАРТОЧКУ, ЧТОБЫ НАЧАТЬ БОЙ</span></div>
+      <div class="roster-summary"><span id="rosterProgress">ПОБЕЖДЕНО 0 / 68</span><span>НАЖМИ НА КАРТОЧКУ, ЧТОБЫ НАЧАТЬ БОЙ</span></div>
       <div class="roster-part-tabs" id="rosterPartTabs" role="group" aria-label="Фильтр по части JoJo">
         <button class="roster-part-tab is-active" type="button" data-roster-part="3" aria-pressed="true">ЧАСТЬ 3 <small data-part-count="3">30</small></button>
         <button class="roster-part-tab" type="button" data-roster-part="4" aria-pressed="false">ЧАСТЬ 4 <small data-part-count="4">19</small></button>
-        <button class="roster-part-tab" type="button" data-roster-part="all" aria-pressed="false">ВСЕ <small id="allPartCount">49</small></button>
+        <button class="roster-part-tab" type="button" data-roster-part="5" aria-pressed="false">ЧАСТЬ 5 <small data-part-count="5">19</small></button>
+        <button class="roster-part-tab" type="button" data-roster-part="all" aria-pressed="false">ВСЕ <small id="allPartCount">68</small></button>
       </div>
       <div class="roster-grid" id="enemyGrid"></div>
       <footer class="roster-footer"><span>Включены основные и временные противники; названия атак придуманы для игры.</span><kbd>ESC</kbd></footer>

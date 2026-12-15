@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/prepare-web.mjs",
+    "test": "node scripts/check-attacks.mjs",
     "android:add": "cap add android",
     "android:sync": "npm run build && cap sync android"
   },
